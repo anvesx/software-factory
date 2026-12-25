@@ -44,3 +44,11 @@ The new tests must fail against those copies. That proves they can fail at all.
 ## Commands
 
 Repo commands run only through `runInRoom` or `runTests`: no network, writes only in the room.
+
+`packages/run-rooms` opens every room: `openRunRoom`, `freshRunRoom`, `setUpRoom`, `startBuild`.
+In the build room, `BASE_REF` names the main commit the change is built on.
+
+## Proof
+
+Never read a signed record by hand. `packages/proofs` checks the signature, the run and the match:
+`approvedPlan`, `verifiedPatch` and `approvedMerge` each return the record or null.

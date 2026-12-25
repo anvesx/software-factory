@@ -31,7 +31,8 @@ export type EvidenceMap = {
   'visible-tests': TestSet;
   'hidden-tests': TestSet;
   'plan-approval': SignedRecord<PlanApproval>;
-  'plan-note': { author: string; text: string };
+  /** `planHash` is the plan the note is about. That plan can no longer be approved. */
+  'plan-note': { author: string; text: string; planHash: string };
   patch: Patch;
   'verify-result': SignedRecord<VerifyResult>;
   checks: CheckResult[];

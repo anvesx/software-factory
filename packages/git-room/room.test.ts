@@ -48,3 +48,13 @@ test('a file cannot be written outside the room, not even through a link', async
     await assert.rejects(room.write([{ path: target, content: 'x' }]), /outside the room/);
   }
 });
+
+test('a git error never shows the login inside a remote address', async () => {
+  const room = await GitRoom.open(await tempDir(), (await makeRemote({ a: '1' })).url);
+  const pushed = room.git('push', 'file://user:secret-token@/nowhere', 'HEAD:refs/heads/x');
+  await assert.rejects(pushed, (error: Error & { stderr: string }) => {
+    assert.match(error.message, /nowhere/);
+    assert.doesNotMatch(error.message + error.stderr, /secret-token/);
+    return true;
+  });
+});

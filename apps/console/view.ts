@@ -3,7 +3,12 @@ import type { Action } from '#contracts/api/actions.ts';
 import type { Me, RunDetail, RunSummary } from '#contracts/api/console.ts';
 import type { Ticket } from '#contracts/ports/ticket-source.ts';
 
+export type Screen = 'runs' | 'tickets';
+
 export type AppState = {
+  screen: Screen;
+  /** Names the sign-in page may offer. Only a local test sign-in has any. */
+  signInAs: string[];
   /** Null means nobody is signed in. */
   me: Me | null;
   /** What this person's role allows. The server checks again on every request. */

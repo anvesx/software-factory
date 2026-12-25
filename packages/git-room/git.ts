@@ -18,6 +18,16 @@ const SAFE_ENV = {
 
 export async function git(args: string[], cwd?: string): Promise<string> {
   const safe = ['-c', 'core.hooksPath=/dev/null', '-c', 'protocol.ext.allow=never', ...args];
-  const { stdout } = await run('git', safe, { cwd, env: SAFE_ENV, maxBuffer: 64 * 1024 * 1024 });
+  const options = { cwd, env: SAFE_ENV, maxBuffer: 64 * 1024 * 1024 };
+  const { stdout } = await run('git', safe, options).catch(hideLogin);
   return stdout;
+}
+
+/** A remote address can hold a token, and git's errors repeat the address. */
+function hideLogin(error: Error & { stderr?: string }): never {
+  const clean = (text = '') => text.replace(/\/\/[^/\s@]+@/g, '//');
+  throw Object.assign(new Error(clean(error.message)), {
+    code: (error as { code?: unknown }).code,
+    stderr: clean(error.stderr),
+  });
 }

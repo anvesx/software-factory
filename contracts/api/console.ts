@@ -52,7 +52,10 @@ export type RunDetail = RunSummary & {
   history: { at: string; actor: string; stage: ConsoleStage; note: string }[];
   questions: string[];
   plan: Plan | null;
-  tests: { path: string; content: string }[];
+  /** An approval sends back this hash, so nobody approves a plan they were not shown. */
+  planHash: string | null;
+  patchId: string | null;
+  tests: { path: string; content: string; set: 'visible' | 'hidden' }[];
   checks: CheckResult[];
   findings: string[];
   pullRequest: { number: number; url: string } | null;
