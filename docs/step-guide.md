@@ -1,0 +1,46 @@
+# How to write a step
+
+A step is a folder in `steps/`. It exports one function that takes its outside systems and returns a `Step`:
+
+```ts
+export function planStep(deps: { agent: Agent; workDir: string }): Step {
+  return async ({ run, ticket, repo, evidence }) => { ... };
+}
+```
+
+- The step reads evidence, does one job, adds evidence, and returns a `StepResult`.
+- It never moves the run. The step runner does that from the answer.
+- It never imports another step. What two steps share lives in `packages/`.
+- It can run twice, because a crash may repeat it. The second run must give the same answer.
+- If evidence it needs is missing, it throws an `Error` that names the kind. It never guesses.
+
+## Rooms
+
+A room is a private copy of the repo. Open one with `GitRoom.open(home, repo.remoteUrl)`.
+
+| Room | Home folder | Made by | Used by |
+|---|---|---|---|
+| read | `<workDir>/<run id>/read` | `05-diagnose` | 05, 06, 07 |
+| build | `<workDir>/<run id>/build` | `09-begin` | 09, 10, 11, 12, 13, 14 |
+| verify | `<workDir>/<run id>/verify` | `11-verify`, new each time | 11 |
+| push | `<workDir>/<run id>/push` | `12-open-pr`, new each time | 12 |
+| watch | `<workDir>/<run id>/watch` | `15-watch`, new each time | 15 |
+
+The build room's `HEAD` is always a commit that keeps the change rules. A bad edit is never committed.
+
+## Agents
+
+- `askJson(agent, task, check)` asks, reads JSON from the answer, checks it, and retries once with the reason.
+- Ticket text goes into a prompt only through `ticketText(ticket)`. Other outside text goes through `outsideText`.
+- The prompt states the one job, the exact JSON to return, and what is out of scope.
+- An agent's word proves nothing. Code checks every path, name and result it returns.
+
+## Tests as evidence
+
+`TestSet.names` are exact test names. `runTests` reports each as `passed`, `failed` or `not-run`.
+For `test-backfill` tickets the `hidden-tests` record holds broken copies of source files instead of tests.
+The new tests must fail against those copies. That proves they can fail at all.
+
+## Commands
+
+Repo commands run only through `runInRoom` or `runTests`: no network, writes only in the room.

@@ -15,6 +15,7 @@
     "#services/*": "./services/*"
   },
   "scripts": {
+    "factory": "node services/local/main.ts",
     "gate": "node tools/gate.ts",
     "test": "node --test --test-reporter=dot \"**/*.test.ts\"",
     "test:room": "node --test --test-reporter=dot \"**/!(*.machine).test.ts\"",
