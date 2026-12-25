@@ -1,0 +1,64 @@
+/** What the console receives from the API. The console shows ten stages; the factory has sixteen states. */
+import type { CheckResult, Plan } from '../handoff/evidence.ts';
+import type { WaitingFor } from '../handoff/run.ts';
+import type { AnyState } from '../run-states/states.ts';
+
+export const CONSOLE_STAGES = [
+  'intake',
+  'spec',
+  'plan',
+  'gate-plan',
+  'build',
+  'verify',
+  'review',
+  'gate-merge',
+  'merge',
+  'watch',
+] as const;
+export type ConsoleStage = (typeof CONSOLE_STAGES)[number];
+
+export const ROLES = ['viewer', 'requester', 'approver', 'owner', 'admin'] as const;
+export type Role = (typeof ROLES)[number];
+
+export type RunStatus = 'working' | 'waiting' | 'paused' | 'done' | 'failed' | 'stopped';
+
+export type StageView = {
+  id: ConsoleStage;
+  state: 'todo' | 'active' | 'done';
+  /** How often the run entered this stage. */
+  tries: number;
+  startedAt: string | null;
+  seconds: number;
+};
+
+export type RunSummary = {
+  id: string;
+  ticketId: string;
+  title: string;
+  type: string;
+  repo: string;
+  requester: string;
+  state: AnyState;
+  stage: ConsoleStage;
+  status: RunStatus;
+  waitingFor: WaitingFor;
+  attempt: number;
+  version: number;
+  updatedAt: string;
+};
+
+export type RunDetail = RunSummary & {
+  stages: StageView[];
+  history: { at: string; actor: string; stage: ConsoleStage; note: string }[];
+  questions: string[];
+  plan: Plan | null;
+  tests: { path: string; content: string }[];
+  checks: CheckResult[];
+  findings: string[];
+  pullRequest: { number: number; url: string } | null;
+  diff: string;
+};
+
+export type Me = { email: string; name: string; role: Role };
+/** Every refused request answers with this and a 4xx status. */
+export type ApiError = { error: string };

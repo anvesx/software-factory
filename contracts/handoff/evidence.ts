@@ -9,24 +9,34 @@ export type CheckResult = { name: string; passed: boolean; detail: string };
 /** `planHash` covers the plan and both test sets, so editing any of them cancels the approval. */
 export type PlanApproval = { runId: string; approver: string; planHash: string };
 export type VerifyResult = { runId: string; base: string; tree: string; passed: boolean };
+/** `patchId` names the change itself. It survives a clean move onto a newer main. */
+export type MergeApproval = { runId: string; approver: string; patchId: string };
+
+/**
+ * `tree` is git's fingerprint of every file. It stays the same when the commit is rebuilt elsewhere.
+ * The commit itself lives in the run's `build` room.
+ */
+export type Patch = { base: string; commit: string; tree: string; patchId: string; worker: string };
 
 export type EvidenceMap = {
   'screen-result': { textHash: string };
+  /** A person's answer to the questions a step asked. */
+  answer: { author: string; text: string };
   intent: { goal: string; outOfScope: string[] };
   size: { filesExpected: number; maxAttempts: number };
-  diagnosis: { cause: string; files: string[] };
+  /** `base` is the main commit the whole run is built on. */
+  diagnosis: { base: string; cause: string; files: string[] };
   plan: Plan;
   'visible-tests': TestSet;
   'hidden-tests': TestSet;
   'plan-approval': SignedRecord<PlanApproval>;
   'plan-note': { author: string; text: string };
-  /** `tree` is git's fingerprint of every file. It stays the same when the commit is rebuilt elsewhere. */
-  patch: { base: string; commit: string; tree: string; worker: string };
+  patch: Patch;
   'verify-result': SignedRecord<VerifyResult>;
   checks: CheckResult[];
-  'pull-request': { number: number; url: string; branch: string };
-  review: { worker: string; blocks: boolean; findings: string[] };
-  'merge-approval': { approver: string; commit: string };
+  'pull-request': { number: number; url: string; headCommit: string; patchId: string };
+  review: { worker: string; patchId: string; blocks: boolean; findings: string[] };
+  'merge-approval': SignedRecord<MergeApproval>;
   /** What the last failed check told the builder. Names and categories only. */
   feedback: { from: string; problems: string[] };
   merge: { commit: string };
