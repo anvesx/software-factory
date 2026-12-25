@@ -1,18 +1,22 @@
 /** Reads what the gates check: the repo's own files and the changes since main. */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { SourceFile } from './gates/types.ts';
 
 const GENERATED = new Set(['pnpm-lock.yaml']);
+const SKIPPED = new Set(['node_modules', '.git', '.factory', '.DS_Store']);
 
 function git(...args: string[]): string[] {
   return execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean);
 }
 
+/** Walks the folder, not git's index: a run's room has no git data beside its files. */
 export function sourceFiles(): SourceFile[] {
-  return git('ls-files', '-z', '--cached', '--others', '--exclude-standard')
-    .filter((path) => existsSync(path) && !GENERATED.has(path))
-    .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+  return globSync('**/*', { withFileTypes: true, exclude: (entry) => SKIPPED.has(entry.name) })
+    .filter((entry) => entry.isFile() && !GENERATED.has(entry.name))
+    .map((entry) => path.relative('.', path.join(entry.parentPath, entry.name)))
+    .map((file) => ({ path: file, text: readFileSync(file, 'utf8') }));
 }
 
 export function changedSince(base: string): string[] {

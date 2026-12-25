@@ -1,11 +1,20 @@
 /** What the factory knows about one connected repo: how to prepare it and how to test it. */
+import type { TestSet } from './evidence.ts';
+
 export type RepoProfile = {
   name: string;
   remoteUrl: string;
   /** Prepares a fresh copy without network, such as an offline install. */
   setup: string[];
-  /** Runs one or more test files. The step adds the file paths at the end. */
+  /** Formats files in place, so an agent's layout never fails the full check. */
+  tidy: string[];
+  /** Runs test files and prints one line per test. The step adds the file paths at the end. */
   testFiles: string[];
+  /** How the runner reports one test. `{name}` stands for the test's name. */
+  passedLine: string;
+  failedLine: string;
+  /** Two tests with known results. They prove the runner still tells the truth. */
+  traps: { pass: TestSet; fail: TestSet };
   /** Runs the repo's whole check. */
   fullCheck: string[];
   /** Files no agent may change. */

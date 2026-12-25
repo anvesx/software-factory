@@ -43,9 +43,9 @@ export class FakeAgent implements Agent {
 
 export class FakeSandbox implements Sandbox {
   readonly commands: SandboxCommand[] = [];
-  readonly #answer: (command: SandboxCommand) => SandboxResult;
+  readonly #answer: (command: SandboxCommand) => SandboxResult | Promise<SandboxResult>;
 
-  constructor(answer: (command: SandboxCommand) => SandboxResult) {
+  constructor(answer: (command: SandboxCommand) => SandboxResult | Promise<SandboxResult>) {
     this.#answer = answer;
   }
 

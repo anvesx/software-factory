@@ -1,4 +1,5 @@
 /** Ready-made runs and tickets for tests. Pass only the fields the test is about. */
+import type { TestSet } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { StepContext } from '#contracts/handoff/step.ts';
@@ -32,11 +33,26 @@ export const sampleTicket = (over: Partial<Ticket> = {}): Ticket => ({
   ...over,
 });
 
+const trap = (name: string, ok: boolean): TestSet => ({
+  worker: 'factory',
+  names: [name],
+  files: [
+    {
+      path: `trap-${ok}.test.mjs`,
+      content: `import { test } from 'node:test';\ntest('${name}', () => { if (!${ok}) throw new Error('trap'); });\n`,
+    },
+  ],
+});
+
 export const sampleRepo = (over: Partial<RepoProfile> = {}): RepoProfile => ({
   name: 'demo',
   remoteUrl: '/nowhere/demo.git',
   setup: ['true'],
-  testFiles: ['node', '--test'],
+  tidy: ['true'],
+  testFiles: ['node', '--test', '--test-reporter=tap'],
+  passedLine: 'ok \\d+ - {name}',
+  failedLine: 'not ok \\d+ - {name}',
+  traps: { pass: trap('trap passes', true), fail: trap('trap fails', false) },
   fullCheck: ['node', '--test'],
   protectedPaths: ['AGENTS.md', '.github'],
   ...over,

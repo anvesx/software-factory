@@ -3,7 +3,8 @@ import type { SignedRecord } from '../ports/signer.ts';
 
 export type TestFile = { path: string; content: string };
 export type Plan = { summary: string; steps: string[]; paths: string[] };
-export type TestSet = { worker: string; files: TestFile[]; command: string[] };
+/** `names` are the exact test names. A test counts only when the runner reports it by name. */
+export type TestSet = { worker: string; files: TestFile[]; names: string[] };
 export type CheckResult = { name: string; passed: boolean; detail: string };
 
 /** `planHash` covers the plan and both test sets, so editing any of them cancels the approval. */
