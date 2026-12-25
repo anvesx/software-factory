@@ -1,0 +1,21 @@
+/** One ticket's trip through the factory. Only the step runner changes it. */
+import type { AnyState, RunState } from '../run-states/states.ts';
+
+export type WaitingFor = 'plan-approval' | 'merge-approval' | 'slot' | 'answer' | null;
+
+export type Run = {
+  id: string;
+  customerId: string;
+  ticketId: string;
+  repo: string;
+  state: AnyState;
+  resumeState: RunState | null;
+  waitingFor: WaitingFor;
+  /** Goes up by one on every save. A save with a stale version is refused. */
+  version: number;
+  /** How many times the build has been tried. */
+  attempt: number;
+  /** The factory commit this run started on. It keeps it to the end. */
+  factoryVersion: string;
+  updatedAt: string;
+};

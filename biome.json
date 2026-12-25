@@ -1,0 +1,8 @@
+{
+  "files": {
+    "includes": ["**/*.ts", "**/*.js", "**/*.css", "**/*.json", "!node_modules", "!.factory"]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": { "rules": { "preset": "recommended", "suspicious": { "noExplicitAny": "error" } } }
+}

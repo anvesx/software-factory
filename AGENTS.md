@@ -1,0 +1,31 @@
+# Factory: where everything is
+
+The factory takes a ticket and brings back a tested pull request. A person approves the plan and the merge.
+
+| You want to | Go to |
+|---|---|
+| Know the rules for a change | `docs/working-rules.md` |
+| See the sixteen states and which step runs in each | `docs/stages.md` |
+| Know what to build | `tickets/<id>.md` |
+| See the shapes and ports everything agrees on | `contracts/` |
+| See what went wrong before | `docs/issues.md`, `learning/log.md` |
+
+## Folders
+
+| Folder | Holds | May import |
+|---|---|---|
+| `contracts` | Types and ports, no behaviour beyond the state moves | nothing |
+| `packages` | Small shared code | `contracts`, `packages` |
+| `connectors` | One outside system each, behind a port | `contracts`, `packages` |
+| `steps` | One piece of a run's work each | `contracts`, `packages` |
+| `features` | One thing a person can do each | `contracts`, `packages` |
+| `services` | Running programs. They join the folders above | anything |
+| `apps` | What people see | anything |
+| `infra` | Google Cloud, as Terraform | nothing |
+| `tools` | The gate | nothing |
+
+One step never imports another step. The same holds for features and connectors.
+
+## The one command
+
+`pnpm gate <ticket id>` checks file size, imports, ticket paths, types, lint and tests.
