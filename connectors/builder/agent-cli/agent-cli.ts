@@ -1,0 +1,66 @@
+/** One `Agent` over five workers: each is a command line tool run inside the sandbox. */
+import { type Agent, AgentFailed, type Worker } from '#contracts/ports/agent.ts';
+import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
+import { answerIn } from './answer.ts';
+
+type Command = { command: string; args: string[] };
+
+const kiro = (model: string, prompt: string): Command => ({
+  command: 'kiro-cli',
+  args: ['chat', '--no-interactive', '--trust-all-tools', '--model', model, prompt],
+});
+
+const COMMANDS: Record<Worker, (prompt: string) => Command> = {
+  sonnet: (prompt) => kiro('claude-sonnet-5.6', prompt),
+  glm: (prompt) => kiro('glm-5', prompt),
+  qwen: (prompt) => kiro('qwen3-coder-next', prompt),
+  // Codex's own lock is off because ours is the lock, and two cannot nest.
+  codex: (prompt) => ({
+    command: 'codex',
+    args: [
+      ...['exec', '-m', 'gpt-5.6-terra', '--skip-git-repo-check'],
+      ...['-s', 'danger-full-access', prompt],
+    ],
+  }),
+  gemini: (prompt) => ({
+    command: 'agy',
+    args: [
+      ...['-p', prompt, '--model', 'gemini-3.8-flash-medium'],
+      ...['--mode', 'accept-edits', '--print-timeout', '600s'],
+    ],
+  }),
+};
+
+export function commandFor(worker: Worker, prompt: string): Command {
+  return COMMANDS[worker](prompt);
+}
+
+function checked(worker: Worker, result: SandboxResult): string {
+  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${result.output.slice(-500)}`);
+  if (result.timedOut) throw fail('timed out');
+  if (result.exitCode !== 0) throw fail(`exit ${result.exitCode}`);
+  const text = answerIn(worker, result.output);
+  if (!text) throw fail('empty answer');
+  return text;
+}
+
+export function agentCli(options: {
+  sandbox: Sandbox;
+  stateDirs: Record<Worker, string[]>;
+  now: () => number;
+}): Agent {
+  const { sandbox, stateDirs, now } = options;
+  return {
+    async ask({ worker, prompt, cwd, mode, timeoutMs }) {
+      const started = now();
+      const result = await sandbox.run({
+        ...commandFor(worker, prompt),
+        cwd,
+        writable: mode === 'edit' ? [...stateDirs[worker], cwd] : [...stateDirs[worker]],
+        network: 'model-door',
+        timeoutMs,
+      });
+      return { text: checked(worker, result), worker, tookMs: now() - started };
+    },
+  };
+}
