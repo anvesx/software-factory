@@ -1,0 +1,73 @@
+/** The two ways a run changes. Each writes its event in the same transaction. */
+import pg, { type Pool } from 'pg';
+import type { Run } from '#contracts/handoff/run.ts';
+import { type RunChange, RunExists, StaleRun } from '#contracts/ports/run-store.ts';
+import { addEvent, RUN_COLUMNS, type RunRow, toRun } from './rows.ts';
+import { transaction } from './transaction.ts';
+
+const isSecondLiveRun = (error: unknown) =>
+  error instanceof pg.DatabaseError && error.constraint === 'one_live_run_per_ticket';
+
+export async function createRun(
+  pool: Pool,
+  run: Omit<Run, 'version' | 'updatedAt'>,
+  at: Date,
+): Promise<Run> {
+  try {
+    return await transaction(pool, async (client) => {
+      const { rows } = await client.query<RunRow>(
+        `insert into runs (id, customer_id, ticket_id, repo, state, resume_state, waiting_for,
+           version, attempt, factory_version, updated_at)
+         values ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, $10) returning ${RUN_COLUMNS}`,
+        [
+          run.id,
+          run.customerId,
+          run.ticketId,
+          run.repo,
+          run.state,
+          run.resumeState,
+          run.waitingFor,
+          run.attempt,
+          run.factoryVersion,
+          at,
+        ],
+      );
+      const saved = toRun(rows[0] as RunRow);
+      await addEvent(client, saved, null, 'factory', 'Run opened');
+      return saved;
+    });
+  } catch (error) {
+    if (isSecondLiveRun(error)) throw new RunExists(run.ticketId);
+    throw error;
+  }
+}
+
+export async function saveRun(
+  pool: Pool,
+  run: Run,
+  change: RunChange,
+  actor: string,
+  note: string,
+  at: Date,
+): Promise<Run> {
+  return transaction(pool, async (client) => {
+    const { rows } = await client.query<RunRow>(
+      `update runs set state = $1, resume_state = $2, waiting_for = $3, attempt = $4,
+         version = version + 1, updated_at = $5
+       where id = $6 and version = $7 returning ${RUN_COLUMNS}`,
+      [
+        change.state,
+        change.resumeState,
+        change.waitingFor,
+        change.attempt,
+        at,
+        run.id,
+        run.version,
+      ],
+    );
+    if (!rows[0]) throw new StaleRun(run.id, run.version);
+    const saved = toRun(rows[0]);
+    await addEvent(client, saved, run.state, actor, note);
+    return saved;
+  });
+}
