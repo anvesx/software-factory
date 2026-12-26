@@ -19,18 +19,29 @@ export function modelArmor({ template, token, fetch, timeoutMs }: ModelArmorOpti
   if (!place) throw new ModelArmorFailed('the template name is not valid');
   const url = `https://modelarmor.${place}.rep.googleapis.com/v1/${template}:sanitizeUserPrompt`;
 
+  // token() is first in the list: if it throws at once, no promise is left to reject unheard.
+  const tokenBefore = (signal: AbortSignal) =>
+    Promise.race([
+      token(),
+      new Promise<never>((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      }),
+    ]);
+
   async function ask(text: string): Promise<unknown> {
+    // One deadline for the token and the request together.
+    const signal = AbortSignal.timeout(timeoutMs);
     let status = 0;
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: {
-          authorization: `Bearer ${await token()}`,
+          authorization: `Bearer ${await tokenBefore(signal)}`,
           'content-type': 'application/json',
         },
         body: JSON.stringify({ userPromptData: { text } }),
         redirect: 'manual',
-        signal: AbortSignal.timeout(timeoutMs),
+        signal,
       });
       status = response.status;
       if (response.ok) return await response.json();

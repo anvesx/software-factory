@@ -24,10 +24,16 @@ function values(node: unknown, name: string): unknown[] {
 // Model Armor gives no excerpt.
 const finding = (rule: string): TextFinding => ({ rule, excerpt: '' });
 
-const ran = (filter: unknown) => {
-  const states = values(filter, 'executionState');
-  return states.length > 0 && states.every((state) => state === 'EXECUTION_SUCCESS');
-};
+// A list with nothing in it has not said anything, so it does not count.
+const all = (found: unknown[], wanted: string) =>
+  found.length > 0 && found.every((value) => value === wanted);
+
+const ran = (filter: unknown) =>
+  all(values(filter, 'executionState'), 'EXECUTION_SUCCESS') &&
+  all(values(filter, 'matchState'), 'NO_MATCH_FOUND');
+
+// The port promises to look for hidden orders and secrets, whatever the template leaves out.
+const REQUIRED = ['pi_and_jailbreak', 'sdp'];
 
 export function findings(body: unknown): TextFinding[] {
   const result = fields(fields(body).sanitizationResult);
@@ -42,7 +48,7 @@ export function findings(body: unknown): TextFinding[] {
   const complete =
     result.invocationResult === 'SUCCESS' &&
     result.filterMatchState === 'NO_MATCH_FOUND' &&
-    filters.length > 0 &&
+    REQUIRED.every((required) => filters.some(([name]) => name === required)) &&
     filters.every(([, filter]) => ran(filter));
   if (!complete) throw new ModelArmorFailed('the text was not fully checked');
   return [];
