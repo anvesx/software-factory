@@ -2,34 +2,79 @@
 
 The factory takes a ticket and brings back a tested pull request. A person approves the plan and the merge. This is version 1. It runs on one machine.
 
-## Run it
+## Set it up once
 
-You need Node 26, pnpm, git and Postgres on this machine.
+You need macOS, Node 26, pnpm, git, uv, Postgres and the Google Cloud command line, `gcloud`.
 
-```bash
-pnpm install
-pnpm factory remote
-pnpm factory up
-```
+1. Install the code and the Antigravity agent. The factory makes its own database.
 
-The second command copies this repo into a local remote that the factory pushes to. The third starts everything and prints the address.
+   ```bash
+   pnpm install
+   uv venv --python 3.13 .venv-antigravity
+   uv pip install --python .venv-antigravity/bin/python google-antigravity==0.1.24
+   ```
 
-## Take tickets from Pulse
+2. Make a Google sign-in client. Open [the Google Cloud console](https://console.cloud.google.com), then **Google Auth platform**, **Clients**, **Create client**, **Web application**. Give it this redirect address, letter for letter: `http://localhost:4310/auth/callback`. Copy the client id and the secret. Google shows the secret once.
 
-Tickets come from the files in `tickets/` until you connect a Pulse board. To connect one, make the file `.factory/tickets.env`. Git ignores that folder, and a locked room cannot read it.
+3. Fill in the settings. Each line of the file says where its value comes from.
 
-```bash
-PULSE_URL=https://uat.pulse.devxlabs.ai
-PULSE_TOKEN=<a Pulse access token>
-PULSE_PROJECT=<the project id>
-PULSE_PEOPLE=<a Pulse user id>=owner@factory.local
-```
+   ```bash
+   mkdir -p .factory
+   cp .env.example .factory/factory.env
+   chmod 600 .factory/factory.env
+   ```
 
-`PULSE_PEOPLE` lists who may ask for work, because Pulse does not send emails with its cards. Separate two people with a comma. A card made by anyone else is stopped at the first step.
+4. Sign in to Google Cloud. The agents use this sign-in to reach Gemini, and the project in `GCP_PROJECT` pays for it.
 
-When a pull request merges, the factory marks the card as done on that board. So try it on the test site first.
+   ```bash
+   gcloud auth login
+   ```
 
-The card's title starts with the ticket id, and its description ends with a Facts section:
+5. Start the factory. It prints its address, and it names any setting that is missing.
+
+   ```bash
+   pnpm factory up
+   ```
+
+6. Make yourself the first admin. Use the email of your Google account.
+
+   ```bash
+   psql factory -c "insert into users (email, role) values ('you@example.com', 'admin');"
+   ```
+
+7. Open `http://localhost:4310` and continue with Google.
+
+## Let people in
+
+An admin opens **Access** and invites a person by email with a role. Someone who signs in without an invitation waits there until an admin picks a role.
+
+| Role | May also |
+|---|---|
+| viewer | See every run |
+| requester | Connect Pulse and GitHub, start work, answer questions |
+| approver | Approve a plan, send it back, pause and stop runs |
+| owner | Approve a merge |
+| admin | Manage people |
+
+Each role includes the ones above it. The person who asked for the work cannot approve it, so a run needs two people.
+
+## Connect Pulse and GitHub
+
+Each person does this once, on the **Connectors** screen.
+
+1. An admin presses **Create the GitHub App**. GitHub asks to confirm it.
+2. Press **Connect GitHub**, install the App on a repository, then pick that repository.
+3. Press **Connect Pulse**. Give the address and an access token, then pick the project and your own name in it.
+
+Tokens are stored encrypted. The key is in `.factory/secrets.key`. Without that file, everyone connects again.
+
+From then on, a card that is assigned to you in Pulse starts a run by itself, usually within ten seconds. Cards that were assigned before you connected are listed, but they do not start. When the pull request merges, the factory marks the card as done.
+
+## Write a card
+
+Any card with a description works. Its first word is the ticket id when it looks like `V1-100`. A card with "bug" or "fix" in its title or tags is a bug fix. Any other card is a small feature.
+
+To limit what a run may change, end the description with a Facts section:
 
 ```markdown
 ## Facts
@@ -40,7 +85,11 @@ The card's title starts with the ticket id, and its description ends with a Fact
 - **May change only:** `services/api` and `docs/issues.md`
 ```
 
-The kind of work is `bug-fix`, `test-backfill` or `small-feature`. "Blocked by" is `nothing` or ticket ids. An id may carry its title when `(done)` or `(open)` closes it, as in `V1-098 Read tickets (done)`. That title starts with a capital letter and holds no digits, since a digit could be a second ticket. With any other title, write the id alone. Only the blocking card's own status counts. "May change only" is backticked paths. Separate items with commas or "and", and add no other words. The section may also hold `Repository`, `Blocks` and `Commit on main`, which are for people. Any other line in it, or text after it, is an error. A card that does not follow this is left out of the ticket list and cannot start. The terminal names it and says why.
+- **Kind of work** is `bug-fix`, `test-backfill` or `small-feature`.
+- **Blocked by** is `nothing` or ticket ids. Write the ids alone. Only the blocking card's own status counts.
+- **May change only** is paths in backticks. Separate items with commas or "and".
+
+The section may also hold `Repository`, `Blocks` and `Commit on main`, which are for people. Any other line in it, or text after it, is an error. A card that breaks these rules cannot start, and the terminal says why.
 
 ## What happens to a ticket
 

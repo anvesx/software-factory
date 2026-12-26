@@ -29,13 +29,16 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | A builder cannot reach the internet or another run | [local lock](../connectors/sandbox/local-lock) | [files](../connectors/sandbox/local-lock/files.machine.test.ts), [network](../connectors/sandbox/local-lock/network.machine.test.ts) |
 | An approval cannot be forged | [signer](../connectors/signer/local-key), [proofs](../packages/proofs/proofs.ts) | [proofs test](../packages/proofs/proofs.test.ts) |
 | The person who asked cannot approve | [approvals](../features/needs-you/decisions.ts) | [plan](../features/needs-you/plan.test.ts), [merge](../features/needs-you/merge-answer.test.ts) |
-| A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [start](../services/local/pulse-start.machine.test.ts) |
+| A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [ordinary cards](../connectors/ticket-source/pulse/ordinary-errors.test.ts) |
 | A wrong fix never becomes a pull request | [verify](../steps/11-verify/verify.ts) | [planted wrong fixes](../evals/planted-bugs/cases.ts) |
 | The console keeps the designer's exact files | [exact files](../tools/gates/exact-files.ts) | [exact files test](../tools/gates/exact-files.test.ts) |
 | A refusal is shown and nothing moves | [refusal](../apps/console/wire/refusal.ts) | [refusal in a browser](../services/local/browser/refusal.machine.test.ts) |
 | No screen claims what the factory does not know | [wording rules](../apps/console/wire/words.ts) | [claims in a browser](../services/local/browser/claims.machine.test.ts) |
 | A lost or silent server gives a message, not a blank page | [session](../apps/console/wire/session.ts) | [offline in a browser](../services/local/browser/offline.machine.test.ts) |
 | Words typed in the bar are never lost | [answer](../apps/console/wire/other-actions.ts) | [answer in a browser](../services/local/browser/answer.machine.test.ts) |
+| Only a Google account that an admin let in gets a session | [login](../connectors/login/google), [sign-in](../services/api/sign-in.ts) | [sign-in test](../services/api/sign-in.machine.test.ts), [roles](../services/api/live-roles.machine.test.ts) |
+| An assigned card starts one run, for the right person | [watcher](../services/watcher/watcher.ts), [starter](../services/local/start-assigned.ts) | [the whole path](../services/local/joined.machine.test.ts) |
+| No agent holds a key | [model door](../services/model-door/model-door.ts) | [agents in the lock](../services/agents-check) |
 | Main moves only with an approval for this change | [merge](../steps/14-merge/merge.ts) | [merge test](../steps/14-merge/merge.test.ts), [moved main](../steps/14-merge/moved-main.test.ts) |
 
 ## What each check proves, and what it misses
@@ -72,9 +75,9 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 
 ## Not covered
 
-- The GitHub connector has only met a test server, never GitHub. Runs on this machine use a local remote.
+- Google sign-in, Gemini and the GitHub App have only met stand-ins that answer like the real services. The tests that use the real Gemini run with `FACTORY_LIVE=1`.
+- Pulse was read for real. Assigning a card there has only been tried with a stand-in.
 - Nothing has run on Google Cloud. The Terraform files were never planned and the image was never built.
-- Sign-in on this machine uses test accounts. Google sign-in has only met a test server.
 - The sandbox does not limit memory or processor use. A process that leaves its group outlives the time limit, still locked in.
+- The GitHub test button can say "works" for up to 50 minutes after the App was removed.
 - When a change is built again, the pull request text keeps the words of the first try.
-- After a restart, everyone signs in again.
