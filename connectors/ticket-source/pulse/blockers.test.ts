@@ -29,6 +29,8 @@ test('a line that could hide a blocker is refused', () => {
     'V1-001 and V1\u2011002 (done)',
     'V1-001 also V1\u2013002 (done)',
     'V1-001 and 002 (done)',
+    'V1-001 Add OAuth2 sign-in (done)',
+    'V1-001 npm audit (done)',
     'V1-001 Also V1-002a (done)',
     'V1-001 (needs V1-002, done)',
     'V1-001 and the login card (done)',

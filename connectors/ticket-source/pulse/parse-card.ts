@@ -55,7 +55,9 @@ export function parseCard(card: Card, people: People): Ticket {
   const type = WORK_TYPES.find((each) => each === kind) ?? bad(`"Kind of work" is ${kind}`);
   const blockedBy =
     blockersIn(fact('Blocked by')) ??
-    bad('"Blocked by" is not "nothing" or a list like `V1-001, V1-002 Its title (done)`');
+    bad(
+      '"Blocked by" is not "nothing" or a list like `V1-001, V1-002 Its title (done)`. Write the id alone when its title has a digit or starts in lower case',
+    );
   if (blockedBy.some((each) => each.toLowerCase() === id.toLowerCase())) {
     bad('"Blocked by" names the card itself');
   }
