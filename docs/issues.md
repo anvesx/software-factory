@@ -16,4 +16,4 @@
 | 12 | V1-020, V1-022 | No real worker could run inside the lock | Each part was tested alone. The live test used an open sandbox, not the real one | V1-058 for Codex, one more allowed host for Kiro in V1-038 |
 | 13 | V1-022 | Gemini cannot run inside the lock | It signs in through the Mac keychain, which stays shut | Not used in version 1 |
 | 14 | V1-010 | The test store refuses two customers with the same ticket number. Postgres allows it | The test store ignores the customer | Open as V1-059, for the factory to fix |
-| 13 | V1-033, V1-036 | The console page was blank in a real browser | A console file imported a function the web server does not send. Node could load it, so every test passed | V1-060 fixes it and adds a check that reads each console file as the server sends it |
+| 15 | V1-033, V1-036 | The console page was blank in a real browser | A console file imported a function the web server does not send. Node could load it, so every test passed | V1-060 fixes it and adds a check that reads each console file as the server sends it |
