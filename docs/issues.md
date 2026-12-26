@@ -37,3 +37,4 @@
 | 33 | V1-045, step 7 | One answer from the `glm` worker took over 9 minutes in a run and 41 seconds in a direct call | Not known. The limit is 10 minutes per answer | Open. Watch it |
 | 34 | V1-066, crash check | A timeout, a `describe` suite or a parent of a failed subtest prints `ERR_TEST_FAILURE`, so naming one in a test set gets the set refused | The crash check reads only the assertion line | Open. The refusal is safe, the message is not clear |
 | 35 | V1-059, step 7 | The bug makes the code throw, so every honest test crashed and the run failed after three tries | Step 7 refuses crashes and never said that a throw can be asserted | V1-069 |
+| 36 | V1-043 and V1-046, step 10 | The approved plan told the builder to edit an existing test, and step 10 refused the edit, so each run lost a build try | Step 6 accepts any path that is inside the ticket and never says that tests are written elsewhere. I approved both plans without seeing it | V1-070 |
