@@ -36,3 +36,4 @@
 | 32 | V1-045, merge panel | The panel reads "passed: passed" and "broken copy 1", and never says what was broken | The check stores a short verdict and no detail | Open. Wording only |
 | 33 | V1-045, step 7 | One answer from the `glm` worker took over 9 minutes in a run and 41 seconds in a direct call | Not known. The limit is 10 minutes per answer | Open. Watch it |
 | 34 | V1-066, crash check | A timeout, a `describe` suite or a parent of a failed subtest prints `ERR_TEST_FAILURE`, so naming one in a test set gets the set refused | The crash check reads only the assertion line | Open. The refusal is safe, the message is not clear |
+| 35 | V1-059, step 7 | The bug makes the code throw, so every honest test crashed and the run failed after three tries | Step 7 refuses crashes and never said that a throw can be asserted | V1-069 |
