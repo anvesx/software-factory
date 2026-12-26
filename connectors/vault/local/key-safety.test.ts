@@ -67,3 +67,10 @@ test('text that is not sealed text throws VaultFailed', async () => {
   const vault = await localVault({ keyFile: join(dir, 'key-f') });
   await assert.rejects(vault.open('not-valid', 'any-purpose'), VaultFailed);
 });
+
+test('a first start leaves only the key file behind', async () => {
+  const own = join(dir, 'key-own-folder');
+  await mkdir(own);
+  await localVault({ keyFile: join(own, 'vault.key') });
+  assert.deepEqual(await readdir(own), ['vault.key']);
+});

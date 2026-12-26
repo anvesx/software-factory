@@ -60,3 +60,8 @@ test('a broken App key is refused without showing it', async (t) => {
   await assert.rejects(account.repoToken(broken, link('site', 11)), refusal(/key/i));
   assert.equal(asked.length, 0);
 });
+
+test('an expired sign-in at GitHub tells the person to connect again', async (t) => {
+  const { account } = await connected(t, () => () => ({ status: 401, json: {} }));
+  await assert.rejects(account.repos(grant), refusal(/answered 401\. Connect GitHub again\./));
+});
