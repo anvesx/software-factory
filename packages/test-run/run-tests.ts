@@ -31,10 +31,21 @@ export async function runTests(
   room: string,
   tests: TestSet,
 ): Promise<Outcome[]> {
+  return (await runTestsWithOutput(sandbox, repo, room, tests)).outcomes;
+}
+
+/** Also returns what the runner printed, which says why a file would not load. */
+export async function runTestsWithOutput(
+  sandbox: Sandbox,
+  repo: RepoProfile,
+  room: string,
+  tests: TestSet,
+): Promise<{ outcomes: Outcome[]; output: string }> {
   const files = tests.files.map((file) => file.path);
   const { output } = await runInRoom(sandbox, room, [...repo.testFiles, ...files]);
   const lines = output.split('\n').map((line) => line.trim());
-  return tests.names.map((name) => ({ name, result: resultOf(name, lines, repo) }));
+  const outcomes = tests.names.map((name) => ({ name, result: resultOf(name, lines, repo) }));
+  return { outcomes, output };
 }
 
 function resultOf(name: string, lines: string[], repo: RepoProfile): Outcome['result'] {

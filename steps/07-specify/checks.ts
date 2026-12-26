@@ -4,9 +4,11 @@ import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import type { Ticket } from '#contracts/ports/ticket-source.ts';
-import { runTests } from '#packages/test-run/run-tests.ts';
+import { runTests, runTestsWithOutput } from '#packages/test-run/run-tests.ts';
 import { checkTestPaths, MOST_COPIES, readFiles, readNames, TEST_FILE } from './answer.ts';
 import type { CleanRoom } from './clean-room.ts';
+
+const MOST_OUTPUT = 2_000;
 
 export type Bench = {
   root: string;
@@ -28,11 +30,13 @@ export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
     const names = readNames(value, files);
     return bench.inRoom(files, async (tidied) => {
       const set = { worker, files: tidied, names };
-      const outcomes = await runTests(sandbox, repo, root, set);
+      const { outcomes, output } = await runTestsWithOutput(sandbox, repo, root, set);
       const wrong = outcomes.filter((each) => each.result !== want);
       if (wrong.length > 0) {
         const found = wrong.map((each) => `${each.name}: ${each.result}`).join(', ');
-        throw new Error(`Every test must be reported as ${want}. Got ${found}`);
+        const unrun = wrong.some((each) => each.result === 'not-run');
+        const why = unrun ? `\n${output.slice(-MOST_OUTPUT)}` : '';
+        throw new Error(`Every test must be reported as ${want}. Got ${found}${why}`);
       }
       return set;
     });

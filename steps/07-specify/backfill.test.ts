@@ -18,7 +18,7 @@ test('backfill tests that pass against every broken copy are refused', async () 
   const same = copy(`${ROUNDED}// no real change\n`);
   const { run, agent, context } = await backfill([visibleAnswer(), same, same, same]);
   const result = await run();
-  assert.match(result.kind === 'failed' ? result.reason : '', /breaks no test/);
+  assert.match(result.kind === 'failed' ? result.reason : '', /breaks no test$/);
   assert.doesNotMatch(agent.tasks[3]?.prompt ?? '', /rounds/);
   assert.equal(await context.evidence.latest('hidden-tests'), null);
 });
