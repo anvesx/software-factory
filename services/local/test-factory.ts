@@ -46,6 +46,8 @@ export async function testFactory() {
     ...settings(),
     repo,
     ticketsDir,
+    // A test must never reach the real board, even on a machine that is set up for it.
+    pulse: undefined,
     dataDir,
     // Rooms sit inside a private folder, as they do for real.
     privateDirs: [dataDir],

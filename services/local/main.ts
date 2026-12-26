@@ -21,4 +21,12 @@ export async function command(argv: string[], chosen: Settings): Promise<void> {
   }
 }
 
-if (import.meta.main) await command(process.argv.slice(2), settings());
+if (import.meta.main) {
+  try {
+    await command(process.argv.slice(2), settings());
+  } catch (error) {
+    // `command` reports its own failures, so this is a setting that could not be read.
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}

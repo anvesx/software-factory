@@ -29,6 +29,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | A builder cannot reach the internet or another run | [local lock](../connectors/sandbox/local-lock) | [files](../connectors/sandbox/local-lock/files.machine.test.ts), [network](../connectors/sandbox/local-lock/network.machine.test.ts) |
 | An approval cannot be forged | [signer](../connectors/signer/local-key), [proofs](../packages/proofs/proofs.ts) | [proofs test](../packages/proofs/proofs.test.ts) |
 | The person who asked cannot approve | [approvals](../features/needs-you/decisions.ts) | [plan](../features/needs-you/plan.test.ts), [merge](../features/needs-you/merge-answer.test.ts) |
+| A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [start](../services/local/pulse-start.machine.test.ts) |
 | A wrong fix never becomes a pull request | [verify](../steps/11-verify/verify.ts) | [planted wrong fixes](../evals/planted-bugs/cases.ts) |
 | Main moves only with an approval for this change | [merge](../steps/14-merge/merge.ts) | [merge test](../steps/14-merge/merge.test.ts), [moved main](../steps/14-merge/moved-main.test.ts) |
 
