@@ -32,6 +32,8 @@ async function finish(
   const user = await deps.people.signIn(await deps.login.finish(url, attempt));
   if (!user.active) throw new NotAllowed('An admin switched this account off.');
   const session = cookie(deps.origin, 'factory_session', await deps.sessions.start(user.id));
+  // The browser forgets its earlier session here, so nobody else should be able to use it either.
+  await deps.sessions.end(readCookie(req, 'factory_session') ?? '');
   res.writeHead(302, { location: '/', 'set-cookie': [clearTry, session] }).end();
 }
 
