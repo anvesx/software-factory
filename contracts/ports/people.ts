@@ -23,7 +23,7 @@ export interface People {
   get(id: string): Promise<User | null>;
   /**
    * Finds the user by `subject`, else by an email that no account has used yet, else adds one with
-   * no role. Throws `LoginRefused` when the email belongs to a different account.
+   * no role. Throws `PersonExists` when the email belongs to a different account.
    */
   signIn(person: Person): Promise<User>;
   /** Adds a person before their first sign-in. Throws `PersonExists`. */

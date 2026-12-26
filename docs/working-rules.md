@@ -39,5 +39,6 @@
 - Use real files, real git and real processes in a temp folder. Use the fakes in `packages/test-kit` only for ports.
 - No test checks that a mock was called when it could check the result instead.
 - Cover the cases the ticket lists. Do not add tests that repeat each other.
+- While you work, run only your own files: `node --test path/to/your.test.ts`. `pnpm test <file>` runs the whole suite.
 - Name a test `*.machine.test.ts` when it needs Postgres, a network port or its own lock. Rooms skip those.
 - Every other test must pass in a room with no network: `pnpm gate --room`.
