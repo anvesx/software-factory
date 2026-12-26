@@ -60,5 +60,9 @@ export const runRules: Rule[] = [
     /<span class="pill ember">Stopped<\/span>/g,
     (facts) => `<span class="pill ember">${facts.failed ? 'Failed' : 'Stopped'}</span>`,
   ],
+  [
+    /paused by a person/g,
+    (facts) => (facts.pausedByFactory ? 'paused by the factory' : 'paused by a person'),
+  ],
   [/stopped by a person/g, (facts) => (facts.failed ? 'the run failed' : 'stopped by a person')],
 ];

@@ -26,3 +26,19 @@ test('errors from a route become the right status, and an unknown one shows no d
   assert.deepEqual(JSON.parse(boom.text), { error: 'Something went wrong' });
   assert.match(String(stderr.mock.calls[0]?.arguments[0]), /hunter2/);
 });
+
+test('an address opened in the browser answers with a page and a way back', async (t) => {
+  const refuse = async () => {
+    throw new NotFound('No such run');
+  };
+  const { send, signIn } = await start(t, [getRoute('/api/gone', refuse)]);
+  const { cookie } = await signIn();
+  const accept = 'text/html,application/xhtml+xml,*/*;q=0.8';
+  const reply = await send('GET', '/api/gone', { cookie, accept });
+  assert.equal(reply.status, 404);
+  assert.match(reply.headers['content-type'] ?? '', /^text\/html/);
+  assert.match(reply.text, /No such run.*Back to the factory/s);
+
+  const called = await send('GET', '/api/gone', { cookie, accept: '*/*' });
+  assert.deepEqual(JSON.parse(called.text), { error: 'No such run' });
+});

@@ -37,7 +37,7 @@ export function peopleRoutes(deps: { people: People; sessions: Sessions }): ApiR
     needs: 'manage-users',
     handle: async ({ params, body, me }) => {
       const { id } = params;
-      if (!id) throw new BadRequest();
+      if (!id) throw new BadRequest('Enter a person id.');
       const change = validateChangeBody(body);
 
       const current = await people.get(id);
@@ -45,7 +45,7 @@ export function peopleRoutes(deps: { people: People; sessions: Sessions }): ApiR
 
       if (current.id === me.id && current.role === 'admin') {
         if (('role' in change && change.role !== 'admin') || change.active === false) {
-          throw new NotAllowed();
+          throw new NotAllowed('You cannot change your own admin role or deactivate yourself.');
         }
       }
 
@@ -62,7 +62,7 @@ export function peopleRoutes(deps: { people: People; sessions: Sessions }): ApiR
     needs: 'manage-users',
     handle: async ({ params }) => {
       const { id } = params;
-      if (!id) throw new BadRequest();
+      if (!id) throw new BadRequest('Enter a person id.');
       const exists = await people.get(id);
       if (!exists) throw new NoSuchPerson();
       const oldestFirst = await people.history(id);

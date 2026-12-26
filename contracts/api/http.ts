@@ -30,16 +30,28 @@ export class Redirect {
 /** Answered as 400. */
 export class BadRequest extends Error {
   override readonly name = 'BadRequest';
+  /** Every refusal says why, in one sentence a person can act on. */
+  constructor(message: string) {
+    super(message);
+  }
 }
 
 /** Answered as 403. */
 export class NotAllowed extends Error {
   override readonly name = 'NotAllowed';
+  /** Every refusal says why, in one sentence a person can act on. */
+  constructor(message: string) {
+    super(message);
+  }
 }
 
 /** Answered as 404. */
 export class NotFound extends Error {
   override readonly name = 'NotFound';
+  /** Every refusal says why, in one sentence a person can act on. */
+  constructor(message: string) {
+    super(message);
+  }
 }
 
 /** Answered as 409: the connection is in use by a run that has not finished. */

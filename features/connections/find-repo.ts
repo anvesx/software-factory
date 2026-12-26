@@ -11,7 +11,7 @@ export function findRepo(
   const match = repos.find(
     (r) => r.installationId === installationId && r.repositoryId === repositoryId,
   );
-  if (!match || match.problem) throw new BadRequest();
+  if (!match || match.problem) throw new BadRequest('Select a repository from the list.');
   return {
     installationId: match.installationId,
     repositoryId: match.repositoryId,

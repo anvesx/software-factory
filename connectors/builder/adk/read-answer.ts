@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { AgentFailed, type Worker } from '#contracts/ports/agent.ts';
 import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import { crashText } from '#packages/agent-kit/crash-text.ts';
 
 const Answer = z.object({ text: z.string().min(1) }).or(z.object({ error: z.string().min(1) }));
 
@@ -9,7 +10,7 @@ export function readAnswer(result: SandboxResult, worker: Worker): string {
   if (result.timedOut) throw new AgentFailed(worker, 'timed out');
   const answer = answerIn(lastLine(result.output));
   if (answer && 'error' in answer) throw new AgentFailed(worker, answer.error);
-  const end = result.output.slice(-500);
+  const end = crashText(result.output);
   if (result.exitCode !== 0) throw new AgentFailed(worker, `exit ${result.exitCode}: ${end}`);
   if (!answer) throw new AgentFailed(worker, `no answer: ${end}`);
   return answer.text;

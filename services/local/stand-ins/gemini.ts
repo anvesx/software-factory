@@ -1,12 +1,30 @@
-/** Stands in for Gemini on Vertex AI. It answers by what the prompt asks. */
-import { answerTo } from '../fake-agent.ts';
+/** Stands in for Gemini on Vertex AI. It answers by what the prompt asks, and edits when it can. */
+import {
+  createFile,
+  offeredTools,
+  type Part,
+} from '#connectors/builder/antigravity/fake-gemini.ts';
+import { answerTo, CHANGED } from '../fake-agent.ts';
 
 export const GEMINI_TOKEN = 'gemini-token';
 
-type Asked = { contents?: { parts?: { text?: string }[] }[] };
+type Asked = { contents?: { parts?: Part[] }[] };
 
-const promptOf = ({ contents = [] }: Asked) =>
-  contents.flatMap(({ parts = [] }) => parts.map(({ text = '' }) => text)).join('\n');
+/** The agent kit tells the model where it works in these words. */
+const FOLDER = /Command Working Directory: ([^\\]+)\\n/;
+
+/** A builder is offered a tool that writes files, so it gets an edit first and words after it. */
+function partsFor(body: string): Part[] {
+  const { contents = [] }: Asked = JSON.parse(body);
+  const parts = contents.flatMap((content) => content.parts ?? []);
+  if (!offeredTools(body).includes('write_to_file')) {
+    return [{ text: answerTo(parts.map(({ text = '' }) => text).join('\n')) }];
+  }
+  if (parts.some((part) => part.functionResponse)) return [{ text: 'Added wave.' }];
+  const folder = FOLDER.exec(body)?.[1];
+  if (!folder) throw new Error('The builder did not say which folder it works in');
+  return createFile(`${folder}/greet.mjs`, CHANGED);
+}
 
 export function gemini() {
   const paths: string[] = [];
@@ -16,8 +34,7 @@ export function gemini() {
       return Response.json({ error: { code: 401, message: 'No sign-in' } }, { status: 401 });
     }
     paths.push(url.pathname);
-    const text = answerTo(promptOf(await request.json()));
-    const content = { role: 'model', parts: [{ text }] };
+    const content = { role: 'model', parts: partsFor(await request.text()) };
     const reply = { candidates: [{ content, finishReason: 'STOP', index: 0 }] };
     if (!url.pathname.endsWith(':streamGenerateContent')) return Response.json(reply);
     const headers = { 'content-type': 'text/event-stream' };

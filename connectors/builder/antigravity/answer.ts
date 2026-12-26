@@ -1,11 +1,12 @@
 /** Picks the answer or error out of what the Python worker prints. */
 import { AgentFailed, type Worker } from '#contracts/ports/agent.ts';
 import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import { crashText } from '#packages/agent-kit/crash-text.ts';
 
 export type WorkerAnswer = { text?: string; error?: string };
 
 export function checked(result: SandboxResult, worker: Worker): string {
-  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${result.output.slice(-500)}`);
+  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${crashText(result.output)}`);
   if (result.timedOut) throw fail('timed out');
   if (result.exitCode !== 0) throw fail(`exit ${result.exitCode ?? 'unknown'}`);
   const last = result.output.trim().split('\n').at(-1) ?? '';

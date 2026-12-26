@@ -17,15 +17,17 @@ function sendAnswer(res: ServerResponse, value: unknown): void {
   else sendJson(res, 200, value);
 }
 
+/** People open sign-in and GitHub's way back in the browser, so a refusal must be readable there. */
+const isPageVisit = ({ url, headers }: IncomingMessage) =>
+  url?.startsWith('/auth/') || headers.accept?.includes('text/html') || false;
+
 export function apiServer(deps: ApiDeps) {
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<void> {
     for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
-    let asPage = false;
     try {
       if (!req.url?.startsWith('/')) throw new NotFound('Not found');
       const url = new URL(deps.origin + req.url);
       if (url.pathname.startsWith('/auth/')) {
-        asPage = true;
         await signInRoute(deps, req, res, url);
       } else if (url.pathname.startsWith('/api/')) {
         sendAnswer(res, await apiRoute(deps, req, url));
@@ -35,7 +37,7 @@ export function apiServer(deps: ApiDeps) {
         throw new NotFound('Not found');
       }
     } catch (error) {
-      sendError(res, error, asPage);
+      sendError(res, error, isPageVisit(req));
     }
   }
 

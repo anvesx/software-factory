@@ -39,7 +39,10 @@ export function signInRoutes(d: Deps): ApiRoute[] {
       handle: async ({ me, query }) => {
         const state = typeof query.state === 'string' ? query.state : '';
         const verifier = await openState(d.vault, state, 'sign-in', me.id, d.now());
-        if (query.error) throw new BadRequest();
+        if (query.error)
+          throw new BadRequest(
+            'GitHub did not give access. Connect GitHub again and press Authorize.',
+          );
         const code = readString(query, 'code');
         const app = await d.store.gitHubApp();
         if (!app) throw new NotConnected('GitHub');

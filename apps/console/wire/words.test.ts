@@ -4,7 +4,15 @@ import type { Facts } from './facts.ts';
 import { honest, honestAll } from './words.ts';
 
 const facts: Facts = {
-  ...{ id: 'V1-900', failed: false, failedIds: [], steps: 1, files: ['a.ts', 'b.ts'], lines: 9 },
+  ...{
+    id: 'V1-900',
+    failed: false,
+    failedIds: [],
+    pausedByFactory: false,
+    steps: 1,
+    files: ['a.ts', 'b.ts'],
+    lines: 9,
+  },
   changed: [],
   checks: [
     { name: 'types', passed: true },
@@ -39,6 +47,12 @@ test('a failed run is not called stopped by a person', () => {
     row('V1-901').replace('stopped', 'failed') + row('V1-902'),
   );
   assert.equal(honest('stopped by a person', { ...facts, failed: true }), 'the run failed');
+});
+
+test('a run the factory paused is not called paused by a person', () => {
+  const label = 'paused by a person';
+  assert.equal(honest(label, { ...facts, pausedByFactory: true }), 'paused by the factory');
+  assert.equal(honest(label, facts), label);
 });
 
 test("a person's own words are left alone", () => {

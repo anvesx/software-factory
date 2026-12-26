@@ -10,8 +10,8 @@ export async function fetchPulseNames(
   personId: string,
 ): Promise<{ projectName: string; personName: string }> {
   const project = (await pulse.projects({ url, token })).find((p) => p.id === projectId);
-  if (!project) throw new BadRequest();
+  if (!project) throw new BadRequest('Select a project from the list.');
   const person = (await pulse.people({ url, token }, projectId)).find((p) => p.id === personId);
-  if (!person) throw new BadRequest();
+  if (!person) throw new BadRequest('Select a person from the list.');
   return { projectName: project.name, personName: person.name };
 }

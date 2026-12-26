@@ -1,47 +1,13 @@
 /** People sign in with Google, an admin gives roles, an owner connects both accounts, a card starts a run. */
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import test from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Page } from 'playwright-core';
 import { TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
-import { GEMINI_TOKEN } from '../stand-ins/gemini.ts';
-import { internet } from '../stand-ins/internet.ts';
-import { testFactory } from '../test-factory.ts';
-import { up } from '../up.ts';
-import { openBrowser, person } from './browser.ts';
 import { press, sees } from './look.ts';
-import { outsidePages } from './outside-pages.ts';
+import { ADMIN, inPanel, openPanel, realFactory, signIn } from './real-factory.ts';
 
-const ADMIN = 'admin@factory.local';
 const NEWCOMER = 'newcomer@factory.local';
-
-/** The factory exactly as `pnpm factory up` builds it, with only the internet replaced. */
-async function realFactory(t: TestContext, boardEmail: string) {
-  const made = await testFactory();
-  const outside = internet(made.remotePath, boardEmail);
-  const running = await up(made.settings, {
-    fetch: outside.fetch,
-    googleToken: async () => GEMINI_TOKEN,
-    remoteUrlFor: () => made.settings.repo.remoteUrl,
-  });
-  const browser = await openBrowser();
-  t.after(async () => {
-    await browser.close();
-    await running.stop();
-    await made.drop();
-  });
-  const visit = async (email: string, film?: string) => {
-    const visitor = await person(browser, running.url, film ? { film } : {});
-    await outsidePages(visitor.page, email);
-    return visitor;
-  };
-  return { outside, visit };
-}
-
-async function signIn(page: Page, email: string) {
-  await press(page, /Continue with Google/);
-  await page.getByRole('link', { name: `Continue as ${email}` }).click();
-}
 
 const picture = async (page: Page, name: string) => {
   const folder = process.env.FACTORY_PICTURES;
@@ -50,24 +16,21 @@ const picture = async (page: Page, name: string) => {
   await page.screenshot({ path: `${folder}/${name}.png` });
 };
 
-/** A button of the open panel. The screen behind it can have one with the same words. */
-const inPanel = (page: Page, action: string) => page.locator(`[data-do^="${action}"]`).first();
-
-/** Opens a screen from the menu, then one box on it. */
-async function openPanel(page: Page, screen: 'Access' | 'Connectors', box: string) {
-  await page.getByRole('button', { name: screen, exact: true }).first().click();
-  await page.locator(`[data-do="tile:${box}"]`).first().click();
-}
-
 /** Cards assigned before the first look count as old, so the new one must come after it. */
 async function seen(looks: () => number) {
   for (let i = 0; i < 60 && looks() === 0; i++) await sleep(500);
   assert.ok(looks() > 0, 'the watcher never read the board');
 }
 
+/** The card itself must say so on the board, not only the page. */
+async function finished(card: Record<string, unknown>) {
+  for (let i = 0; i < 60 && card.status !== 'COMPLETED'; i++) await sleep(500);
+  assert.equal(card.status, 'COMPLETED');
+}
+
 const SECONDS = 1000;
-test('from the first sign-in to a run nobody started by hand', {
-  timeout: 240 * SECONDS,
+test('from the first sign-in to a finished card, with a run nobody started by hand', {
+  timeout: 420 * SECONDS,
 }, async (t) => {
   const { outside, visit } = await realFactory(t, NEWCOMER);
 
@@ -121,6 +84,16 @@ test('from the first sign-in to a run nobody started by hand', {
   await page.locator('[data-do="nav:live"]').first().click();
   await sees(page, 'The plan for V1-900 is ready');
   await picture(page, '10-plan-ready');
+
+  // The newcomer owns the card, so somebody else must approve.
+  await admin.page.reload();
+  await press(admin.page, 'Approve the plan');
+  await sees(admin.page, 'Approve the merge');
+  await picture(admin.page, '11-merge-ready');
+  await press(admin.page, 'Approve the merge');
+  await sees(admin.page, /merged/i);
+  await finished(outside.pulse.item);
+  await picture(admin.page, '12-merged');
 
   assert.deepEqual([...newcomer.errors, ...admin.errors], []);
   assert.deepEqual(outside.unanswered, []);

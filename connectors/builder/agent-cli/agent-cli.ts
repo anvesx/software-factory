@@ -1,6 +1,7 @@
 /** One `Agent` over six workers: each is a command line tool run inside the sandbox. */
 import { type Agent, AgentFailed, type CliWorker, type Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
+import { crashText } from '#packages/agent-kit/crash-text.ts';
 import { answerIn } from './answer.ts';
 
 type Command = { command: string; args: string[] };
@@ -39,7 +40,7 @@ export function commandFor(worker: CliWorker, prompt: string): Command {
 }
 
 function checked(worker: Worker, result: SandboxResult): string {
-  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${result.output.slice(-500)}`);
+  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${crashText(result.output)}`);
   if (result.timedOut) throw fail('timed out');
   if (result.exitCode !== 0) throw fail(`exit ${result.exitCode}`);
   const text = answerIn(worker, result.output);

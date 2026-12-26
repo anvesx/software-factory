@@ -31,10 +31,13 @@ export async function openState(
   try {
     state = JSON.parse(await vault.open(sealed, PURPOSE));
   } catch {
-    throw new NotAllowed();
+    throw new NotAllowed('This visit did not start from your account. Connect GitHub again.');
   }
-  if (state.kind !== expectedKind || state.userId !== userId || now.getTime() >= state.expires) {
-    throw new NotAllowed();
+  if (state.kind !== expectedKind || state.userId !== userId) {
+    throw new NotAllowed('This visit did not start from your account. Connect GitHub again.');
+  }
+  if (now.getTime() >= state.expires) {
+    throw new NotAllowed('That visit to GitHub took too long. Connect GitHub again.');
   }
   return state.verifier;
 }

@@ -29,9 +29,11 @@ export function answerTo(prompt: string): string {
   return JSON.stringify(found ?? { blocks: false, findings: [] });
 }
 
+/** The whole of greet.mjs once the ticket is done. */
+export const CHANGED = "export const greet = () => 'hello';\nexport const wave = () => 'wave';\n";
+
 async function build(task: AgentTask) {
-  const change = "export const greet = () => 'hello';\nexport const wave = () => 'wave';\n";
-  await writeFile(path.join(task.cwd, 'greet.mjs'), change);
+  await writeFile(path.join(task.cwd, 'greet.mjs'), CHANGED);
   return 'Added wave.';
 }
 

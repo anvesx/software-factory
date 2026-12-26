@@ -59,7 +59,10 @@ export function appFormRoutes(deps: AppFormDeps): ApiRoute[] {
       handle: async ({ me, query }) => {
         const state = typeof query.state === 'string' ? query.state : '';
         await openState(vault, state, 'create-app', me.id, now());
-        if (query.error || !query.code) throw new BadRequest();
+        if (query.error || !query.code)
+          throw new BadRequest(
+            'GitHub did not create the App. Try again from the Connectors screen.',
+          );
         const app = await github.createApp(query.code);
         await store.saveGitHubApp(app);
         return new Redirect('/');

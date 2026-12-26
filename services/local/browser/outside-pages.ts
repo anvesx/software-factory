@@ -1,13 +1,16 @@
-/** Google's and GitHub's own pages, as a person's browser would meet them. Each offers one thing to press. */
+/** Google's and GitHub's own pages, as a person's browser would meet them, with links to press. */
 import type { Page, Route } from 'playwright-core';
 import { continueAs } from '../stand-ins/google.ts';
 
-type Link = { site: 'Google' | 'GitHub'; to: URL; words: string };
+type Link = { to: URL; words: string };
 
-const showLink = (route: Route, { site, to, words }: Link) =>
+const linkTo = ({ to, words }: Link) =>
+  `<p><a href="${to.href.replaceAll('&', '&amp;')}">${words}</a></p>`;
+
+const showLinks = (route: Route, site: 'Google' | 'GitHub', links: Link[]) =>
   route.fulfill({
     contentType: 'text/html',
-    body: `<h1>${site} (stand-in)</h1><a href="${to.href.replaceAll('&', '&amp;')}">${words}</a>`,
+    body: `<h1>${site} (stand-in)</h1>${links.map(linkTo).join('')}`,
   });
 
 /**
@@ -17,18 +20,21 @@ const showLink = (route: Route, { site, to, words }: Link) =>
 export async function outsidePages(page: Page, email: string): Promise<void> {
   await page.route('**/auth/start', async (route) => {
     const to = continueAs(email, await sentTo(route, 'accounts.google.com'));
-    await showLink(route, { site: 'Google', to, words: `Continue as ${email}` });
+    await showLinks(route, 'Google', [{ to, words: `Continue as ${email}` }]);
   });
   await page.route('**/api/connections/github/start', async (route) => {
     const asked = await sentTo(route, 'github.com');
-    const to = answer(asked.searchParams.get('redirect_uri') ?? '', 'signed-in', asked);
-    await showLink(route, { site: 'GitHub', to, words: 'Authorize' });
+    const back = asked.searchParams.get('redirect_uri') ?? '';
+    await showLinks(route, 'GitHub', [
+      { to: answer(back, { code: 'signed-in' }, asked), words: 'Authorize' },
+      { to: answer(back, { error: 'access_denied' }, asked), words: 'Cancel' },
+    ]);
   });
   await page.route('https://github.com/settings/apps/new**', async (route) => {
     const sent = new URLSearchParams(route.request().postData() ?? '');
     const { redirect_url } = JSON.parse(sent.get('manifest') ?? '{}');
-    const to = answer(redirect_url, 'made', new URL(route.request().url()));
-    await showLink(route, { site: 'GitHub', to, words: 'Create GitHub App' });
+    const to = answer(redirect_url, { code: 'made' }, new URL(route.request().url()));
+    await showLinks(route, 'GitHub', [{ to, words: 'Create GitHub App' }]);
   });
 }
 
@@ -39,9 +45,9 @@ async function sentTo(route: Route, host: string): Promise<URL> {
   return place;
 }
 
-function answer(address: string, code: string, asked: URL): URL {
+function answer(address: string, result: Record<string, string>, asked: URL): URL {
   const to = new URL(address);
-  to.searchParams.set('code', code);
+  for (const [name, value] of Object.entries(result)) to.searchParams.set(name, value);
   to.searchParams.set('state', asked.searchParams.get('state') ?? '');
   return to;
 }
