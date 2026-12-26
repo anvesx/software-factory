@@ -42,14 +42,14 @@ export function pulseTickets(options: Deps): TicketSource {
   }
 
   async function write(method: string, id: string, rest: string, body: unknown): Promise<void> {
-    const card = find(id, await kept.cards());
+    const card = find(id, await kept.recent());
     await api(method, `/api/tasks/${encodeURIComponent(card.id)}${rest}`, body);
     kept.forget();
   }
 
   return {
     async list() {
-      const cards = await kept.cards();
+      const cards = await kept.recent();
       const ids = [...new Set(cards.map(idOf))].sort();
       const tickets = ids.flatMap((id) => readable(id, cards));
       if (tickets.length === 0) {
@@ -58,7 +58,7 @@ export function pulseTickets(options: Deps): TicketSource {
       return tickets;
     },
     // A run starts and moves on this answer, so it is never a kept one.
-    get: async (id) => parseCard(find(id, await kept.cards(true)), people),
+    get: async (id) => parseCard(find(id, await kept.fresh()), people),
     comment: (id, author, text) => write('POST', id, '/comments', { body: `${author}: ${text}` }),
     close: (id) => write('PATCH', id, '', { status: 'COMPLETED' }),
   };

@@ -6,13 +6,12 @@ export type Card = {
   id: string;
   title: string;
   description: string | null;
-  status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
-  creator: { id: string } | null;
+  status: string;
+  creator: { id?: string } | null;
 };
 
 /** Pulse stops at this many cards and does not say that it left some out. */
 const PULSE_LIMIT = 2000;
-const STATUSES: unknown[] = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'];
 
 function isCard(value: unknown): value is Card {
   const card = value as Partial<Card> | null;
@@ -20,8 +19,7 @@ function isCard(value: unknown): value is Card {
     typeof card?.id === 'string' &&
     typeof card.title === 'string' &&
     (card.description === null || typeof card.description === 'string') &&
-    STATUSES.includes(card.status) &&
-    (card.creator === null || typeof card.creator?.id === 'string')
+    typeof card.status === 'string'
   );
 }
 

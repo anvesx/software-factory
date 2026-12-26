@@ -39,3 +39,11 @@ test('a person without an email is refused', () => {
 test('an address that would send the token unprotected is refused', () => {
   assert.throws(() => pulseSettings({ ...full, PULSE_URL: 'http://pulse.example.com' }), /https/);
 });
+
+test('spaces around a value are dropped, so the token is always recognised and hidden', () => {
+  const spaced = Object.fromEntries(
+    Object.entries(full).map(([name, text]) => [name, ` ${text} `]),
+  );
+  assert.deepEqual(pulseSettings(spaced), pulseSettings(full));
+  assert.throws(() => pulseSettings({ ...full, PULSE_TOKEN: ' ' }), /PULSE_TOKEN is missing/);
+});

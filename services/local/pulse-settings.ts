@@ -13,9 +13,9 @@ function peopleIn(text: string): Record<string, string> {
 }
 
 export function pulseSettings(env: NodeJS.ProcessEnv): PulseOptions | undefined {
-  if (NAMES.every((name) => !env[name])) return undefined;
+  if (NAMES.every((name) => !env[name]?.trim())) return undefined;
   const [url, token, projectId, people] = NAMES.map((name) => {
-    const value = env[name];
+    const value = env[name]?.trim();
     if (!value) throw new Error(`Pulse is only partly set up: ${name} is missing`);
     return value;
   }) as [string, string, string, string];

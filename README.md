@@ -40,7 +40,7 @@ The card's title starts with the ticket id, and its description ends with a Fact
 - **May change only:** `services/api` and `docs/issues.md`
 ```
 
-The kind of work is `bug-fix`, `test-backfill` or `small-feature`. "Blocked by" is `nothing` or ticket ids. An id may carry its title when `(done)` or `(open)` closes it, as in `V1-098 Read tickets (done)`. Only the blocking card's own status counts. "May change only" is backticked paths. Separate items with commas or "and", and add no other words. A card that does not follow this is left out of the ticket list and cannot start. The terminal names it and says why.
+The kind of work is `bug-fix`, `test-backfill` or `small-feature`. "Blocked by" is `nothing` or ticket ids. An id may carry its title when `(done)` or `(open)` closes it, as in `V1-098 Read tickets (done)`. Only the blocking card's own status counts. "May change only" is backticked paths. Separate items with commas or "and", and add no other words. The section may also hold `Repository`, `Blocks` and `Commit on main`, which are for people. Any other line in it, or text after it, is an error. A card that does not follow this is left out of the ticket list and cannot start. The terminal names it and says why.
 
 ## What happens to a ticket
 

@@ -28,12 +28,12 @@ test('closing sends the done status and nothing else, and is seen at once', asyn
   );
 });
 
-test('many questions close together cost one request, and a later one asks again', async (t) => {
+test('reads for a run share one new request, and the list keeps an answer for five seconds', async (t) => {
   const { source, asked, state } = await connect(t, [card('A-1'), card('A-2')]);
   await Promise.all([source.list(), source.get('A-1'), source.get('A-2')]);
   await source.list();
-  assert.equal(asked.length, 1);
+  assert.equal(asked.length, 2);
   state.now += 5_000;
   await source.list();
-  assert.equal(asked.length, 2);
+  assert.equal(asked.length, 3);
 });
