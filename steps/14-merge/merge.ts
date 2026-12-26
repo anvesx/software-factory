@@ -4,6 +4,7 @@ import { type CodeHost, HeadMoved } from '#contracts/ports/code-host.ts';
 import type { Signer } from '#contracts/ports/signer.ts';
 import type { TicketSource } from '#contracts/ports/ticket-source.ts';
 import { approvedMerge, approvedPlan, verifiedPatch } from '#packages/proofs/proofs.ts';
+import { holdsTree } from './holds-tree.ts';
 import { moveOntoMain } from './move-onto-main.ts';
 
 type Deps = { codeHost: CodeHost; signer: Signer; tickets: TicketSource; workDir: string };
@@ -21,6 +22,10 @@ export function mergeStep(deps: Deps): Step {
     const main = await deps.codeHost.mainCommit();
     // Merging a merged pull request again gives its commit, which covers a crash before the record.
     if (pr.state === 'merged' || main === patch.base) {
+      // The record is unsigned, so the commit it names proves nothing about the files.
+      if (!(await holdsTree(deps, context, pr.headCommit, patch.tree))) {
+        return { kind: 'needs-access', what: `${pr.url} does not hold the verified files` };
+      }
       try {
         const commit = await deps.codeHost.merge(pr.number, pr.headCommit);
         await context.evidence.add('merge', { commit });
