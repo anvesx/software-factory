@@ -6,13 +6,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
 import type { ApiRoute } from '#contracts/api/http.ts';
-import { LoginRefused } from '#contracts/ports/login.ts';
+import type { SignInTry } from '#contracts/ports/login.ts';
 import { apiServer } from './server.ts';
+import { testLogin, testPeople, testSessions } from './test-ports.ts';
 
 export const ORIGIN = 'http://console.test';
 export type Reply = { status: number; headers: IncomingHttpHeaders; text: string };
 
-export async function start(t: TestContext, routes: ApiRoute[] = []) {
+export async function start(t: TestContext, routes: ApiRoute[] = [], origin = ORIGIN) {
   const root = await mkdtemp(path.join(tmpdir(), 'api-'));
   const consoleDir = path.join(root, 'console');
   await mkdir(consoleDir);
@@ -22,25 +23,22 @@ export async function start(t: TestContext, routes: ApiRoute[] = []) {
   await writeFile(path.join(consoleDir, 'view.test.ts'), 'export {};\n');
   await symlink(path.join(root, 'package.json'), path.join(consoleDir, 'link.json'));
   const clock = { now: new Date('2026-01-01T00:00:00Z') };
-  let secrets = 0;
+  const now = () => clock.now;
+  const { people, rows } = testPeople(now);
+  const finished: SignInTry[] = [];
+  let tries = 0;
+  const newAttempt = () => {
+    const n = ++tries;
+    return { state: `state${n}`, nonce: `nonce${n}`, verifier: `verifier${n}` };
+  };
   const server = apiServer({
     routes,
-    login: {
-      knownPeople: ['ann@x.test'],
-      startUrl: (state, hint) => `/auth/callback?state=${state}&who=${hint}`,
-      finish: async (url) => {
-        const email = url.searchParams.get('who') ?? '';
-        if (email === 'bad@x.test') throw new LoginRefused('unknown person');
-        return { email, name: 'Ann' };
-      },
-    },
-    people: { 'ann@x.test': 'requester', 'vic@x.test': 'viewer' },
-    roleOf: (people, email) => people[email] ?? null,
-    allowedActions: (role) => (role === 'viewer' ? ['view'] : ['view', 'start']),
+    login: testLogin(finished),
+    people,
+    sessions: testSessions(rows, now),
     consoleDir,
-    origin: ORIGIN,
-    newSecret: () => `secret${++secrets}`,
-    now: () => clock.now,
+    origin,
+    newAttempt,
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   t.after(async () => {
@@ -61,12 +59,7 @@ export async function start(t: TestContext, routes: ApiRoute[] = []) {
     });
   }
   const post = (url: string, cookie = '', body = '{}', headers: Record<string, string> = {}) =>
-    send(
-      'POST',
-      url,
-      { cookie, origin: ORIGIN, 'content-type': 'application/json', ...headers },
-      body,
-    );
+    send('POST', url, { cookie, origin, 'content-type': 'application/json', ...headers }, body);
   async function signIn(email = 'ann@x.test') {
     const first = await send('GET', `/auth/start?as=${email}`);
     const cookie = first.headers['set-cookie']?.[0]?.split(';')[0] ?? '';
@@ -74,5 +67,5 @@ export async function start(t: TestContext, routes: ApiRoute[] = []) {
     const session = back.headers['set-cookie']?.find((c) => c.startsWith('factory_session='));
     return { back, cookie: session?.split(';')[0] ?? '' };
   }
-  return { send, post, signIn, clock };
+  return { send, post, signIn, clock, rows, finished };
 }

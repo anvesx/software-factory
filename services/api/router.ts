@@ -1,67 +1,62 @@
 /** The API: finds the route, then checks who asks and what was sent before the route's code runs. */
 import type { IncomingMessage } from 'node:http';
-import type { Action } from '#contracts/api/actions.ts';
-import type { Me, Role } from '#contracts/api/console.ts';
-import { type ApiRoute, BadRequest, NotAllowed, NotFound } from '#contracts/api/http.ts';
-import type { Login } from '#contracts/ports/login.ts';
+import type { Me, SessionView } from '#contracts/api/console.ts';
+import type { ApiRoute } from '#contracts/api/http.ts';
+import { NotAllowed, NotFound } from '#contracts/api/http.ts';
+import type { Login, SignInTry } from '#contracts/ports/login.ts';
+import type { People, User } from '#contracts/ports/people.ts';
+import type { Sessions } from '#contracts/ports/sessions.ts';
+import { allowedActions } from '#features/access/access.ts';
+import { readCookie } from './cookies.ts';
 import { SignedOut } from './errors.ts';
+import { matchPath } from './match-path.ts';
 import { checkPost, readBody } from './posts.ts';
-import type { Sessions } from './sessions.ts';
 
 export type ApiDeps = {
   routes: ApiRoute[];
   login: Login;
-  people: Record<string, Role>;
-  roleOf: (people: Record<string, Role>, email: string) => Role | null;
-  allowedActions: (role: Role) => Action[];
+  people: People;
+  sessions: Sessions;
   consoleDir: string;
   origin: string;
-  newSecret: () => string;
-  now: () => Date;
+  newAttempt: () => SignInTry;
 };
 
-function match(pattern: string, pathname: string): Record<string, string> | null {
-  const wanted = pattern.split('/');
-  const given = pathname.split('/');
-  const fits = (part: string, i: number) => (part.startsWith(':') ? given[i] : part === given[i]);
-  if (wanted.length !== given.length || !wanted.every(fits)) return null;
-  try {
-    const values = wanted.flatMap((part, i) =>
-      part.startsWith(':') ? [[part.slice(1), decodeURIComponent(given[i] ?? '')]] : [],
-    );
-    return Object.fromEntries(values);
-  } catch {
-    throw new BadRequest('The address is not valid.');
+/** A person without a role is signed in but is nobody yet: null. */
+function meFrom(user: User | null): Me | null {
+  if (!user?.role) return null;
+  return { id: user.id, email: user.email, name: user.name ?? user.email, role: user.role };
+}
+
+function sessionView(user: User | null, signInAs: readonly string[]): SessionView {
+  const me = meFrom(user);
+  const waiting = user && !me ? user.email : null;
+  return { me, waiting, allowed: me ? allowedActions(me.role) : [], signInAs: [...signInAs] };
+}
+
+function checkMay(user: User | null, needs: ApiRoute['needs']): Me {
+  if (!user) throw new SignedOut('Please sign in.');
+  const me = meFrom(user);
+  if (!me) throw new NotAllowed('An admin has not given you a role yet.');
+  if (!allowedActions(me.role).includes(needs)) {
+    throw new NotAllowed('Your role does not allow this.');
   }
+  return me;
 }
 
-function whoIs(deps: ApiDeps, sessions: Sessions, req: IncomingMessage): Me | null {
-  const person = sessions.find(req);
-  const role = person && deps.roleOf(deps.people, person.email);
-  return person && role ? { ...person, role } : null;
-}
-
-export async function apiRoute(
-  deps: ApiDeps,
-  sessions: Sessions,
-  req: IncomingMessage,
-  pathname: string,
-): Promise<unknown> {
-  const me = whoIs(deps, sessions, req);
-  if (req.method === 'GET' && pathname === '/api/session') {
-    const allowed = me ? deps.allowedActions(me.role) : [];
-    return { me, allowed, signInAs: deps.login.knownPeople };
+export async function apiRoute(deps: ApiDeps, req: IncomingMessage, url: URL): Promise<unknown> {
+  const findUser = () => deps.sessions.find(readCookie(req, 'factory_session') ?? '');
+  if (req.method === 'GET' && url.pathname === '/api/session') {
+    return sessionView(await findUser(), deps.login.knownPeople);
   }
   for (const route of deps.routes) {
-    const params = route.method === req.method ? match(route.path, pathname) : null;
+    const params = route.method === req.method ? matchPath(route.path, url.pathname) : null;
     if (!params) continue;
-    if (!me) throw new SignedOut('Please sign in.');
-    if (!deps.allowedActions(me.role).includes(route.needs)) {
-      throw new NotAllowed('Your role does not allow this.');
-    }
-    if (route.method === 'GET') return route.handle({ me, params, body: undefined });
+    const me = checkMay(await findUser(), route.needs);
+    const query = Object.fromEntries(url.searchParams);
+    if (route.method === 'GET') return route.handle({ me, params, query, body: undefined });
     checkPost(req, deps.origin);
-    return route.handle({ me, params, body: await readBody(req) });
+    return route.handle({ me, params, query, body: await readBody(req) });
   }
   throw new NotFound('Not found');
 }
