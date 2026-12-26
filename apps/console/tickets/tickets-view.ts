@@ -23,5 +23,7 @@ export const ticketsView: View = (state) => {
   const startable = state.tickets.filter((ticket) => whyNotStart(state, ticket) === null);
   const rest = state.tickets.filter((ticket) => whyNotStart(state, ticket) !== null);
   const rows = [...startable, ...rest].map((ticket) => row(state, ticket)).join('');
-  return `<div class="sec"><div class="lab">Tickets · ${state.tickets.length}</div>${rows || '<p>No tickets</p>'}</div>`;
+  const empty =
+    '<p>No tickets yet. Add a markdown file to the tickets folder and it shows up here.</p>';
+  return `<div class="sec"><div class="lab">Tickets · ${state.tickets.length}</div>${rows || empty}</div>`;
 };
