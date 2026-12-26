@@ -1,7 +1,8 @@
 /** When a connection is refused the page says why, and the person can simply try again. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Page } from 'playwright-core';
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { Page, Route } from 'playwright-core';
 import { TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
 import { press, sees } from './look.ts';
 import { ADMIN, inPanel, openPanel, realFactory, signIn } from './real-factory.ts';
@@ -13,6 +14,18 @@ async function toGitHub(page: Page) {
 
 const backToFactory = (page: Page) =>
   page.getByRole('link', { name: 'Back to the factory' }).click();
+
+/** The next answer about the connections comes after the person has opened a panel. */
+async function lateConnections(page: Page) {
+  const answered = Promise.withResolvers<void>();
+  const answerLate = async (route: Route) => {
+    await sleep(3000);
+    await route.fulfill({ response: await route.fetch() });
+    answered.resolve();
+  };
+  await page.route('**/api/connections', answerLate, { times: 1 });
+  return answered.promise;
+}
 
 /** The browser itself logs every refused request; anything else is a fault of the page. */
 const faults = (errors: string[]) =>
@@ -48,8 +61,10 @@ test('a refused connection gives its reason and can be tried again', {
   await openPanel(page, 'Connectors', 'code');
   await page.getByRole('button', { name: 'Connect repository' }).first().waitFor();
 
+  const late = lateConnections(page);
   await page.reload();
   await openPanel(page, 'Connectors', 'tracker');
+  await late;
   await inPanel(page, 'cform').click();
   await page.getByPlaceholder('Pulse token').fill('a-wrong-token');
   await press(page, 'Continue');
