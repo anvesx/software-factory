@@ -27,7 +27,20 @@ PULSE_PEOPLE=<a Pulse user id>=owner@factory.local
 
 `PULSE_PEOPLE` lists who may ask for work, because Pulse does not send emails with its cards. Separate two people with a comma. A card made by anyone else is stopped at the first step.
 
-When a pull request merges, the factory marks the card as done on that board. So try it on the test site first. Each card needs a [Facts section](connectors/ticket-source/pulse/parse-card.ts), and one card without it stops the whole ticket list. The error in the terminal names that card.
+When a pull request merges, the factory marks the card as done on that board. So try it on the test site first.
+
+The card's title starts with the ticket id, and its description ends with a Facts section:
+
+```markdown
+## Facts
+
+- **Ticket id:** `V1-100`
+- **Kind of work:** bug-fix
+- **Blocked by:** V1-098, V1-099
+- **May change only:** `services/api` and `docs/issues.md`
+```
+
+The kind of work is `bug-fix`, `test-backfill` or `small-feature`. "Blocked by" is `nothing` or ticket ids. "May change only" is backticked paths. Separate items with commas or "and", and add no other words. A card that does not follow this is left out of the ticket list and cannot start. The terminal names it and says why.
 
 ## What happens to a ticket
 

@@ -1,5 +1,6 @@
 /** Turns a thrown error into the status and the one sentence the caller may see. */
 import type { ServerResponse } from 'node:http';
+import { BadCard, PulseFailed } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
 import { BadRequest, NotAllowed, NotFound } from '#contracts/api/http.ts';
 import { LoginRefused } from '#contracts/ports/login.ts';
 import { RunExists, StaleRun } from '#contracts/ports/run-store.ts';
@@ -23,6 +24,8 @@ const STATUSES = [
   [RunExists, 409],
   [IllegalMove, 409],
   [TooLarge, 413],
+  [BadCard, 422],
+  [PulseFailed, 502],
 ] as const;
 
 export function sendJson(res: ServerResponse, status: number, value: unknown): void {

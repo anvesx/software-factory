@@ -47,3 +47,14 @@ test('no run starts from a broken card, a card in progress, or a silent Pulse', 
   await assert.rejects(start('A-3'), /Pulse failed.*no answer/);
   assert.deepEqual(await runs(), []);
 });
+
+test('a blocker that cannot be read or found still blocks', async (t) => {
+  const { start, runs } = await setup(t, [
+    card('A-1', { 'Blocked by': 'A-2' }),
+    card('A-2', { 'Kind of work': 'epic' }, { status: 'COMPLETED' }),
+    card('A-3', { 'Blocked by': 'A-9' }),
+  ]);
+  await assert.rejects(start('A-1'), /A-2.*Kind of work/);
+  await assert.rejects(start('A-3'), /A-3 waits for A-9/);
+  assert.deepEqual(await runs(), []);
+});

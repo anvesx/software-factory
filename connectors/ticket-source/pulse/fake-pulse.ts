@@ -31,7 +31,9 @@ export function card(id: string, facts: Record<string, string | null> = {}, chan
 }
 
 type Asked = { route: string; token: string | undefined; body: unknown };
-type Broken = { status: number; body: string } | undefined;
+type Broken =
+  | { status: number; body: string; headers?: Record<string, string>; only?: string; hang?: true }
+  | undefined;
 
 export async function connect(t: TestContext, cards: Card[]) {
   const asked: Asked[] = [];
@@ -45,18 +47,30 @@ export async function connect(t: TestContext, cards: Card[]) {
     const found = cards.find(({ id }) => request.url?.startsWith(`/api/tasks/${id}`));
     if (request.method === 'PATCH' && found && !state.broken) Object.assign(found, body);
     const answer = JSON.stringify(found ? { item: found } : { items: cards });
-    response.writeHead(state.broken?.status ?? 200, { 'content-type': 'application/json' });
-    response.end(state.broken?.body ?? answer);
+    const only = state.broken?.only;
+    const broken = !only || only === request.method ? state.broken : undefined;
+    if (broken?.hang) return;
+    const headers = { 'content-type': 'application/json', ...broken?.headers };
+    response.writeHead(broken?.status ?? 200, headers);
+    response.end(broken?.body ?? answer);
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  const stop = () => new Promise<void>((done) => server.close(() => done()));
+  const stop = () =>
+    new Promise<void>((done) => {
+      server.close(() => done());
+      server.closeAllConnections();
+    });
   t.after(stop);
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const logged: string[] = [];
   const source = pulseTickets({
-    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    url,
+    log: (line) => logged.push(line),
     token: TOKEN,
     projectId: 'project-1',
     people: { [ANA]: 'ana@factory.local' },
     now: () => state.now,
   });
-  return { source, asked, state, stop, writes: () => asked.filter((a) => a.body !== null) };
+  const writes = () => asked.filter((a) => !a.route.startsWith('GET '));
+  return { source, asked, state, stop, url, logged, writes };
 }

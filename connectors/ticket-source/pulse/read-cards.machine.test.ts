@@ -7,8 +7,8 @@ import { BadCard } from './parse-card.ts';
 
 test('a card comes back with every field filled', async (t) => {
   const facts = {
-    'Blocked by': 'V1-001 Set up (project setup, done), V1-002 Add totals (open)',
-    'May change only': '`a/b`, and in `docs/c.md` only the first table',
+    'Blocked by': 'V1-001, V1-002',
+    'May change only': '`a/b` and `docs/c.md`.',
   };
   const { source, asked } = await connect(t, [card('A-1', facts)]);
   assert.deepEqual(await source.get('A-1'), {
@@ -68,7 +68,10 @@ test('one broken card is refused by name, and does not hide a good one', async (
   const { source } = await connect(t, [card('A-1'), card('A-2', { 'Kind of work': 'epic' })]);
   const names = (error: unknown) =>
     error instanceof BadCard && /A-2.*Kind of work/.test(`${error}`);
-  await assert.rejects(source.list(), names);
+  assert.deepEqual(
+    (await source.list()).map(({ id }) => id),
+    ['A-1'],
+  );
   await assert.rejects(source.get('A-2'), names);
   assert.equal((await source.get('A-1')).id, 'A-1');
 });

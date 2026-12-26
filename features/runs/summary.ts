@@ -21,16 +21,17 @@ function statusOf({ state, waitingFor }: Run): RunStatus {
 }
 
 export async function summarize(store: RunStore, tickets: TicketSource, run: Run) {
-  const ticket = await tickets.get(run.ticketId);
+  // A missing or unreadable ticket, or a source that is down, must not hide the runs.
+  const ticket = await tickets.get(run.ticketId).catch(() => undefined);
   const events = await store.events(run.id);
   const moments = withStages(events);
   const summary: RunSummary = {
     id: run.id,
     ticketId: run.ticketId,
-    title: ticket.title,
-    type: ticket.type,
+    title: ticket?.title ?? run.ticketId,
+    type: ticket?.type ?? 'unknown',
     repo: run.repo,
-    requester: requesterIn(events) ?? ticket.requester,
+    requester: requesterIn(events) ?? ticket?.requester ?? 'unknown',
     state: run.state,
     stage: moments.at(-1)?.stage ?? 'intake',
     status: statusOf(run),

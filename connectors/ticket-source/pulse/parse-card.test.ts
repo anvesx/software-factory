@@ -16,7 +16,7 @@ const broken: [what: string, fact: string, value: string | null][] = [
   ['an unknown kind of work', 'Kind of work', 'epic'],
   ['no blockers line', 'Blocked by', null],
   ['a blocker that names no ticket', 'Blocked by', 'the login work'],
-  ['a card that blocks itself', 'Blocked by', 'V1-001 Set up (done), A-1 Fix (open)'],
+  ['a card that blocks itself', 'Blocked by', 'V1-001, A-1'],
   ['no ticket id', 'Ticket id', null],
   ['an id that differs from the title', 'Ticket id', '`A-2`'],
 ];
@@ -42,8 +42,8 @@ test('a fact written twice is refused, not picked from', () => {
   assert.throws(() => parse(card('A-1', {}, { description: twice })), /May change only.*twice/);
 });
 
-test('blockers are found however they are separated', () => {
-  const facts = { 'Blocked by': 'V1-001 Set up (done); V1-002 and V1-003' };
+test('blockers are found separated by commas and "and"', () => {
+  const facts = { 'Blocked by': 'V1-001, V1-002 and V1-003' };
   assert.deepEqual(parse(card('A-1', facts)).blockedBy, ['V1-001', 'V1-002', 'V1-003']);
 });
 
