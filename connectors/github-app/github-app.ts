@@ -1,0 +1,31 @@
+/** The factory's GitHub App: create it, connect a person's repo, get tokens for that repo. */
+import type { GitHubAccount } from '#contracts/ports/github-account.ts';
+import { repoTokens } from './repo-token.ts';
+import { repos } from './repos.ts';
+import { createApp, finishSignIn, signInUrl } from './sign-in.ts';
+
+export type GitHubAccountOptions = {
+  now: () => Date;
+  apiUrl?: string;
+  webUrl?: string;
+  fetch?: typeof globalThis.fetch;
+};
+
+export function gitHubAccount({
+  now,
+  apiUrl = 'https://api.github.com',
+  webUrl = 'https://github.com',
+  fetch = globalThis.fetch,
+}: GitHubAccountOptions): GitHubAccount {
+  const api = { url: apiUrl, fetch };
+  const web = { url: webUrl, fetch };
+  return {
+    createApp: (code) => createApp(api, code),
+    signInUrl: (app, attempt) => signInUrl(webUrl, app, attempt),
+    finishSignIn: (app, answer) => finishSignIn(web, app, answer, now()),
+    repos: (grant) => repos(api, grant),
+    installUrl: (app, state) =>
+      `${webUrl}/apps/${app.slug}/installations/new?state=${encodeURIComponent(state)}`,
+    repoToken: repoTokens(api, now),
+  };
+}
