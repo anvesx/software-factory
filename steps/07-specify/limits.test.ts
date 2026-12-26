@@ -22,15 +22,18 @@ test('12 broken copies are accepted and 13 are refused, as are 5 test files', as
   assert.match(await reasonOf(await setup([five, five, five])), /1 to 4 files/);
 });
 
-test('a writer of new tests is told how to cover what already passes', async () => {
+test('a writer of new tests is told which tests must fail today and which must pass', async () => {
   for (const type of ['bug-fix', 'small-feature'] as const) {
     const made = await setup([visibleAnswer(), visibleAnswer('0.3', 'src/hidden.test.mjs')], {
       type,
     });
     await made.run();
     for (const { prompt } of made.agent.tasks) {
-      assert.match(prompt, /a test that passes today is refused/i);
-      assert.match(prompt, /inside the same test as a new behaviour, after it/);
+      assert.match(prompt, /a test of new behaviour must fail today/i);
+      assert.match(prompt, /must stay the same must pass today, and must assert the right result/);
+      assert.match(prompt, /never assert a wrong result to make a test fail/i);
+      assert.match(prompt, /at least one test must fail today/i);
+      assert.doesNotMatch(prompt, /passes today is refused|inside the same test/);
       assert.match(prompt, /at most 4 files/);
     }
   }

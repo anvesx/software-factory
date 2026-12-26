@@ -7,8 +7,7 @@ import type { Ticket } from '#contracts/ports/ticket-source.ts';
 import { runTests, runTestsWithOutput } from '#packages/test-run/run-tests.ts';
 import { checkTestPaths, MOST_COPIES, readFiles, readNames, TEST_FILE } from './answer.ts';
 import type { CleanRoom } from './clean-room.ts';
-
-const MOST_OUTPUT = 2_000;
+import { checkResults, tail } from './results.ts';
 
 export type Bench = {
   root: string;
@@ -19,10 +18,10 @@ export type Bench = {
   repoFiles: string[];
 };
 
-/** New tests must fail an assertion on today's code. Backfill tests and nothing else must pass on it. */
+/** New tests must show on today's code that the change is missing. Backfill tests must pass on it. */
 export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
   const { root, ticket, repo, sandbox } = bench;
-  const want = ticket.type === 'test-backfill' ? 'passed' : 'failed';
+  const backfill = ticket.type === 'test-backfill';
   return async (value: unknown): Promise<TestSet> => {
     const files = readFiles(value);
     const hidden = taken !== null;
@@ -31,16 +30,11 @@ export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
     return bench.inRoom(files, async (tidied) => {
       const set = { worker, files: tidied, names };
       const { outcomes, output, crashed } = await runTestsWithOutput(sandbox, repo, root, set);
-      const wrong = outcomes.filter((each) => each.result !== want);
-      if (wrong.length > 0) {
-        const found = wrong.map((each) => `${each.name}: ${each.result}`).join(', ');
-        const unrun = wrong.some((each) => each.result === 'not-run');
-        const why = unrun ? `\n${output.slice(-MOST_OUTPUT)}` : '';
-        throw new Error(`Every test must be reported as ${want}. Got ${found}${why}`);
-      }
-      if (want === 'failed' && crashed.length > 0) {
+      checkResults(outcomes, output, backfill);
+      // Backfill has no failed test left here, so a crash can only be one in a new test.
+      if (crashed.length > 0) {
         const told = `A test must fail on an assertion, not on a crash. Crashed: ${crashed.join(', ')}`;
-        throw new Error(`${told}\n${output.slice(-MOST_OUTPUT)}`);
+        throw new Error(`${told}\n${tail(output)}`);
       }
       return set;
     });

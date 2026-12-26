@@ -24,8 +24,8 @@ test('${name}', () => assert.equal(total(0.1, 0.2), ${expected}));
 `,
 });
 
-export const answer = (name: string, files: { path: string; content: string }[]) =>
-  JSON.stringify({ files, names: [name] });
+export const answer = (names: string | string[], files: { path: string; content: string }[]) =>
+  JSON.stringify({ files, names: [names].flat() });
 
 export const visibleAnswer = (expected = '0.3', path = 'src/a.test.mjs') =>
   answer('rounds', [file(path, 'rounds', expected)]);

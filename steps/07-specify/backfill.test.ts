@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answer, SOURCE, setup, visibleAnswer } from './fixtures.ts';
+import { answer, file, SOURCE, setup, visibleAnswer } from './fixtures.ts';
 
 const ROUNDED = 'export const total = (a, b) => Math.round((a + b) * 100) / 100;\n';
 const copy = (content: string) => answer('ignored', [{ path: 'src/total.mjs', content }]);
@@ -27,4 +27,14 @@ test('a copy that does not load breaks nothing', async () => {
   const syntax = copy('export const total = (');
   const { run } = await backfill([visibleAnswer(), syntax, syntax, syntax]);
   assert.equal((await run()).kind, 'failed');
+});
+
+test('a backfill set with one failing test is refused', async () => {
+  const files = [file('src/a.test.mjs', 'rounds', '0.3'), file('src/b.test.mjs', 'wrong', '1')];
+  const mixed = answer(['rounds', 'wrong'], files);
+  const result = await (await backfill([mixed, mixed, mixed])).run();
+  assert.match(
+    result.kind === 'failed' ? result.reason : '',
+    /Every test must be reported as passed\. Got wrong: failed$/,
+  );
 });

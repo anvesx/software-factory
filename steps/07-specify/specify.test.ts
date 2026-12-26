@@ -28,10 +28,6 @@ test('failing tests become evidence, with the tidied content', async () => {
   assert.equal(agent.tasks[0]?.mode, 'read');
 });
 
-test('a test that already passes on today’s code is refused', async () => {
-  await refused(visibleAnswer('0.1 + 0.2'), /rounds: passed/);
-});
-
 test('a test file that does not load is refused as not-run', async () => {
   const broken = { path: 'src/a.test.mjs', content: "import './missing.mjs';\n" };
   await refused(JSON.stringify({ files: [broken], names: ['rounds'] }), /rounds: not-run/);

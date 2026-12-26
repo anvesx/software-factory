@@ -33,9 +33,9 @@ test('only the last 2,000 characters of the runner’s output are shown', async 
   assert.doesNotMatch(reason, /EARLY/);
 });
 
-test('tests that ran with the wrong result are refused without runner output', async () => {
+test('tests that all pass are refused without runner output', async () => {
   const { reason } = await refusalOf(visibleAnswer('0.1 + 0.2'));
-  assert.match(reason, /Got rounds: passed$/);
+  assert.match(reason, /At least one test must fail on today’s code\. Got rounds: passed$/);
 });
 
 test('a new test that crashes is refused with the crash message', async () => {

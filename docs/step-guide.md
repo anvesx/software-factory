@@ -38,6 +38,9 @@ The build room's `HEAD` is always a commit that keeps the change rules. A bad ed
 ## Tests as evidence
 
 `TestSet.names` are exact test names. `runTests` reports each as `passed`, `failed` or `not-run`.
+On today's code every new test runs, at least one fails on an assertion, and none crashes.
+A test of what must stay the same passes. The visible and hidden sets each follow this rule.
+`test-backfill` tests must all pass on today's code.
 For `test-backfill` tickets the `hidden-tests` record holds broken copies of source files instead of tests.
 The new tests must fail against those copies. That proves they can fail at all.
 
