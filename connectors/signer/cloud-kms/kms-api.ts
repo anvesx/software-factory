@@ -15,6 +15,14 @@ function parse(text: string): unknown {
   }
 }
 
+/** A token source takes no signal, so it is raced against the request's one. */
+function within<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  const aborted = new Promise<never>((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+  return Promise.race([work, aborted]);
+}
+
 export type KmsOptions = {
   token: () => Promise<string>;
   fetch: typeof globalThis.fetch;
@@ -27,14 +35,17 @@ export function kmsApi({ token, fetch, timeoutMs }: KmsOptions) {
     let secret = '';
     let status = 0;
     try {
-      secret = await token();
+      // One deadline for the token and the request together.
+      const signal = AbortSignal.timeout(timeoutMs);
+      // A header drops a trailing newline, so an echo of it would not match the untrimmed text.
+      secret = (await within(token(), signal)).trim();
       const response = await fetch(`https://cloudkms.googleapis.com/v1/${resource}`, {
         method: body === undefined ? 'GET' : 'POST',
         headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
         body: body === undefined ? null : JSON.stringify(body),
         // A redirect is not an answer from the key, and must not carry the token elsewhere.
         redirect: 'manual',
-        signal: AbortSignal.timeout(timeoutMs),
+        signal,
       });
       status = response.status;
       const text = await response.text();
@@ -44,8 +55,9 @@ export function kmsApi({ token, fetch, timeoutMs }: KmsOptions) {
     } catch (error) {
       // Without a token there is nothing to hide it by, so that error is not repeated.
       // Hide before cutting, or a cut could leave half of the token. The error is not chained.
+      // One line, because a paused run keeps only the first.
       const reason = secret
-        ? String(error).replaceAll(secret, '***').slice(0, 300)
+        ? String(error).replaceAll(secret, '***').replace(/\s+/g, ' ').slice(0, 300)
         : 'no access token';
       throw new CloudKmsFailed(`Cloud KMS answered ${status} on ${resource}: ${reason}`);
     }
