@@ -16,7 +16,6 @@ export type RunnerDeps = {
   customerId: string;
   steps: Record<RunState, Step | null>;
   maxAttempts: number;
-  now: () => Date;
 };
 
 export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): Promise<void> } {

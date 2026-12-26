@@ -9,7 +9,7 @@ const LONGEST_WAIT = 10_000;
 
 /** Returns the way to stop it: no new steps, then a short wait for the ones that are running. */
 export function startRunner(parts: Parts) {
-  const { settings, store, tickets, customerId, now } = parts;
+  const { settings, store, tickets, customerId } = parts;
   const runner = stepRunner({
     store,
     tickets,
@@ -17,7 +17,6 @@ export function startRunner(parts: Parts) {
     customerId,
     steps: steps(parts),
     maxAttempts: settings.maxAttempts,
-    now,
   });
   let last = Promise.resolve();
   const timer = setInterval(() => {
