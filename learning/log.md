@@ -34,3 +34,6 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A rule that a late step enforces must also bind the plan. A person approved two plans that no build could follow | Step 6 and step 10 share `isTestFile`, in V1-070 |
 | Advice to a worker must be run before it is given. `assert.doesNotReject(() => call())` still crashes when the call throws at once, so the advice names an `async` function | Step 7's prompt has the working form, in V1-069 |
 | After main is rebased, a worker's branch must be rebased too. If not, the ticket-paths check counts main's own commits as the worker's | Not enforced. Rebase the branch first |
+| A refusal must say what to do next, not only what is wrong. "The file exists" cost three tries | Step 7 names the next action, in V1-071 |
+| When the ticket says "passes today", a failure of that test on today's code proves the test is wrong | Not enforced. The approver checks it before approving |
+| Compare models with the current one as a control. A result where every model fails is a fault in the bench until shown otherwise | Not enforced |
