@@ -40,8 +40,9 @@ export function makeRefresh(wire: Wire): () => Promise<void> {
       wire.app.S.feed = 'ok';
     } catch (error) {
       const lost = error instanceof Refusal && (error.status === 0 || error.status >= 500);
-      if (lost) wire.app.S.feed = 'lost';
-      else showRefusal(wire, error);
+      // A refusal is an answer too, so the connection is only lost when there was none.
+      wire.app.S.feed = lost ? 'lost' : 'ok';
+      if (!lost) showRefusal(wire, error);
     }
   };
   const loop = async () => {
