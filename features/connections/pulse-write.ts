@@ -13,6 +13,8 @@ type Deps = {
   pulse: PulseAccount;
   assignments: Assignments;
   pulseUrls: string[];
+  /** Remembers the cards already assigned on a newly chosen board. Never fails. */
+  firstLook(userId: string): Promise<void>;
   hasLiveRuns(userId: string): Promise<boolean>;
 };
 
@@ -43,7 +45,9 @@ export function writeRoutes(d: Deps): ApiRoute[] {
           { url, projectId, projectName, personId, personName },
           token,
         );
-        if (!same) await d.assignments.forget(me.id);
+        if (same) return;
+        await d.assignments.forget(me.id);
+        await d.firstLook(me.id);
       },
     },
     {

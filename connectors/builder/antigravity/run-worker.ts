@@ -1,10 +1,10 @@
 /** Builds the sandbox command for running the Antigravity worker. */
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { GeminiWorker } from '#contracts/ports/agent.ts';
 import type { Sandbox, SandboxCommand } from '#contracts/ports/sandbox.ts';
 
-export type GeminiModel = 'gemini-flash' | 'gemini-pro';
-export type ModelMap = Record<GeminiModel, string>;
+export type ModelMap = Record<GeminiWorker, string>;
 
 export async function runWorkerInSandbox(parts: {
   sandbox: Sandbox;
@@ -14,7 +14,7 @@ export async function runWorkerInSandbox(parts: {
   cwd: string;
   state: string;
   port: number;
-  worker: GeminiModel;
+  worker: GeminiWorker;
   prompt: string;
   timeoutMs: number;
 }) {

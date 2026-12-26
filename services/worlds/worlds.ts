@@ -8,6 +8,8 @@ import { type Board, boards, type PeopleList } from './boards.ts';
 import { type RepoOptions, type RepoWorld, repoName, repos } from './repos.ts';
 
 export type Worlds = {
+  /** The person's cards. Needs only Pulse, so it works before GitHub is connected. */
+  tickets(userId: string): Promise<Board>;
   /** Cheap: for listing cards and starting a run. */
   board(userId: string): Promise<{ tickets: Board; repo: { name: string } }>;
   /** Everything the steps of this person's run need. */
@@ -24,6 +26,12 @@ export function ownerWorlds(options: Options): Worlds {
   const { connections, fetch = globalThis.fetch } = options;
   const boardOf = boards({ ...options, fetch });
   const repoOf = repos({ ...options, fetch });
+
+  async function tickets(userId: string) {
+    const { pulse } = await connections.of(userId);
+    if (!pulse) throw new NotConnected('Pulse');
+    return boardOf(userId, pulse);
+  }
 
   async function linksOf(userId: string): Promise<FullConnection> {
     const { pulse, github } = await connections.of(userId);
@@ -45,5 +53,5 @@ export function ownerWorlds(options: Options): Worlds {
     return { tickets, ...(await repoOf(userId, app, github)) };
   }
 
-  return { board, full };
+  return { tickets, board, full };
 }

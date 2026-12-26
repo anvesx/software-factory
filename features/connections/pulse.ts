@@ -12,6 +12,7 @@ type PulseDeps = {
   pulse: PulseAccount;
   assignments: Assignments;
   pulseUrls: string[];
+  firstLook(userId: string): Promise<void>;
   hasLiveRuns(userId: string): Promise<boolean>;
 };
 

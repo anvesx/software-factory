@@ -1,3 +1,4 @@
+import { installAccounts } from './accounts.ts';
 import { makeApi } from './api.ts';
 import { installLogic, type Page, signIn } from './install.ts';
 import { installLive } from './live-screen.ts';
@@ -25,14 +26,14 @@ const pause = () => new Promise<void>((done) => setTimeout(done, EVERY_MS));
 async function start(): Promise<void> {
   const app = page.App;
   const api = makeApi((url, init) => fetch(url, init));
-  const { me, signInAs } = await sayWhenSlow(askSession(api, sayOnPage, pause), sayOnPage);
+  const { me, signInAs, waiting } = await sayWhenSlow(askSession(api, sayOnPage, pause), sayOnPage);
   const stages = page.Logic.STAGE;
   const wire: Wire = {
     ...{ app, api, stages, me, signInAs, tickets: [], busy: false },
     refresh: async () => undefined,
   };
   installLogic(page);
-  installSeams(app, signInAs);
+  installSeams(app, { signInAs, waiting });
   installLive(wire);
   signIn(wire);
   Object.assign(app.S, { speed: 1, t: Date.now() / 1000, sel: '' });
@@ -49,9 +50,12 @@ async function start(): Promise<void> {
   await sayWhenSlow(first, sayOnPage);
   // The design's last script draws the page, so it runs once there is something true to draw.
   await addScript('panels.js');
+  const lookAgain = me ? installAccounts(wire) : null;
   setInterval(() => {
     app.S.t = Date.now() / 1000;
-    if (!document.hidden) void wire.refresh();
+    if (document.hidden) return;
+    void wire.refresh();
+    void lookAgain?.();
   }, EVERY_MS);
 }
 

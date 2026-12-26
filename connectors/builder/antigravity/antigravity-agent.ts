@@ -4,11 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { type Agent, AgentFailed, type Worker } from '#contracts/ports/agent.ts';
+import { type Agent, AgentFailed, isGemini } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import { checked } from './answer.ts';
 import { Ports } from './ports.ts';
-import { type GeminiModel, type ModelMap, runWorkerInSandbox } from './run-worker.ts';
+import { type ModelMap, runWorkerInSandbox } from './run-worker.ts';
 
 type Options = {
   sandbox: Sandbox;
@@ -18,9 +18,6 @@ type Options = {
   freePort?: () => Promise<number>;
   now: () => number;
 };
-
-const isGemini = (worker: Worker): worker is GeminiModel =>
-  worker === 'gemini-flash' || worker === 'gemini-pro';
 
 export function antigravityAgent(options: Options): Agent {
   const { sandbox, doorPort, models, python, now } = options;

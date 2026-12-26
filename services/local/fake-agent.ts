@@ -23,6 +23,12 @@ const ANSWERS: [string, unknown][] = [
   ['Write the tests for this ticket', tests('test/wave.test.mjs', 'wave waves')],
 ];
 
+/** What a model says to a prompt that asks for words, not for a change. */
+export function answerTo(prompt: string): string {
+  const found = ANSWERS.find(([words]) => prompt.includes(words))?.[1];
+  return JSON.stringify(found ?? { blocks: false, findings: [] });
+}
+
 async function build(task: AgentTask) {
   const change = "export const greet = () => 'hello';\nexport const wave = () => 'wave';\n";
   await writeFile(path.join(task.cwd, 'greet.mjs'), change);
@@ -32,11 +38,8 @@ async function build(task: AgentTask) {
 export function fakeAgent(): Agent {
   return {
     async ask(task) {
-      const found = ANSWERS.find(([words]) => task.prompt.includes(words))?.[1];
-      const review = { blocks: false, findings: [] };
-      const text = task.prompt.startsWith('Your one job')
-        ? await build(task)
-        : JSON.stringify(found ?? review);
+      const building = task.prompt.startsWith('Your one job');
+      const text = building ? await build(task) : answerTo(task.prompt);
       return { text, worker: task.worker, tookMs: 1 };
     },
   };

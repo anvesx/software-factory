@@ -35,5 +35,6 @@ export function lastTest(tested: TestView | null): string {
   const pill = tested.ok
     ? '<span class="pill ice">Works</span>'
     : '<span class="pill ember">Failed</span>';
-  return section('Last test', `${pill}${words(tested.note)}`);
+  const more = tested.note === 'ok' ? '' : words(tested.note);
+  return section('Last test', pill + more);
 }

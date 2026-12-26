@@ -6,7 +6,11 @@ import { adkAgent } from '#connectors/builder/adk/adk-agent.ts';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
 import { type Part, startGoogle } from './adk-google.ts';
 
-const models = { 'gemini-flash': 'flash-model', 'gemini-pro': 'pro-model' };
+const models = {
+  'gemini-flash': 'flash-model',
+  'gemini-pro': 'pro-model',
+  'gemini-checker': 'check-model',
+};
 export const say = (text: string): Part[] => [{ text }];
 export const call = (name: string, args: Part): Part[] => [{ functionCall: { name, args } }];
 

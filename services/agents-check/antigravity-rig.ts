@@ -12,7 +12,11 @@ const python = path.resolve(import.meta.dirname, '../../.venv-antigravity/bin/py
 export const skip = existsSync(python)
   ? false
   : 'Install the SDK first: see connectors/builder/antigravity/README.md';
-const models = { 'gemini-flash': 'flash-model', 'gemini-pro': 'pro-model' };
+const models = {
+  'gemini-flash': 'flash-model',
+  'gemini-pro': 'pro-model',
+  'gemini-checker': 'check-model',
+};
 
 /** One agent in its own empty task folder, with a secret beside it. */
 export async function start(t: TestContext, plan: (cwd: string, outside: string) => Part[][]) {

@@ -1,7 +1,7 @@
 /** Sessions stored in Postgres: start, find, end, endAll. */
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
-import type { Sessions } from '#contracts/ports/sessions.ts';
+import { SESSION_SECONDS, type Sessions } from '#contracts/ports/sessions.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 
 export function postgresSessions({
@@ -18,7 +18,7 @@ export function postgresSessions({
   return {
     async start(userId) {
       const secret = newSecret();
-      const expiresAt = new Date(now().getTime() + 12 * 60 * 60 * 1000); // 12 hours
+      const expiresAt = new Date(now().getTime() + SESSION_SECONDS * 1000);
 
       await pool.query(
         `insert into sessions (secret_hash, user_id, expires_at) values ($1, $2, $3)`,

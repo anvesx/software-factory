@@ -9,9 +9,16 @@ export const WORKERS = [
   'gemini',
   'gemini-flash',
   'gemini-pro',
+  'gemini-checker',
 ] as const;
 /** The workers that are command line tools; the two Gemini ones run on Google's agent kits. */
-export type CliWorker = Exclude<Worker, 'gemini-flash' | 'gemini-pro'>;
+/** The workers that run on Gemini. `gemini-checker` is a different model, for the hidden tests. */
+export const GEMINI_WORKERS = ['gemini-flash', 'gemini-pro', 'gemini-checker'] as const;
+export type GeminiWorker = (typeof GEMINI_WORKERS)[number];
+export type CliWorker = Exclude<Worker, GeminiWorker>;
+
+export const isGemini = (worker: string): worker is GeminiWorker =>
+  GEMINI_WORKERS.some((name) => name === worker);
 export type Worker = (typeof WORKERS)[number];
 
 export type AgentTask = {

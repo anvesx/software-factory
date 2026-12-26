@@ -18,6 +18,8 @@ export function checkWorkers({ builders, visible, hidden, reviewers }: Settings[
     }
   }
 
+  if (visible === hidden) throw new BadWorkers(`${visible} may not write both test sets.`);
+
   // Every builder must have at least one reviewer who is not itself.
   for (const builder of builders) {
     const otherReviewers = reviewers.filter((r) => r !== builder);

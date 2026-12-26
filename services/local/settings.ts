@@ -2,26 +2,21 @@
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { PulseOptions } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
-import type { Role } from '#contracts/api/console.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { CliWorker, Worker } from '#contracts/ports/agent.ts';
-import { modelHosts } from './model-hosts.ts';
-import { pulseSettings } from './pulse-settings.ts';
+import type { Worker } from '#contracts/ports/agent.ts';
 import { selfRepo } from './self-repo.ts';
-
-export type Person = { email: string; name: string; role: Role };
 
 export type Settings = {
   sourceDir: string;
-  /** Holds the bare remote, the pull requests, the rooms, the notes and the signing key. */
+  /** Holds the rooms, the prepared repos, factory.env and the two keys. Never committed. */
   dataDir: string;
-  ticketsDir: string;
-  /** When this is set, tickets come from Pulse and `ticketsDir` is not read. */
-  pulse: PulseOptions | undefined;
+  /** The accounts the factory itself uses: Google, Gemini, the allowed Pulse servers. */
+  envFile: string;
+  /** The Python that holds the Antigravity SDK. */
+  python: string;
   homeDir: string;
+  /** The factory's own repo. Any other repo describes itself in its factory.json. */
   repo: RepoProfile;
-  people: Person[];
   port: number;
   doorPort: number;
   database: string;
@@ -36,9 +31,7 @@ export type Settings = {
     reviewers: Worker[];
     reader: Worker;
   };
-  stateDirs: Record<CliWorker, string[]>;
   privateDirs: string[];
-  modelHosts: string[];
 };
 
 export function settings(): Settings {
@@ -46,19 +39,13 @@ export function settings(): Settings {
   const dataDir = path.join(sourceDir, '.factory');
   const homeDir = homedir();
   const at = (...names: string[]) => names.map((name) => path.join(homeDir, name));
-  const kiro = at('.kiro', 'Library/Application Support/kiro-cli');
   return {
     sourceDir,
     dataDir,
-    ticketsDir: path.join(sourceDir, 'tickets'),
-    pulse: pulseSettings(process.env),
+    envFile: path.join(dataDir, 'factory.env'),
+    python: path.join(sourceDir, '.venv-antigravity/bin/python'),
     homeDir,
     repo: selfRepo(sourceDir, path.join(dataDir, 'remote.git')),
-    people: [
-      { email: 'owner@factory.local', name: 'Owner', role: 'owner' },
-      { email: 'approver@factory.local', name: 'Approver', role: 'owner' },
-      { email: 'viewer@factory.local', name: 'Viewer', role: 'viewer' },
-    ],
     port: 4310,
     doorPort: 4311,
     database: process.env.PGDATABASE ?? 'factory',
@@ -69,17 +56,13 @@ export function settings(): Settings {
     workers: {
       builders: ['gemini-flash', 'gemini-flash', 'gemini-flash'],
       visible: 'gemini-pro',
-      hidden: 'gemini-pro',
+      hidden: 'gemini-checker',
       reviewers: ['gemini-pro'],
       reader: 'gemini-pro',
     },
-    stateDirs: {
-      ...{ opus: kiro, sonnet: kiro, glm: kiro, qwen: kiro },
-      codex: at('.codex'),
-      // Not used: it signs in through the Mac keychain, which the lock keeps shut.
-      gemini: [],
-    },
-    privateDirs: [...at('.ssh', '.aws', '.config/gcloud', '.gnupg'), dataDir],
-    modelHosts,
+    privateDirs: [
+      ...at('.ssh', '.aws', '.config/gcloud', '.config/gh', '.gnupg', '.kiro', '.codex', '.claude'),
+      dataDir,
+    ],
   } satisfies Settings;
 }

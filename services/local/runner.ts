@@ -9,17 +9,16 @@ const LONGEST_WAIT = 10_000;
 
 /** Returns the way to stop it: no new steps, then a short wait for the ones that are running. */
 export function startRunner(parts: Parts) {
-  const { settings, store, tickets, customerId } = parts;
-  const allSteps = steps(parts);
+  const { settings, store, customerId } = parts;
   const runner = stepRunner({
     store,
     customerId,
     maxAttempts: settings.maxAttempts,
-    world: async () => ({
-      tickets,
-      repo: settings.repo,
-      steps: allSteps,
-    }),
+    world: async (run) => {
+      if (!run.ownerId) throw new Error('This run has no owner');
+      const full = await parts.worlds.full(run.ownerId);
+      return { tickets: full.tickets, repo: full.repo, steps: steps({ ...parts, ...full }) };
+    },
   });
   let last = Promise.resolve();
   const timer = setInterval(() => {

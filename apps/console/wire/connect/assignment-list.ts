@@ -9,7 +9,8 @@ export const assignmentList = (assignments: readonly Assignment[]): string => {
 
 const cardLine = (card: Assignment): string => {
   const id = htmlEscape(card.ticketId);
-  const title = htmlEscape(card.title);
+  // Many boards write the id into the title too. It is already shown beside it.
+  const title = htmlEscape(card.title.replace(`${card.ticketId} `, ''));
   let outcome: string;
 
   switch (card.outcome) {

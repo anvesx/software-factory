@@ -38,9 +38,9 @@ test('a ticket is not offered again while a run is working on it', () => {
 
 test('a local factory offers its test people instead of Google', () => {
   const html = '<div class="sg-act x"><button class="sg-go"></button></div>';
-  const page = signInPicker(html, ['owner@factory.local']);
+  const page = signInPicker(html, { signInAs: ['owner@factory.local'], waiting: null });
   assert.match(page, /data-do="signin:owner@factory\.local"/);
-  assert.equal(signInPicker(html, []), html);
+  assert.equal(signInPicker(html, { signInAs: [], waiting: null }), html);
 });
 
 test('the bar offers to answer a question, and never to steer an agent', () => {

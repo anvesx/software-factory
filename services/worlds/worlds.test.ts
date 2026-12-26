@@ -11,6 +11,7 @@ test('nothing connected: the person is told to connect Pulse', async () => {
   const { worlds, asked } = rig([]);
   await assert.rejects(worlds.board('ana'), says('Pulse'));
   await assert.rejects(worlds.full('ana'), says('Pulse'));
+  await assert.rejects(worlds.tickets('ana'), says('Pulse'));
   assert.deepEqual(asked, []);
 });
 
@@ -18,6 +19,11 @@ test('only Pulse connected: the person is told to connect GitHub', async () => {
   const { worlds } = rig([{ ...connected('ana'), github: null }]);
   await assert.rejects(worlds.board('ana'), says('GitHub'));
   await assert.rejects(worlds.full('ana'), says('GitHub'));
+});
+
+test('only Pulse connected: the cards can already be read', async () => {
+  const { worlds } = rig([{ ...connected('ana'), github: null }]);
+  assert.equal((await (await worlds.tickets('ana')).list()).length, 2);
 });
 
 test('no GitHub App yet: a run cannot use GitHub', async () => {

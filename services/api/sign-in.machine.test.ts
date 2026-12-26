@@ -15,7 +15,7 @@ test('signing in gives a session that shows id, name, role and allowed actions',
   const { back, cookie } = await signIn();
   assert.equal(back.headers.location, '/');
   const set = String(back.headers['set-cookie']);
-  assert.match(set, /factory_session=\w+; HttpOnly; SameSite=Lax; Path=\/(,|$)/);
+  assert.match(set, /factory_session=\w+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=43200(,|$)/);
   assert.match(set, clears);
   assert.deepEqual(finished, [{ state: 'state2', nonce: 'nonce2', verifier: 'verifier2' }]);
   assert.deepEqual(JSON.parse((await send('GET', '/api/session', { cookie })).text), {
@@ -50,12 +50,13 @@ test('a callback with another state, no try or a broken try is refused', async (
   assert.deepEqual(finished, []);
 });
 
-test('a refused person gets a plain page, no session, and must start again', async (t) => {
+test('a refused person gets a page with a way back, no session, and must start again', async (t) => {
   const { signIn } = await start(t);
   for (const email of ['bad@x.test', 'taken@x.test']) {
     const { back, cookie } = await signIn(email);
     assert.ok([403, 409].includes(back.status), email);
-    assert.match(String(back.headers['content-type']), /^text\/plain/);
+    assert.match(String(back.headers['content-type']), /^text\/html/);
+    assert.match(back.text, /Back to the factory/);
     assert.match(String(back.headers['set-cookie']), clears);
     assert.equal(cookie, '');
   }

@@ -7,7 +7,7 @@ import { DEMO, everything, sees } from './look.ts';
 
 /** Estimates, prices and helpers from the demo, and marks that must never reach the screen. */
 const FALSE =
-  /Infinity|NaN|undefined|\u2060|in GitHub|7 days|\$\d|scout|\d+ (?:of \d+ )?systems|[1-9]\d* people can|uses? this identity|runs without it|same sandbox|lasts one hour|when the run ends|monthly cap|files on|Edited|cannot do this yet[\s\S]*(?:allowed|undo\s+yes|take over the sandbox)|Needed\s+\d|Optional\s+\d/i;
+  /Infinity|NaN|undefined|\u2060|in GitHub|7 days|\$\d|scout|\d+ (?:of \d+ )?systems(?! connected| reported)|events an hour|[1-9]\d* people can|uses? this identity|runs without it|same sandbox|lasts one hour|when the run ends|monthly cap|files on|Edited|cannot do this yet[\s\S]*(?:allowed|undo\s+yes|take over the sandbox)|Needed\s+\d|Optional\s+\d/i;
 const ACTS = /^(sign|approve|github|pause|resume|stop|go:|start)/;
 const QUESTIONS = [
   '',

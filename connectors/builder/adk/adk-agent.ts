@@ -2,15 +2,11 @@
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { type Agent, AgentFailed, type AgentTask } from '#contracts/ports/agent.ts';
+import { type Agent, AgentFailed, type AgentTask, isGemini } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import { readAnswer } from './read-answer.ts';
 
 const WORKER_FILE = path.join(import.meta.dirname, 'worker.ts');
-
-function isGemini(worker: string): worker is 'gemini-flash' | 'gemini-pro' {
-  return worker === 'gemini-flash' || worker === 'gemini-pro';
-}
 
 export function adkAgent(options: {
   sandbox: Sandbox;

@@ -28,7 +28,11 @@ function installed(): string {
 /** Films are for people to watch, so everything on them happens at a pace a person can follow. */
 const PACE_MS = process.env.FACTORY_FILMS ? 400 : 0;
 
-export const openBrowser = () => chromium.launch({ executablePath: installed(), slowMo: PACE_MS });
+/** Only this machine can be reached, so no test ever talks to the real Google or GitHub. */
+const STAY_HOME = '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1';
+
+export const openBrowser = () =>
+  chromium.launch({ executablePath: installed(), slowMo: PACE_MS, args: [STAY_HOME] });
 
 export type Person = { page: Page; errors: string[]; close(): Promise<void> };
 type Who = { email?: string; film?: string };

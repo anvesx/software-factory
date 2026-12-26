@@ -9,7 +9,7 @@ import { openBrowser, person } from './browser.ts';
 
 export async function browserFactory(t: TestContext, agent: Agent = fakeAgent()) {
   const made = await testFactory();
-  const running = await up(made.settings, { agent: () => agent });
+  const running = await up(made.settings, { ...made.choices, agent: () => agent });
   const browser = await openBrowser();
   t.after(async () => {
     await browser.close();

@@ -2,63 +2,63 @@
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { agentCli } from '#connectors/builder/agent-cli/agent-cli.ts';
-import { localCodeHost } from '#connectors/code-host/local-git/code-host.ts';
+import { gitHubAccount } from '#connectors/github-app/github-app.ts';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
 import { localSigner } from '#connectors/signer/local-key/local-key.ts';
 import { localRules } from '#connectors/text-filter/local-rules/local-rules.ts';
-import { fileTickets } from '#connectors/ticket-source/files/file-tickets.ts';
-import { pulseTickets } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
-import type { Agent, Worker } from '#contracts/ports/agent.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import { makeAgent } from './agents.ts';
+import type { Choices } from './choices.ts';
+import type { FactoryEnv } from './factory-env.ts';
 import type { Settings } from './settings.ts';
-
-export type Choices = { agent?: (sandbox: Sandbox) => Agent };
+import type { Stores } from './stores.ts';
+import { worldsFor } from './worlds-for.ts';
 
 export type Parts = Awaited<ReturnType<typeof makeParts>>;
 
 export async function makeFolders({ dataDir }: Settings): Promise<void> {
-  for (const name of ['pulls', 'rooms', 'notes']) {
+  for (const name of ['rooms', 'notes', 'repos']) {
     await mkdir(path.join(dataDir, name), { recursive: true });
   }
 }
 
-export async function makeParts(
-  settings: Settings,
-  store: RunStore,
-  doorPort: number,
-  choices: Choices,
-) {
-  const { dataDir, homeDir, repo } = settings;
+export async function makeParts({
+  settings,
+  stores,
+  accounts,
+  doors,
+  choices,
+}: {
+  settings: Settings;
+  stores: Stores;
+  accounts: FactoryEnv;
+  doors: { modelPort: number; registryPort: number };
+  choices: Choices;
+}) {
+  const { dataDir, homeDir } = settings;
+  const { modelPort, registryPort } = doors;
   const now = () => new Date();
   // The lock refuses a folder that is not there, and not every model tool is installed.
-  const there = (dirs: string[]) => dirs.filter((dir) => existsSync(dir));
-  const sandbox = localLock({ doorPort, homeDir, privateDirs: there(settings.privateDirs) });
-  const stateDirs = Object.fromEntries(
-    Object.entries(settings.stateDirs).map(([worker, dirs]) => [worker, there(dirs)]),
-  ) as Record<Worker, string[]>;
+  const privateDirs = settings.privateDirs.filter((dir) => existsSync(dir));
+  const sandbox = localLock({ doorPort: modelPort, homeDir, privateDirs });
+  const gitHub = gitHubAccount({ now, ...(choices.fetch && { fetch: choices.fetch }) });
   return {
     settings,
-    store,
+    stores,
+    store: stores.runs,
+    people: stores.people,
+    accounts,
+    choices,
     now,
     customerId: 'local',
     workDir: path.join(dataDir, 'rooms'),
     sandbox,
-    agent: choices.agent?.(sandbox) ?? agentCli({ sandbox, stateDirs, now: Date.now }),
+    agent:
+      choices.agent?.(sandbox) ??
+      makeAgent({ settings, models: accounts.models, sandbox, doorPort: modelPort }),
     signer: await localSigner({ keyFile: path.join(dataDir, 'signer.key') }),
     filter: localRules(),
-    tickets: settings.pulse
-      ? pulseTickets({ ...settings.pulse, now: Date.now })
-      : fileTickets({
-          ticketsDir: settings.ticketsDir,
-          notesDir: path.join(dataDir, 'notes'),
-          now,
-        }),
-    codeHost: localCodeHost({
-      remotePath: fileURLToPath(repo.remoteUrl),
-      pullsDir: path.join(dataDir, 'pulls'),
-    }),
+    gitHub,
+    worlds:
+      choices.worlds ?? worldsFor({ settings, stores, gitHub, registryPort, privateDirs, choices }),
   };
 }

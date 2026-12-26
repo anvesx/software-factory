@@ -1,61 +1,74 @@
 /** The web server: the console, the sign-in and every feature's routes. */
-import { randomBytes } from 'node:crypto';
-import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { localPerson } from '#connectors/login/local-person/local-person.ts';
-import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
-import { allowedActions, roleOf } from '#features/access/access.ts';
+import { googleLogin } from '#connectors/login/google/google.ts';
+import { pulseAccount } from '#connectors/pulse-account/pulse-account.ts';
+import { NotConnected } from '#contracts/ports/connections.ts';
+import { isFinal } from '#contracts/run-states/states.ts';
+import { connectionRoutes } from '#features/connections/routes.ts';
 import { controlRoutes } from '#features/controls/controls.ts';
 import { decisionRoutes } from '#features/needs-you/routes.ts';
+import { peopleRoutes } from '#features/people/routes.ts';
 import { runRoutes } from '#features/runs/routes.ts';
-import { git } from '#packages/git-room/git.ts';
 import { apiServer } from '#services/api/server.ts';
+import { diffFrom } from './diff.ts';
+import { firstLook } from './first-look.ts';
 import type { Parts } from './parts.ts';
+import type { StartDeps } from './start-deps.ts';
+import { newSecret } from './stores.ts';
 
-/** The change is read from whichever run's build room holds it. */
-function diffFrom(workDir: string) {
-  return async ({ base, commit }: EvidenceMap['patch']): Promise<string> => {
-    for (const run of await readdir(workDir)) {
-      const dir = path.join(workDir, run, 'build', 'git');
-      try {
-        return await git(['--git-dir', dir, 'diff', base, commit, '--']);
-      } catch {
-        // This run's room does not hold the commit.
-      }
-    }
-    return 'The change is no longer on this machine.';
-  };
-}
-
-export async function webServer(parts: Parts, origin: string) {
-  const { settings, store, tickets, signer, customerId, now } = parts;
-  const { sourceDir, people, repo } = settings;
-  const version = await git(['rev-parse', '--short', 'HEAD'], sourceDir);
-  const worldFor = async () => ({
-    tickets,
-    repo: { name: repo.name },
-  });
-  const runs = runRoutes({
-    store,
-    worldFor,
-    customerId,
-    diffOf: diffFrom(parts.workDir),
-    newId: () => randomBytes(6).toString('hex'),
-    factoryVersion: version.trim(),
-  });
+export function webServer(parts: Parts, deps: StartDeps, origin: string) {
+  const { settings, stores, store, people, accounts, choices, customerId, now, workDir } = parts;
+  const hasLiveRuns = async (userId: string) =>
+    (await store.list(customerId)).some((r) => r.ownerId === userId && !isFinal(r.state));
+  const login =
+    choices.login ??
+    googleLogin({
+      clientId: accounts.google.clientId,
+      clientSecret: accounts.google.clientSecret,
+      redirectUrl: `${origin}/auth/callback`,
+      ...(accounts.google.domain && { allowedDomain: accounts.google.domain }),
+      now,
+      ...(choices.fetch && { fetch: choices.fetch }),
+    });
   return apiServer({
     routes: [
-      ...runs,
-      ...decisionRoutes({ store, signer, customerId, now }),
+      ...runRoutes({ ...deps, diffOf: diffFrom(workDir) }),
+      ...decisionRoutes({ store, signer: parts.signer, customerId, now }),
       ...controlRoutes({ store, customerId }),
+      ...peopleRoutes({ people, sessions: stores.sessions }),
+      ...connectionRoutes({
+        store: stores.connections,
+        vault: stores.vault,
+        pulse: pulseAccount({ ...(choices.fetch && { fetch: choices.fetch }) }),
+        github: parts.gitHub,
+        assignments: stores.assignments,
+        pulseUrls: accounts.pulseUrls,
+        origin,
+        organization: accounts.gitHubOrg ?? null,
+        firstLook: firstLook({
+          personOf: async (userId) => {
+            const { pulse } = await stores.connections.of(userId);
+            if (!pulse) throw new NotConnected('Pulse');
+            return pulse.personId;
+          },
+          boardOf: parts.worlds.tickets,
+          sync: stores.assignments.sync,
+          log: console.error,
+        }),
+        hasLiveRuns,
+        now,
+        newSecret,
+      }),
     ],
-    login: localPerson({ people, callbackUrl: `${origin}/auth/callback` }),
-    people: Object.fromEntries(people.map(({ email, role }) => [email, role])),
-    roleOf,
-    allowedActions,
-    consoleDir: path.join(sourceDir, 'apps', 'console'),
+    login,
+    people,
+    sessions: stores.sessions,
+    consoleDir: path.join(settings.sourceDir, 'apps', 'console'),
     origin,
-    newSecret: () => randomBytes(32).toString('base64url'),
-    now,
+    newAttempt: () => ({
+      state: newSecret(),
+      nonce: newSecret(),
+      verifier: newSecret(),
+    }),
   });
 }

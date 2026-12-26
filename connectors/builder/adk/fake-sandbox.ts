@@ -5,7 +5,11 @@ import type { AgentTask } from '#contracts/ports/agent.ts';
 import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/sandbox.ts';
 import { adkAgent } from './adk-agent.ts';
 
-const models = { 'gemini-flash': 'flash-model', 'gemini-pro': 'pro-model' };
+const models = {
+  'gemini-flash': 'flash-model',
+  'gemini-pro': 'pro-model',
+  'gemini-checker': 'check-model',
+};
 export const task: AgentTask = {
   worker: 'gemini-flash',
   prompt: 'read it',

@@ -1,19 +1,20 @@
 /** The whole factory, joined: real Postgres, git, lock and HTTP. Only the models are fake. */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import type { RunDetail } from '#contracts/api/console.ts';
 import { fakeAgent } from './fake-agent.ts';
-import { testFactory } from './test-factory.ts';
+import { FACTORY_ENV, testFactory } from './test-factory.ts';
 import { signIn } from './test-person.ts';
 import { up } from './up.ts';
 
 test('a ticket goes from start to closed, over a restart', { timeout: 300_000 }, async (t) => {
   const made = await testFactory();
   const agent = fakeAgent();
-  let running = await up(made.settings, { agent: () => agent });
+  let running = await up(made.settings, { ...made.choices, agent: () => agent });
   t.after(async () => {
     await running.stop();
     await made.drop();
@@ -26,7 +27,9 @@ test('a ticket goes from start to closed, over a restart', { timeout: 300_000 },
   const planned = await owner.until(id, (run) => run.planHash !== null && run.waitingFor !== null);
 
   await running.stop();
-  running = await up(made.settings, { agent: () => agent });
+  running = await up(made.settings, { ...made.choices, agent: () => agent });
+  const same = (await owner.get(`/api/runs/${id}`)) as RunDetail;
+  assert.equal(same.id, id, 'a restart keeps people signed in');
   const requester = await signIn(running.url, 'owner@factory.local');
   const approver = await signIn(running.url, 'approver@factory.local');
   const after = (await approver.get(`/api/runs/${id}`)) as RunDetail;
@@ -66,4 +69,21 @@ await command(['up'], JSON.parse(process.argv[1]));`;
     failed.stderr.trim(),
     `Port ${port} is already in use: stop what holds it, then run pnpm factory up again.`,
   );
+});
+
+test('each missing setting stops the start with its name', { timeout: 60_000 }, async (t) => {
+  const made = await testFactory();
+  t.after(made.drop);
+  for (const line of FACTORY_ENV.trim().split('\n')) {
+    const [name] = line.split('=');
+    await writeFile(made.settings.envFile, FACTORY_ENV.replace(`${line}\n`, ''));
+    await assert.rejects(up(made.settings), (error: Error) => error.message.includes(`${name} is`));
+  }
+});
+
+test('a missing Antigravity Python stops the start and says how to get it', async (t) => {
+  const made = await testFactory();
+  t.after(made.drop);
+  const settings = { ...made.settings, python: '/nowhere/python' };
+  await assert.rejects(up(settings), /nowhere\/python.*uv venv/s);
 });

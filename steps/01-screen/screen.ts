@@ -1,16 +1,18 @@
-/** Stops a ticket from an unlisted person, or with dangerous text, before any agent reads it. */
+/** Stops a run started by someone who may not, or with dangerous text, before any agent reads it. */
 import type { Step } from '#contracts/handoff/step.ts';
 import type { TextFilter } from '#contracts/ports/text-filter.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 
 export function screenStep(deps: {
-  requesters: () => Promise<readonly string[]>;
+  /** Ids of the people who may start work now. Asked each time: a role can change. */
+  starters: () => Promise<readonly string[]>;
   filter: TextFilter;
 }): Step {
-  return async ({ ticket, evidence }) => {
-    const listed = new Set((await deps.requesters()).map((email) => email.toLowerCase()));
-    if (!listed.has(ticket.requester.toLowerCase())) {
-      return { kind: 'failed', reason: `${ticket.requester} may not start work` };
+  return async ({ run, ticket, evidence }) => {
+    // The card's author may be anyone on the board. What counts is who started the run.
+    const starters = await deps.starters();
+    if (run.ownerId === null || !starters.includes(run.ownerId)) {
+      return { kind: 'failed', reason: 'The person who started this run may not start work' };
     }
 
     const findings = [
@@ -26,6 +28,6 @@ export function screenStep(deps: {
     const textHash = ticketHash(ticket);
     const last = await evidence.latest('screen-result');
     if (last?.textHash !== textHash) await evidence.add('screen-result', { textHash });
-    return { kind: 'done', note: 'The requester and the ticket text passed screening' };
+    return { kind: 'done', note: 'The person and the ticket text passed screening' };
   };
 }

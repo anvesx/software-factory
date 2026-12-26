@@ -31,6 +31,7 @@ export function setup(organization: string | null = null) {
     pulseUrls: [URL_ONE, 'https://pulse-uat.test'],
     origin: 'http://factory.test',
     organization,
+    firstLook: async (userId) => void calls.push(['firstLook', userId]),
     hasLiveRuns: async (userId) => live.has(userId),
     now: () => clock.now,
     newSecret: () => `verifier${++secrets}`,

@@ -1,5 +1,9 @@
 /** Which step runs in each of the sixteen states. A state left out does not compile. */
+
+import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Step } from '#contracts/handoff/step.ts';
+import type { CodeHost } from '#contracts/ports/code-host.ts';
+import type { TicketSource } from '#contracts/ports/ticket-source.ts';
 import type { RunState } from '#contracts/run-states/states.ts';
 import { screenStep } from '#steps/01-screen/screen.ts';
 import { checkStep } from '#steps/02-check/check.ts';
@@ -17,9 +21,12 @@ import { reviewStep } from '#steps/13-review/review.ts';
 import { mergeStep } from '#steps/14-merge/merge.ts';
 import { watchStep } from '#steps/15-watch/watch.ts';
 import type { Parts } from './parts.ts';
+import { startersFrom } from './starters.ts';
 
-export function steps(parts: Parts): Record<RunState, Step | null> {
-  const { settings, agent, sandbox, signer, store, tickets, codeHost } = parts;
+export function steps(
+  parts: Parts & { tickets: TicketSource; codeHost: CodeHost; repo: RepoProfile },
+): Record<RunState, Step | null> {
+  const { settings, agent, sandbox, signer, store, tickets, codeHost, people } = parts;
   const { workers, maxAttempts, maxFiles } = settings;
   const workDir = parts.workDir;
   const room = { agent, sandbox, workDir };
@@ -27,8 +34,7 @@ export function steps(parts: Parts): Record<RunState, Step | null> {
   const reader = settings.workers.reader;
   return {
     received: screenStep({
-      requesters: async () =>
-        settings.people.filter((p) => p.role !== 'viewer').map((p) => p.email),
+      starters: startersFrom(people),
       filter: parts.filter,
     }),
     screened: checkStep({ agent, workDir, otherTickets: () => tickets.list(), worker: reader }),

@@ -1,7 +1,7 @@
 import { factsOf } from './facts.ts';
 import type { App, Route } from './page.ts';
 import { honestChip } from './rules-blank.ts';
-import { signInPicker } from './sign-in.ts';
+import { type SignInFacts, signInPicker } from './sign-in.ts';
 import { wrapStreams } from './streams.ts';
 import { honest, honestAll } from './words.ts';
 
@@ -28,11 +28,11 @@ function wrapRoute(name: string, route: Route, say: <T>(value: T) => T): void {
 }
 
 /** Puts the wording rules between the design's scripts and the screen, without touching either. */
-export function installSeams(app: App, signInAs: string[]): void {
+export function installSeams(app: App, signIn: SignInFacts): void {
   const facts = () => factsOf(app.cur(), app.DB.runs);
   const show = (html: string) =>
     app.S.route === 'sign-in'
-      ? signInPicker(honest(html, facts()), signInAs)
+      ? signInPicker(honest(html, facts()), signIn)
       : honest(html, facts(), app.S.route);
   for (const id of BOXES) filterWrites(app.$(id), show);
   for (const [name, route] of Object.entries(app.routes)) {

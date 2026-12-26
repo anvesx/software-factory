@@ -9,6 +9,7 @@ import { LastAdmin, NoSuchPerson, PersonExists } from '#contracts/ports/people.t
 import { PulseRefused } from '#contracts/ports/pulse-account.ts';
 import { RunExists, StaleRun } from '#contracts/ports/run-store.ts';
 import { IllegalMove } from '#packages/run-moves/move.ts';
+import { errorPage } from './error-page.ts';
 
 export class SignedOut extends Error {
   override readonly name = 'SignedOut';
@@ -39,8 +40,11 @@ const STATUSES = [
   [GitHubRefused, 422],
 ] as const;
 
+/** The console takes an empty answer for a broken one, so a route with nothing to say says ok. */
+const DONE = { ok: true };
+
 export function sendJson(res: ServerResponse, status: number, value: unknown): void {
-  const body = JSON.stringify(value);
+  const body = JSON.stringify(value === undefined ? DONE : value);
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }).end(body);
 }
 
@@ -50,7 +54,7 @@ export function sendError(res: ServerResponse, error: unknown, asPage: boolean):
   const status = known ?? 500;
   const message = known ? (error as Error).message : 'Something went wrong';
   if (asPage) {
-    res.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' }).end(message);
+    res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(errorPage(message));
   } else {
     sendJson(res, status, { error: message });
   }

@@ -1,6 +1,7 @@
 /** The way in and out: `/auth/start`, `/auth/callback` and `/auth/end`. */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { NotAllowed, NotFound } from '#contracts/api/http.ts';
+import { SESSION_SECONDS } from '#contracts/ports/sessions.ts';
 import { cookie, readCookie } from './cookies.ts';
 import { sendJson } from './errors.ts';
 import { checkPost } from './posts.ts';
@@ -31,7 +32,8 @@ async function finish(
   }
   const user = await deps.people.signIn(await deps.login.finish(url, attempt));
   if (!user.active) throw new NotAllowed('An admin switched this account off.');
-  const session = cookie(deps.origin, 'factory_session', await deps.sessions.start(user.id));
+  const secret = await deps.sessions.start(user.id);
+  const session = cookie(deps.origin, 'factory_session', secret, SESSION_SECONDS);
   // The browser forgets its earlier session here, so nobody else should be able to use it either.
   await deps.sessions.end(readCookie(req, 'factory_session') ?? '');
   res.writeHead(302, { location: '/', 'set-cookie': [clearTry, session] }).end();

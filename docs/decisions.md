@@ -13,6 +13,8 @@ Each row says what was chosen, why, and what would change it.
 | 7 | Tickets are files behind a port, or Pulse cards once a board is set up (`V1-055`) | The files work on any machine without an account | Everyone works from Pulse |
 | 8 | The local sandbox is the lock built into macOS | Docker was not running, and the lock needs nothing installed | The factory moves to Cloud Run: `V1-051` |
 | 9 | One database table row holds the customer id everywhere | A second customer must not need a rewrite | Never |
+| 10 | Three different Gemini models work on a ticket: one builds, one writes the visible tests and reviews, one writes the hidden tests | A model that writes both test sets repeats its own mistakes | Never fewer than three |
+| 11 | Screening checks the person who started the run, not the author of the card | Pulse cards are often written by people who have no factory account | Never |
 
 ## Left out of version 1
 

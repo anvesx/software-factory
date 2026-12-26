@@ -60,4 +60,4 @@ export type RunState = {
   sentBack: boolean;
 };
 
-export type SessionAnswer = { me: Me | null; signInAs: string[] };
+export type SessionAnswer = { me: Me | null; waiting: string | null; signInAs: string[] };

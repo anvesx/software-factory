@@ -27,14 +27,12 @@ export const fixedRules: Rule[] = [
   [/ is merged\. The factory watches production for 7 days\./g, ' is merged.'],
   [/^7 days$/g, 'after the merge'],
 
-  // Sign-in is the factory's own, and lasts until the browser closes.
-  [/Signed in with Google Workspace/g, 'Signed in to the factory'],
-  [/Ends in 7 h 42 min, then you sign in again/g, 'Ends when you sign out or close the browser'],
-  [/7 h 42 min/g, 'until you sign out'],
-  [/(Sign-in<\/small><b>)Google/g, (_facts, _all, label = '') => `${label}the factory`],
-  [/<small>Google<\/small>/g, '<small>signed in</small>'],
-  [/, from the group [^<]*/g, ', given by the factory'],
-  [/from the group [^<]*/g, 'given by the factory'],
+  // Google signs people in, and the session lasts 12 hours.
+  [/Signed in with Google Workspace/g, 'Signed in with Google'],
+  [/Ends in 7 h 42 min, then you sign in again/g, 'Ends 12 hours after you signed in'],
+  [/7 h 42 min/g, 'up to 12 hours'],
+  [/, from the group [^<]*/g, ', given by an admin'],
+  [/from the group [^<]*/g, 'given by an admin'],
   [/<div class="lab">Demo only: view as<\/div><div class="roles">.*?<\/div>/gs, ''],
 
   [/ of 5<\/span>/g, '</span>'],

@@ -12,6 +12,7 @@ const FULL: Record<string, string> = {
   GCP_PROJECT: 'project-value',
   GEMINI_FLASH_MODEL: 'flash-value',
   GEMINI_PRO_MODEL: 'pro-value',
+  GEMINI_CHECK_MODEL: 'check-value',
   PULSE_URLS: 'https://pulse.example, https://uat.pulse.example/',
 };
 
@@ -33,6 +34,7 @@ test('a full file is read, with the optional settings left out', async (t) => {
       location: 'global',
       flash: 'flash-value',
       pro: 'pro-value',
+      check: 'check-value',
     },
     pulseUrls: ['https://pulse.example', 'https://uat.pulse.example'],
   });
@@ -120,3 +122,19 @@ test('the example file names every setting and holds no secret', async () => {
   }
   assert.match(example, /^GOOGLE_CLIENT_SECRET=$/m);
 });
+
+for (const [first, second] of [
+  ['GEMINI_FLASH_MODEL', 'GEMINI_PRO_MODEL'],
+  ['GEMINI_PRO_MODEL', 'GEMINI_CHECK_MODEL'],
+  ['GEMINI_FLASH_MODEL', 'GEMINI_CHECK_MODEL'],
+] as const) {
+  test(`${first} and ${second} may not name the same model`, async (t) => {
+    const values = { ...FULL, [first]: 'same-value', [second]: 'same-value' };
+    await assert.rejects(factoryEnv(await envFile(t, values)), (error: Error) => {
+      assert.equal(error.name, 'BadFactoryEnv');
+      assert.match(error.message, new RegExp(`${first} and ${second} name the same model`));
+      assert.doesNotMatch(error.message, /same-value/);
+      return true;
+    });
+  });
+}

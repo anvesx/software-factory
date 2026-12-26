@@ -1,6 +1,7 @@
 /** What an admin sees in the people panel. */
 import type { PersonEvent } from '#contracts/ports/people.ts';
 import { htmlEscape } from '../escape.ts';
+import { eventWords } from './event-words.ts';
 import { type Person, personRow, showDate } from './person-row.ts';
 import { rolePicker } from './role-picker.ts';
 import type { PeopleState } from './state.ts';
@@ -42,7 +43,7 @@ function settings(person: Person, history: readonly PersonEvent[] | null): strin
 }
 
 const eventLine = ({ at, by, note }: PersonEvent) =>
-  `<li><small>${showDate(at)}</small><span>${htmlEscape(note)}, by ${htmlEscape(by)}</span></li>`;
+  `<li><small>${showDate(at)}</small><span>${htmlEscape(eventWords(note))}, by ${htmlEscape(by)}</span></li>`;
 
 function invitation({ email, role }: PeopleState): string {
   return (

@@ -18,13 +18,14 @@ export type ConnectionsDeps = {
   pulseUrls: string[];
   origin: string;
   organization: string | null;
+  firstLook(userId: string): Promise<void>;
   hasLiveRuns(userId: string): Promise<boolean>;
   now(): Date;
   newSecret(): string;
 };
 
 export function connectionRoutes(deps: ConnectionsDeps): ApiRoute[] {
-  const { store, pulse, assignments, pulseUrls, hasLiveRuns } = deps;
+  const { store, pulse, assignments, pulseUrls, firstLook, hasLiveRuns } = deps;
   const view: ApiRoute = {
     method: 'GET',
     path: '/api/connections',
@@ -46,7 +47,7 @@ export function connectionRoutes(deps: ConnectionsDeps): ApiRoute[] {
   };
   return [
     view,
-    ...pulseRoutes({ store, pulse, assignments, pulseUrls, hasLiveRuns }),
+    ...pulseRoutes({ store, pulse, assignments, pulseUrls, firstLook, hasLiveRuns }),
     ...gitHubRoutes(deps),
     ...appFormRoutes(deps),
   ];

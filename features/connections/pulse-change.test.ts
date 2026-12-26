@@ -20,6 +20,20 @@ test('another project or person clears the old assignments, a new token does not
   assert.equal(forgets(), first + 2);
 });
 
+test('the cards already assigned are looked at as soon as a board is chosen', async () => {
+  const { call, calls } = setup();
+  const looks = () =>
+    calls.filter(([name]) => name === 'forget' || name === 'firstLook').map(([name]) => name);
+  await call('POST /pulse', { body: choice });
+  assert.deepEqual(looks(), ['forget', 'firstLook']);
+  await call('POST /pulse', { body: choice });
+  assert.equal(looks().length, 2, 'a new token alone is no new board');
+  await call('POST /pulse', { body: { ...choice, personId: 'u2' } });
+  assert.deepEqual(looks().slice(2), ['forget', 'firstLook']);
+  await call('POST /pulse/drop');
+  assert.deepEqual(looks().slice(4), ['forget']);
+});
+
 test('while a run is live only the token may change', async () => {
   const { call, data, live } = setup();
   await call('POST /pulse', { body: choice });

@@ -5,7 +5,11 @@ import type { AgentTask } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import { antigravityAgent } from './antigravity-agent.ts';
 
-const models = { 'gemini-flash': 'flash-model', 'gemini-pro': 'pro-model' };
+const models = {
+  'gemini-flash': 'flash-model',
+  'gemini-pro': 'pro-model',
+  'gemini-checker': 'check-model',
+};
 const task: AgentTask = {
   worker: 'gemini-pro',
   prompt: 'edit it',

@@ -15,13 +15,13 @@ const good: Settings['workers'] = {
 const refused = (change: Partial<Settings['workers']>, message: RegExp) =>
   assert.throws(() => checkWorkers({ ...good, ...change }), { name: 'BadWorkers', message });
 
-test('the local settings pass: Gemini Flash builds, Gemini Pro tests and reviews', () => {
+test('the local settings pass: Gemini Flash builds, and two other models write the test sets', () => {
   const { workers } = settings();
   checkWorkers(workers);
   assert.deepEqual(workers, {
     builders: ['gemini-flash', 'gemini-flash', 'gemini-flash'],
     visible: 'gemini-pro',
-    hidden: 'gemini-pro',
+    hidden: 'gemini-checker',
     reviewers: ['gemini-pro'],
     reader: 'gemini-pro',
   });
@@ -35,8 +35,8 @@ test('a builder that writes the hidden tests is refused', () => {
   refused({ builders: ['sonnet', 'codex'] }, /codex.*hidden/);
 });
 
-test('one worker may write both test sets, because each step is a fresh process', () => {
-  checkWorkers({ ...good, hidden: 'opus' });
+test('one worker writing both test sets is refused', () => {
+  refused({ hidden: 'opus' }, /opus may not write both test sets/);
 });
 
 test('no builder is refused', () => {

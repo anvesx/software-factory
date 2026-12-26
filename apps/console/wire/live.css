@@ -35,3 +35,10 @@ body.r-sign-in .sg-act {
   color: #f4f1ea;
   text-align: center;
 }
+
+/* Nothing counts the events of a connected system, so its box shows no number and no bars. */
+body.r-connectors .port .t-num,
+body.r-connectors .port .t-unit > span:first-child,
+body.r-connectors .port .bars {
+  display: none;
+}
