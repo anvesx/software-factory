@@ -40,6 +40,8 @@ The build room's `HEAD` is always a commit that keeps the change rules. A bad ed
 `TestSet.names` are exact test names. `runTests` reports each as `passed`, `failed` or `not-run`.
 On today's code every new test runs, at least one fails on an assertion, and none crashes.
 A test of what must stay the same passes. The visible and hidden sets each follow this rule.
+Where today's code throws, a test wraps the call in `assert.doesNotReject` with an `async` function, or
+in `assert.doesNotThrow`, so that the throw is a failed assertion and not a crash.
 The repo's `lintFiles` must accept the new test files, and for `bug-fix` and `test-backfill` its
 `typeCheck` must pass too; a `small-feature` test may name what does not exist yet.
 `test-backfill` tests must all pass on today's code.

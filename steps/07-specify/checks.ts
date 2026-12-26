@@ -35,7 +35,10 @@ export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
       checkResults(outcomes, output, backfill);
       // Backfill has no failed test left here, so a crash can only be one in a new test.
       if (crashed.length > 0) {
-        const told = `A test must fail on an assertion, not on a crash. Crashed: ${crashed.join(', ')}`;
+        const advice =
+          'A test must fail on an assertion, not on a crash; if today’s code throws, ' +
+          'assert that it does not, with assert.doesNotReject(async ...) or assert.doesNotThrow.';
+        const told = `${advice} Crashed: ${crashed.join(', ')}`;
         throw new Error(`${told}\n${tail(output)}`);
       }
       return set;

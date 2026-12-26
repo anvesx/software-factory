@@ -24,7 +24,10 @@ const goal = ({ ticket }: Brief) =>
     : 'The change is not made yet, and every test must load and run on today’s code. ' +
       'A test of new behaviour must fail today. A test of what must stay the same must pass today, and must assert the right result. ' +
       'Never assert a wrong result to make a test fail. At least one test must fail today. ' +
-      'A test must fail on an assertion, not on a crash, so for a function that does not exist yet, assert first that it exists.';
+      'A test must fail on an assertion, not on a crash, so for a function that does not exist yet, assert first that it exists. ' +
+      'When today’s code throws, put the call inside an assertion that it does not throw, such as ' +
+      'await assert.doesNotReject(async () => call()), or assert.doesNotThrow for a synchronous call, ' +
+      'so that the throw is a failed assertion.';
 
 export function visiblePrompt(
   brief: Brief,
