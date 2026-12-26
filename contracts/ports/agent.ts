@@ -1,6 +1,17 @@
 /** A coding agent that starts fresh each time and knows only the prompt and the folder it is given. */
 
-export const WORKERS = ['opus', 'sonnet', 'codex', 'glm', 'qwen', 'gemini'] as const;
+export const WORKERS = [
+  'opus',
+  'sonnet',
+  'codex',
+  'glm',
+  'qwen',
+  'gemini',
+  'gemini-flash',
+  'gemini-pro',
+] as const;
+/** The workers that are command line tools; the two Gemini ones run on Google's agent kits. */
+export type CliWorker = Exclude<Worker, 'gemini-flash' | 'gemini-pro'>;
 export type Worker = (typeof WORKERS)[number];
 
 export type AgentTask = {

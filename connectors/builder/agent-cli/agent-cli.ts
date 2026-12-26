@@ -1,5 +1,5 @@
 /** One `Agent` over six workers: each is a command line tool run inside the sandbox. */
-import { type Agent, AgentFailed, type Worker } from '#contracts/ports/agent.ts';
+import { type Agent, AgentFailed, type CliWorker, type Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
 import { answerIn } from './answer.ts';
 
@@ -10,7 +10,7 @@ const kiro = (model: string, prompt: string): Command => ({
   args: ['chat', '--no-interactive', '--trust-all-tools', '--model', model, prompt],
 });
 
-const COMMANDS: Record<Worker, (prompt: string) => Command> = {
+const COMMANDS: Record<CliWorker, (prompt: string) => Command> = {
   opus: (prompt) => kiro('claude-opus-5.5', prompt),
   sonnet: (prompt) => kiro('claude-sonnet-5.6', prompt),
   glm: (prompt) => kiro('glm-5', prompt),
@@ -32,7 +32,9 @@ const COMMANDS: Record<Worker, (prompt: string) => Command> = {
   }),
 };
 
-export function commandFor(worker: Worker, prompt: string): Command {
+const isCli = (worker: Worker): worker is CliWorker => Object.hasOwn(COMMANDS, worker);
+
+export function commandFor(worker: CliWorker, prompt: string): Command {
   return COMMANDS[worker](prompt);
 }
 
@@ -47,12 +49,13 @@ function checked(worker: Worker, result: SandboxResult): string {
 
 export function agentCli(options: {
   sandbox: Sandbox;
-  stateDirs: Record<Worker, string[]>;
+  stateDirs: Record<CliWorker, string[]>;
   now: () => number;
 }): Agent {
   const { sandbox, stateDirs, now } = options;
   return {
     async ask({ worker, prompt, cwd, mode, timeoutMs }) {
+      if (!isCli(worker)) throw new AgentFailed(worker, 'it is not a command line tool');
       const started = now();
       const result = await sandbox.run({
         ...commandFor(worker, prompt),

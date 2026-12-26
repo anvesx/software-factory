@@ -8,6 +8,8 @@ export type SandboxCommand = {
   writable: string[];
   /** `none` blocks all network. `model-door` allows only the model door's port. */
   network: 'none' | 'model-door';
+  /** One port on this machine that the command may listen on and call itself through. */
+  listenPort?: number;
   timeoutMs: number;
 };
 

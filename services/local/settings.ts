@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { PulseOptions } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
 import type { Role } from '#contracts/api/console.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Worker } from '#contracts/ports/agent.ts';
+import type { CliWorker, Worker } from '#contracts/ports/agent.ts';
 import { modelHosts } from './model-hosts.ts';
 import { pulseSettings } from './pulse-settings.ts';
 import { selfRepo } from './self-repo.ts';
@@ -30,7 +30,7 @@ export type Settings = {
   maxFiles: number;
   buildMinutes: number;
   workers: { builders: Worker[]; visible: Worker; hidden: Worker; reviewers: Worker[] };
-  stateDirs: Record<Worker, string[]>;
+  stateDirs: Record<CliWorker, string[]>;
   privateDirs: string[];
   modelHosts: string[];
 };
