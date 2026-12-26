@@ -1,7 +1,7 @@
 import type { ApiError } from '#contracts/api/console.ts';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
-export type Body = { value?: string; text?: string };
+export type Body = Readonly<Record<string, string | number | boolean>>;
 export type Api = {
   get<T>(path: string): Promise<T>;
   post<T>(path: string, body?: Body): Promise<T>;
