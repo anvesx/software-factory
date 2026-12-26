@@ -14,7 +14,7 @@ export class MemoryRunStore implements RunStore {
 
   async create(run: Omit<Run, 'version' | 'updatedAt'>): Promise<Run> {
     const live = [...this.#runs.values()].some(
-      (r) => r.ticketId === run.ticketId && !isFinal(r.state),
+      (r) => r.customerId === run.customerId && r.ticketId === run.ticketId && !isFinal(r.state),
     );
     if (live) throw new RunExists(run.ticketId);
     const saved = { ...run, version: 1, updatedAt: AT };
