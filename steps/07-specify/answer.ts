@@ -59,6 +59,11 @@ export async function checkTestPaths(files: TestFile[], rules: Rules): Promise<v
     if (used.has(file.toLowerCase())) throw new Error(`${file} is used twice`);
     used.add(file.toLowerCase());
     const there = await lstat(path.join(rules.root, file)).catch(() => null);
-    if (there) throw new Error(`${file} already exists`);
+    if (there) {
+      throw new Error(
+        `${file} already exists. Do not change that file. ` +
+          'Put the tests in a new file with a different name that says what they test.',
+      );
+    }
   }
 }

@@ -8,6 +8,10 @@ type Brief = { ticket: Ticket; repoFiles: string[] };
 
 const SHAPE = '{"files":[{"path":"...","content":"..."}],"names":["exact test name"]}';
 
+const TAKEN =
+  'a path listed in repo-files is taken, and new tests for a file that already has a test file ' +
+  'go in a new file with a different name.';
+
 function rules({ ticket, repoFiles }: Brief, most = MOST_TEST_FILES): string {
   return [
     ticketText(ticket),
@@ -40,7 +44,7 @@ export function visiblePrompt(
     rules(brief),
     outsideText('plan', `${plan.summary}\n${plan.steps.join('\n')}`),
     outsideText('diagnosis', diagnosis.cause),
-    `Each path must be a new file. "names" lists every test by its exact name: ${SHAPE}`,
+    `Each path must be a new file: ${TAKEN} "names" lists every test by its exact name: ${SHAPE}`,
   ].join('\n\n');
 }
 
@@ -49,7 +53,7 @@ export function hiddenPrompt(brief: Brief): string {
     'Write tests from the ticket alone. The builder will never see them. Do not write the change.',
     goal(brief),
     rules(brief),
-    `Each path must be a new file with "hidden" in its file name: ${SHAPE}`,
+    `Each path must be a new file with "hidden" in its file name: ${TAKEN} Answer as ${SHAPE}`,
   ].join('\n\n');
 }
 
