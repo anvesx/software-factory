@@ -1,6 +1,6 @@
 /** Step 05: an agent reads the real code and names the cause and the files. Code checks the names. */
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
-import type { Agent } from '#contracts/ports/agent.ts';
+import type { Agent, AgentTask, Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import { askJson } from '#packages/agent-kit/ask-json.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
@@ -10,7 +10,12 @@ import { diagnosePrompt } from './prompt.ts';
 
 const TEN_MINUTES = 600_000;
 
-type Deps = { agent: Agent; sandbox: Sandbox; workDir: string };
+type Deps = {
+  agent: Agent;
+  sandbox: Sandbox;
+  workDir: string;
+  worker: Worker;
+};
 
 export function diagnoseStep(deps: Deps): Step {
   return async (context) => {
@@ -26,13 +31,19 @@ export function diagnoseStep(deps: Deps): Step {
     } catch (error) {
       return { kind: 'needs-access', what: error instanceof Error ? error.message : String(error) };
     }
-    const found = await ask(deps.agent, room, base, context);
+    const found = await ask(deps.agent, room, base, context, deps.worker);
     await evidence.add('diagnosis', { base, ...found });
     return { kind: 'done', note: `The change belongs in ${found.files.join(', ')}` };
   };
 }
 
-async function ask(agent: Agent, room: GitRoom, base: string, context: StepContext) {
+async function ask(
+  agent: Agent,
+  room: GitRoom,
+  base: string,
+  context: StepContext,
+  worker: Worker,
+) {
   const { ticket, evidence } = context;
   const intent = await evidence.latest('intent');
   if (!intent) throw new Error('Diagnose needs an intent record');
@@ -40,9 +51,14 @@ async function ask(agent: Agent, room: GitRoom, base: string, context: StepConte
   // The commit's own list, so a file the agent creates in the room does not count as existing.
   const listed = await room.git('ls-tree', '-r', '-z', '--name-only', base);
   const check = checkAnswer(new Set(listed.split('\0')), ticket.allowedPaths);
-  const task = { worker: 'sonnet', mode: 'read', cwd: room.files, timeoutMs: TEN_MINUTES } as const;
+  const task = {
+    worker,
+    mode: 'read' as const,
+    cwd: room.files,
+    timeoutMs: TEN_MINUTES,
+  };
   try {
-    return await askJson(agent, { ...task, prompt }, check);
+    return await askJson(agent, { ...task, prompt } satisfies AgentTask, check);
   } finally {
     await room.checkout(base);
   }

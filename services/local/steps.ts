@@ -24,16 +24,17 @@ export function steps(parts: Parts): Record<RunState, Step | null> {
   const workDir = parts.workDir;
   const room = { agent, sandbox, workDir };
   const release = { codeHost, signer, workDir };
+  const reader = settings.workers.reader;
   return {
     received: screenStep({
       requesters: settings.people.filter((p) => p.role !== 'viewer').map((p) => p.email),
       filter: parts.filter,
     }),
-    screened: checkStep({ agent, workDir, otherTickets: () => tickets.list() }),
+    screened: checkStep({ agent, workDir, otherTickets: () => tickets.list(), worker: reader }),
     checked: sizeStep({ maxFiles, maxAttempts }),
     sized: queueStep({ listRuns: () => store.list(parts.customerId), limit: settings.runLimit }),
-    queued: diagnoseStep(room),
-    diagnosed: planStep({ agent, workDir }),
+    queued: diagnoseStep({ ...room, worker: reader }),
+    diagnosed: planStep({ ...room, worker: reader }),
     planned: specifyStep({
       ...room,
       visibleAgent: workers.visible,
