@@ -22,7 +22,7 @@ export function localLock({ doorPort, privateDirs, homeDir }: Options): Sandbox 
   };
 
   async function run(request: SandboxCommand) {
-    const { command, args, cwd, writable, network, timeoutMs } = request;
+    const { command, args, cwd, writable, network, listenPort, timeoutMs } = request;
     const temp = await realpath(await mkdtemp(path.join(tmpdir(), 'factory-run-')));
     try {
       const open = network === 'model-door';
@@ -31,6 +31,7 @@ export function localLock({ doorPort, privateDirs, homeDir }: Options): Sandbox 
         readable: await real([cwd]),
         privateDirs: await real(privateDirs),
         doorPort: open ? doorPort : null,
+        ...(listenPort !== undefined ? { listenPort } : {}),
       });
       const env = { PATH, LANG, HOME: homeDir, TMPDIR: temp, ...(open ? doorEnv : {}) };
       const locked = ['-p', profile, '--', command, ...args];
