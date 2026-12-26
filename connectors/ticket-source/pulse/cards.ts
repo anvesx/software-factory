@@ -7,7 +7,10 @@ export type Card = {
   title: string;
   description: string | null;
   status: string;
-  creator: { id?: string } | null;
+  creator: { id?: string; name?: string } | null;
+  assigneeId?: string | null;
+  assignees?: { id: string }[] | null;
+  tags?: (string | { name?: string })[] | null;
 };
 
 /** Pulse stops at this many cards and does not say that it left some out. */

@@ -21,10 +21,10 @@ test('unreadable cards are left out, reported once each, and refused by get', as
     state.now += 5_000;
   }
   assert.equal(logged.length, 2);
-  assert.match(logged.join('\n'), /Buy milk.*Facts/);
+  assert.match(logged.join('\n'), /Buy milk.*no description/);
   assert.match(logged.join('\n'), /A-3.*2 cards/);
   assert.ok(!logged.join('\n').includes(TOKEN));
-  await assert.rejects(source.get('Buy'), BadCard);
+  await assert.rejects(source.get('P-card-x'), BadCard);
   await assert.rejects(source.get('A-3'), /2 cards/);
 });
 

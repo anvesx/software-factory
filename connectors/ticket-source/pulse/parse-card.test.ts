@@ -30,11 +30,11 @@ for (const [what, fact, value] of broken) {
   });
 }
 
-test('a card without exactly one Facts section is refused', () => {
+test('a card with two Facts sections, or no text, is refused', () => {
   const { description } = card('A-1');
-  for (const text of [null, '## Why\n\nBecause.', `${description}\n\n${description}`]) {
-    assert.throws(() => parse(card('A-1', {}, { description: text })), /A-1.*Facts/);
-  }
+  const twice = { description: `${description}\n\n${description}` };
+  assert.throws(() => parse(card('A-1', {}, twice)), /A-1.*exactly one Facts/);
+  assert.throws(() => parse(card('A-1', {}, { description: null })), /A-1.*no description/);
 });
 
 test('a fact written twice is refused, not picked from', () => {

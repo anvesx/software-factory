@@ -1,18 +1,23 @@
 /** Reads tickets from one Pulse project. Writes only a comment and the done status. */
+
+import type { AssignmentFeed } from '#contracts/ports/assignments.ts';
 import { type Ticket, TicketNotFound, type TicketSource } from '#contracts/ports/ticket-source.ts';
 import { pulseApi } from './api.ts';
+import { assignedTo } from './assigned.ts';
 import { board } from './board.ts';
+import { idOf } from './card-id.ts';
+import { BadCard, type People } from './card-parts.ts';
 import type { Card } from './cards.ts';
-import { BadCard, idOf, type People, parseCard } from './parse-card.ts';
+import { parseCard } from './parse-card.ts';
 
 export { PulseFailed } from './api.ts';
-export { BadCard } from './parse-card.ts';
+export { BadCard } from './card-parts.ts';
 
 export type PulseOptions = { url: string; token: string; projectId: string; people: People };
 
 type Deps = PulseOptions & { now: () => number; log?: (line: string) => void };
 
-export function pulseTickets(options: Deps): TicketSource {
+export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
   const { projectId, people, now, log = console.error } = options;
   const api = pulseApi(options);
   const kept = board(api, projectId, now);
@@ -35,9 +40,11 @@ export function pulseTickets(options: Deps): TicketSource {
     try {
       return [parseCard(find(id, cards), people)];
     } catch (error) {
-      if (!(error instanceof BadCard)) throw error;
-      tell(error.message);
-      return [];
+      if (error instanceof BadCard) {
+        tell(error.message);
+        return [];
+      }
+      throw error;
     }
   }
 
@@ -61,5 +68,9 @@ export function pulseTickets(options: Deps): TicketSource {
     get: async (id) => parseCard(find(id, await kept.fresh()), people),
     comment: (id, author, text) => write('POST', id, '/comments', { body: `${author}: ${text}` }),
     close: (id) => write('PATCH', id, '', { status: 'COMPLETED' }),
+    async assignedTo(personId) {
+      const cards = await kept.fresh();
+      return assignedTo(cards, personId, people, tell);
+    },
   };
 }
