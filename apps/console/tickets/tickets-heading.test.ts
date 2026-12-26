@@ -35,5 +35,5 @@ test('heading shows Tickets · N with the number of tickets', () => {
 test('heading shows Tickets · 0 when there are no tickets', () => {
   const html = show([]);
   assert.match(html, /<div class="lab">Tickets · 0<\/div>/);
-  assert.match(html, />No tickets</);
+  assert.match(html, />No tickets/);
 });

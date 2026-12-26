@@ -37,3 +37,4 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A refusal must say what to do next, not only what is wrong. "The file exists" cost three tries | Step 7 names the next action, in V1-071 |
 | When the ticket says "passes today", a failure of that test on today's code proves the test is wrong | Not enforced. The approver checks it before approving |
 | Compare models with the current one as a control. A result where every model fails is a fault in the bench until shown otherwise | Not enforced |
+| A ticket must not ask for something the rules forbid. When a ticket changes text that a test pins, a person changes that test first, on main | The planner reports the conflict, and the approver reads the plan summary first |
