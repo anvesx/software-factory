@@ -20,6 +20,8 @@ function row(state: AppState, ticket: Ticket): string {
 }
 
 export const ticketsView: View = (state) => {
-  const rows = state.tickets.map((ticket) => row(state, ticket)).join('');
+  const startable = state.tickets.filter((ticket) => whyNotStart(state, ticket) === null);
+  const rest = state.tickets.filter((ticket) => whyNotStart(state, ticket) !== null);
+  const rows = [...startable, ...rest].map((ticket) => row(state, ticket)).join('');
   return `<div class="sec"><div class="lab">Tickets · ${state.tickets.length}</div>${rows || '<p>No tickets</p>'}</div>`;
 };
