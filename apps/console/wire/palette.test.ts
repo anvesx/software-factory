@@ -43,7 +43,7 @@ test('a run that changed nothing is not shown with edited files', () => {
 
 test('what changed lists every file in the diff, and only those', () => {
   const said = words(honest(whatChanged, { ...facts, changed: ['a.ts', '<b>.ts'], lines: 9 }));
-  assert.match(said, /2 files changed so far Edited a\.ts Edited &lt;b&gt;\.ts Lines 9/);
+  assert.match(said, /2 files changed so far Changed a\.ts Changed &lt;b&gt;\.ts Lines 9/);
   assert.doesNotMatch(said, /Never/);
 });
 

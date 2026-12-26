@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changedFiles, factsOf } from './facts.ts';
+import { factsOf } from './facts.ts';
 import { toConsoleRuns } from './runs.ts';
 import { detail, stages } from './sample.ts';
 
@@ -16,10 +16,10 @@ const diff = [
 ].join('\n');
 
 test('changed files and lines come from the diff', () => {
-  assert.deepEqual(changedFiles(diff), ['greet.mjs']);
   const run = detail({ diff });
   const all = toConsoleRuns([run], run, stages);
-  assert.equal(factsOf(all[0], all).lines, 3);
+  const facts = factsOf(all[0], all);
+  assert.deepEqual([facts.changed, facts.lines], [['greet.mjs'], 3]);
 });
 
 test('before there is a diff, the files are the ones the plan names', () => {

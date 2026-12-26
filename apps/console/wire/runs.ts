@@ -1,5 +1,5 @@
 import type { RunDetail, RunSummary } from '#contracts/api/console.ts';
-import { changedFiles } from './facts.ts';
+import { changedFiles } from './diff.ts';
 import { guard } from './guard.ts';
 import { linesOf } from './lines.ts';
 import type { ConsoleRun, Line, Stages } from './types.ts';

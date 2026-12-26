@@ -6,7 +6,7 @@ import type { Wire } from './page.ts';
 import { makeRefresh } from './refresh.ts';
 import { runActions } from './run-actions.ts';
 import { installSeams } from './seams.ts';
-import { askSession, sayOnPage, sayWhenSlow } from './session.ts';
+import { askSession, firstAnswer, sayOnPage, sayWhenSlow } from './session.ts';
 
 const EVERY_MS = 2000;
 
@@ -45,7 +45,8 @@ async function start(): Promise<void> {
     },
   });
   app.GATED.start = 'start';
-  await sayWhenSlow(wire.refresh(), sayOnPage);
+  const first = firstAnswer(wire.refresh, () => app.S.feed === 'lost', pause);
+  await sayWhenSlow(first, sayOnPage);
   // The design's last script draws the page, so it runs once there is something true to draw.
   await addScript('panels.js');
   setInterval(() => {

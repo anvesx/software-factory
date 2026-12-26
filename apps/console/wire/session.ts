@@ -36,6 +36,19 @@ export async function sayWhenSlow<T>(
   }
 }
 
+/** The first page has nothing to show until the server has answered once, so this asks until then. */
+export async function firstAnswer(
+  ask: () => Promise<void>,
+  isLost: () => boolean,
+  wait: () => Promise<void>,
+): Promise<void> {
+  await ask();
+  while (isLost()) {
+    await wait();
+    await ask();
+  }
+}
+
 /** The design has no place for this yet: its own first screen needs the answer. */
 export function sayOnPage(problem: string | null): void {
   document.getElementById('offline')?.remove();

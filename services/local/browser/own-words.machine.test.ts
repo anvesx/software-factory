@@ -13,5 +13,6 @@ test('a ticket that uses the same words as the demo is shown as written', async 
   });
   await sees(page, title);
   await press(page, /^Start V1-900/);
+  await page.unrouteAll({ behavior: 'wait' });
   await close();
 });

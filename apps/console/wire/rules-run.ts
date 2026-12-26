@@ -14,7 +14,7 @@ function checkList(facts: Facts): string {
 
 const editedFiles = (facts: Facts) =>
   facts.changed
-    .map((file) => `<li class="ice"><small>Edited</small><span>${safe(file)}</span></li>`)
+    .map((file) => `<li class="ice"><small>Changed</small><span>${safe(file)}</span></li>`)
     .join('');
 
 const passed = (facts: Facts) => facts.checks.filter((check) => check.passed).length;

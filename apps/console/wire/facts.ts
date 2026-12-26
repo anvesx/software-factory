@@ -1,3 +1,4 @@
+import { changedFiles, changedLines } from './diff.ts';
 import type { ConsoleRun } from './types.ts';
 
 /** What the page may say about the selected run, all of it from the server. */
@@ -16,16 +17,6 @@ export type Facts = {
   /** Ids, as shown, of every run whose agent asked a person something. */
   questionIds: string[];
 };
-
-const HEADER = /^\+\+\+ b\/(.+)$/gm;
-
-export function changedFiles(diff: string): string[] {
-  return [...diff.matchAll(HEADER)].map((match) => match[1] ?? '');
-}
-
-function changedLines(diff: string): number {
-  return diff.split('\n').filter((line) => /^[+-](?!\+\+ |-- )/.test(line)).length;
-}
 
 export function factsOf(run: ConsoleRun | undefined, all: ConsoleRun[]): Facts {
   const detail = run?.detail;

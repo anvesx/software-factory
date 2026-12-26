@@ -45,7 +45,9 @@ const quiet = (inBody: boolean) => async (_url: string, init?: RequestInit) => {
   return new Response(new ReadableStream({ pull: () => cut }), { status: 200 });
 };
 
-test('a server that goes quiet is given up on, before or during its answer', async (t) => {
+test('a server that goes quiet is given up on, before or during its answer', {
+  timeout: 900,
+}, async (t) => {
   const awake = setTimeout(() => undefined, 1000);
   t.after(() => clearTimeout(awake));
   for (const inBody of [false, true]) {
