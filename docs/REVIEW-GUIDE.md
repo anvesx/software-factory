@@ -28,7 +28,7 @@ For a developer who has not seen this code. You can check it without asking the 
 |---|---|---|
 | `pnpm gate --room` | File size, folder rules, types, lint, all tests that need no machine | The database, ports and the real lock |
 | `pnpm gate` | The same, and those three | Real agents |
-| `node evals/planted-bugs/run.ts` | Five wrong changes are stopped, each by the named check. One right change gets through | Wrong changes nobody thought of |
+| `node evals/planted-bugs/run.ts` | Six wrong changes are stopped, each by the named check. One right change gets through | Wrong changes nobody thought of |
 
 ## Risky spots
 

@@ -11,7 +11,7 @@
 | 7 | V1-035 | Style files have numbered names, such as `panel-3.css` | The 80-line limit was met by cutting, not by naming | Open. The rule in `docs/working-rules.md` already says split by job |
 | 8 | V1-037 | The merge panel does not link a local pull request, the run page does | Two tickets wrote the same rule apart | Open as V1-041, for the factory to fix |
 | 9 | V1-029 to 031 | Approving a merge needs the owner role, so one owner is not enough | The person who asked may not approve | Two people with the owner role exist locally |
-| 10 | V1-028 | Built code that switches off the test assertions passed verify | The two trap tests ran in a separate process from the hidden tests | Open as V1-056. Found by an independent reviewer (Codex) with a failing test |
+| 10 | V1-028 | Built code that switches off the test assertions passed verify | The two trap tests ran in a separate process from the hidden tests | V1-056 runs a trap inside every hidden test file. Found by an independent reviewer (Codex) with a failing test |
 | 11 | V1-031 | A changed pull-request record could merge files nobody verified | The record is not signed and the step trusted it | V1-057 compares the files with the verified patch before a merge |
 | 12 | V1-020, V1-022 | No real worker could run inside the lock | Each part was tested alone. The live test used an open sandbox, not the real one | V1-058 for Codex, one more allowed host for Kiro in V1-038 |
 | 13 | V1-022 | Gemini cannot run inside the lock | It signs in through the Mac keychain, which stays shut | Not used in version 1 |
