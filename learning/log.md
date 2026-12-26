@@ -38,3 +38,5 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | When the ticket says "passes today", a failure of that test on today's code proves the test is wrong | Not enforced. The approver checks it before approving |
 | Compare models with the current one as a control. A result where every model fails is a fault in the bench until shown otherwise | Not enforced |
 | A ticket must not ask for something the rules forbid. When a ticket changes text that a test pins, a person changes that test first, on main | The planner reports the conflict, and the approver reads the plan summary first |
+| Compare workers on the same ticket through the real step before choosing one. On V1-050 and V1-059, Opus 5.5 passed both on the first try. GLM passed one on its second try and failed the other after three. Two tickets is a small sample | Settings in `services/local/settings.ts`, V1-072 |
+| When a case involves escaping or a thrown error, put the exact text or call in the ticket. V1-041 had a wrong test until the ticket gave the exact link | Ticket review, by a person |
