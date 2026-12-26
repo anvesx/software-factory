@@ -1,33 +1,34 @@
 /** The one web server: sign-in, the features' API routes and the console's files. */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { NotFound } from '#contracts/api/http.ts';
+import { NotFound, Redirect } from '#contracts/api/http.ts';
 import { sendError, sendJson } from './errors.ts';
 import { sendFile } from './files.ts';
 import { type ApiDeps, apiRoute } from './router.ts';
-import { Sessions } from './sessions.ts';
 import { signInRoute } from './sign-in.ts';
 
 const HEADERS = {
   'content-security-policy':
-    "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+    "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self' https://github.com",
   'x-content-type-options': 'nosniff',
 };
 
-export function apiServer(deps: ApiDeps) {
-  const sessions = new Sessions(deps.now, deps.newSecret);
+function sendAnswer(res: ServerResponse, value: unknown): void {
+  if (value instanceof Redirect) res.writeHead(303, { location: value.url }).end();
+  else sendJson(res, 200, value);
+}
 
+export function apiServer(deps: ApiDeps) {
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<void> {
     for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
     let asPage = false;
     try {
-      // Joined as text: resolving `//host/x` against the origin would change the host.
       if (!req.url?.startsWith('/')) throw new NotFound('Not found');
       const url = new URL(deps.origin + req.url);
       if (url.pathname.startsWith('/auth/')) {
         asPage = true;
-        await signInRoute(deps, sessions, req, res, url);
+        await signInRoute(deps, req, res, url);
       } else if (url.pathname.startsWith('/api/')) {
-        sendJson(res, 200, await apiRoute(deps, sessions, req, url.pathname));
+        sendAnswer(res, await apiRoute(deps, req, url));
       } else if (req.method === 'GET') {
         await sendFile(res, deps.consoleDir, url.pathname);
       } else {

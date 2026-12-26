@@ -37,7 +37,7 @@ test('every answer carries the security headers', async (t) => {
   for (const { headers } of replies) {
     assert.equal(
       headers['content-security-policy'],
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self' https://github.com",
     );
     assert.equal(headers['x-content-type-options'], 'nosniff');
   }

@@ -1,48 +1,56 @@
 /** The way in and out: `/auth/start`, `/auth/callback` and `/auth/end`. */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { NotAllowed, NotFound } from '#contracts/api/http.ts';
+import { cookie, readCookie } from './cookies.ts';
 import { sendJson } from './errors.ts';
 import { checkPost } from './posts.ts';
 import type { ApiDeps } from './router.ts';
-import { cookie, readCookie, type Sessions } from './sessions.ts';
+import { readTry, writeTry } from './sign-in-try.ts';
 
-function redirect(res: ServerResponse, location: string, cookies: string[]): void {
-  res.writeHead(302, { location, 'set-cookie': cookies }).end();
+const TRY_SECONDS = 600;
+
+function start(deps: ApiDeps, res: ServerResponse, url: URL): void {
+  const attempt = deps.newAttempt();
+  const location = deps.login.startUrl(attempt, url.searchParams.get('as') ?? undefined);
+  const tryCookie = cookie(deps.origin, 'factory_try', writeTry(attempt), TRY_SECONDS);
+  res.writeHead(302, { location, 'set-cookie': tryCookie }).end();
 }
 
-export async function signInRoute(
+async function finish(
   deps: ApiDeps,
-  sessions: Sessions,
   req: IncomingMessage,
   res: ServerResponse,
   url: URL,
 ): Promise<void> {
-  const { login, origin } = deps;
-  const at = `${req.method} ${url.pathname}`;
-  if (at === 'GET /auth/start') {
-    const state = deps.newSecret();
-    const to = login.startUrl(state, url.searchParams.get('as') ?? undefined);
-    return redirect(res, to, [cookie(origin, 'factory_state', state)]);
+  const clearTry = cookie(deps.origin, 'factory_try', '');
+  // Set first, so a refusal further down clears the try as well: each try works once.
+  res.setHeader('set-cookie', clearTry);
+  const attempt = readTry(readCookie(req, 'factory_try'));
+  if (!attempt || attempt.state !== url.searchParams.get('state')) {
+    throw new NotAllowed('This sign-in did not start in this browser. Please try again.');
   }
-  if (at === 'GET /auth/callback') {
-    const state = readCookie(req, 'factory_state');
-    if (!state || url.searchParams.get('state') !== state) {
-      throw new NotAllowed('This sign-in did not start in this browser. Please try again.');
-    }
-    const person = await login.finish(url);
-    if (!deps.roleOf(deps.people, person.email)) {
-      throw new NotAllowed(`${person.email} has no role here.`);
-    }
-    return redirect(res, '/', [
-      cookie(origin, 'factory_session', sessions.start(person)),
-      cookie(origin, 'factory_state', ''),
-    ]);
-  }
-  if (at === 'POST /auth/end') {
-    checkPost(req, origin);
-    sessions.end(req);
-    res.setHeader('set-cookie', cookie(origin, 'factory_session', ''));
-    return sendJson(res, 200, { ok: true });
-  }
+  const user = await deps.people.signIn(await deps.login.finish(url, attempt));
+  if (!user.active) throw new NotAllowed('An admin switched this account off.');
+  const session = cookie(deps.origin, 'factory_session', await deps.sessions.start(user.id));
+  res.writeHead(302, { location: '/', 'set-cookie': [clearTry, session] }).end();
+}
+
+async function end(deps: ApiDeps, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  checkPost(req, deps.origin);
+  await deps.sessions.end(readCookie(req, 'factory_session') ?? '');
+  res.setHeader('set-cookie', cookie(deps.origin, 'factory_session', ''));
+  sendJson(res, 200, { ok: true });
+}
+
+export async function signInRoute(
+  deps: ApiDeps,
+  req: IncomingMessage,
+  res: ServerResponse,
+  url: URL,
+): Promise<void> {
+  const asked = `${req.method} ${url.pathname}`;
+  if (asked === 'GET /auth/start') return start(deps, res, url);
+  if (asked === 'GET /auth/callback') return finish(deps, req, res, url);
+  if (asked === 'POST /auth/end') return end(deps, req, res);
   throw new NotFound('Not found');
 }

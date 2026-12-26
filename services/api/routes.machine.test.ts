@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ApiRoute } from '#contracts/api/http.ts';
+import { type ApiRoute, Redirect } from '#contracts/api/http.ts';
 import { start } from './test-server.ts';
 
 const route = (method: 'GET' | 'POST', path: string, handle: ApiRoute['handle']): ApiRoute => ({
@@ -27,12 +27,23 @@ test('without a session every route gives 401, and a viewer may not start a run'
 test('a route gets who asked, the path values and the body', async (t) => {
   const { post, signIn } = await start(t, [route('POST', '/api/runs/:id', async (r) => r)]);
   const { cookie } = await signIn();
-  const reply = await post('/api/runs/a%20b', cookie, '{"text":"hi"}');
+  const reply = await post('/api/runs/a%20b?code=c%26d&x=1', cookie, '{"text":"hi"}');
   assert.deepEqual(JSON.parse(reply.text), {
-    me: { email: 'ann@x.test', name: 'Ann', role: 'requester' },
+    me: { id: 'id-ann', email: 'ann@x.test', name: 'Ann', role: 'requester' },
     params: { id: 'a b' },
+    query: { code: 'c&d', x: '1' },
     body: { text: 'hi' },
   });
+});
+
+test('a route can send the browser elsewhere', async (t) => {
+  const { send, signIn } = await start(t, [
+    route('GET', '/api/go', async () => new Redirect('https://github.com/apps/x')),
+  ]);
+  const { cookie } = await signIn();
+  const reply = await send('GET', '/api/go', { cookie });
+  assert.equal(reply.status, 303);
+  assert.equal(reply.headers.location, 'https://github.com/apps/x');
 });
 
 test('a POST from another origin or from a form is refused', async (t) => {
