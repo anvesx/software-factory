@@ -8,12 +8,14 @@ import { asObject, textField, textList } from '#packages/agent-kit/read-fields.t
 import { brokenRules } from '#packages/change-rules/rules.ts';
 
 export const TEST_FILE = /(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[a-z]+$/;
-const MOST_FILES = 4;
+export const MOST_TEST_FILES = 4;
+// One file holds one bug, and a ticket may name more examples than it may have test files.
+export const MOST_COPIES = 12;
 
-export function readFiles(value: unknown): TestFile[] {
+export function readFiles(value: unknown, most = MOST_TEST_FILES): TestFile[] {
   const { files } = asObject(value);
-  if (!Array.isArray(files) || files.length < 1 || files.length > MOST_FILES) {
-    throw new Error(`"files" must be a list of 1 to ${MOST_FILES} files`);
+  if (!Array.isArray(files) || files.length < 1 || files.length > most) {
+    throw new Error(`"files" must be a list of 1 to ${most} files`);
   }
   return files.map((each) => {
     const file = asObject(each);

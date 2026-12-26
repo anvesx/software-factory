@@ -29,7 +29,7 @@ test('too many, too long or missing findings are refused', async () => {
   const many = JSON.stringify({ blocks: false, findings: Array(11).fill('a') });
   const long = JSON.stringify({ blocks: false, findings: ['a'.repeat(301)] });
   for (const bad of [many, long, '{"blocks":true,"findings":[]}']) {
-    const s = await scene([bad, bad]);
+    const s = await scene([bad, bad, bad]);
     await assert.rejects(s.run(), { name: 'AgentFailed' });
     assert.equal(await s.evidence.latest('review'), null);
   }

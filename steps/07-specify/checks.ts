@@ -5,7 +5,7 @@ import type { Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import type { Ticket } from '#contracts/ports/ticket-source.ts';
 import { runTests } from '#packages/test-run/run-tests.ts';
-import { checkTestPaths, readFiles, readNames, TEST_FILE } from './answer.ts';
+import { checkTestPaths, MOST_COPIES, readFiles, readNames, TEST_FILE } from './answer.ts';
 import type { CleanRoom } from './clean-room.ts';
 
 export type Bench = {
@@ -42,7 +42,7 @@ export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
 /** For backfill: copies of source files, each broken so that the visible tests notice. */
 export function brokenCopies(bench: Bench, worker: Worker, visible: TestSet) {
   return async (value: unknown): Promise<TestSet> => {
-    const copies = readFiles(value);
+    const copies = readFiles(value, MOST_COPIES);
     const caught = new Set<string>();
     const tidiedCopies: TestFile[] = [];
     for (const copy of copies) {

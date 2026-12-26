@@ -8,7 +8,7 @@ import { file, hiddenAnswer, setup, visibleAnswer } from './fixtures.ts';
 import { specifyStep } from './specify.ts';
 
 async function refused(first: string, reason: RegExp) {
-  const made = await setup([first, first]);
+  const made = await setup([first, first, first]);
   const result = await made.run();
   assert.equal(result.kind, 'failed');
   assert.match(result.kind === 'failed' ? result.reason : '', reason);
@@ -45,7 +45,7 @@ test('a test path outside the ticket’s folders and one that exists are refused
 
 test('a hidden file without hidden in its name is refused', async () => {
   const plain = JSON.stringify({ files: [file('src/b.test.mjs', 'b', '0.3')], names: ['b'] });
-  const { run } = await setup([visibleAnswer(), plain, plain]);
+  const { run } = await setup([visibleAnswer(), plain, plain, plain]);
   const result = await run();
   assert.match(result.kind === 'failed' ? result.reason : '', /hidden in its name/);
 });

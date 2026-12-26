@@ -16,15 +16,15 @@ test('backfill keeps passing tests and the broken copies that fail them', async 
 
 test('backfill tests that pass against every broken copy are refused', async () => {
   const same = copy(`${ROUNDED}// no real change\n`);
-  const { run, agent, context } = await backfill([visibleAnswer(), same, same]);
+  const { run, agent, context } = await backfill([visibleAnswer(), same, same, same]);
   const result = await run();
   assert.match(result.kind === 'failed' ? result.reason : '', /breaks no test/);
-  assert.doesNotMatch(agent.tasks[2]?.prompt ?? '', /rounds/);
+  assert.doesNotMatch(agent.tasks[3]?.prompt ?? '', /rounds/);
   assert.equal(await context.evidence.latest('hidden-tests'), null);
 });
 
 test('a copy that does not load breaks nothing', async () => {
   const syntax = copy('export const total = (');
-  const { run } = await backfill([visibleAnswer(), syntax, syntax]);
+  const { run } = await backfill([visibleAnswer(), syntax, syntax, syntax]);
   assert.equal((await run()).kind, 'failed');
 });

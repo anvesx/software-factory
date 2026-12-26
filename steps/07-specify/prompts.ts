@@ -2,25 +2,27 @@
 import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { Ticket } from '#contracts/ports/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
+import { MOST_COPIES, MOST_TEST_FILES } from './answer.ts';
 
 type Brief = { ticket: Ticket; repoFiles: string[] };
 
 const SHAPE = '{"files":[{"path":"...","content":"..."}],"names":["exact test name"]}';
 
-function rules({ ticket, repoFiles }: Brief): string {
+function rules({ ticket, repoFiles }: Brief, most = MOST_TEST_FILES): string {
   return [
     ticketText(ticket),
     `A test file is in a test, tests or __tests__ folder, or ends in .test.<ext> or .spec.<ext>.`,
     `It must be inside one of: ${ticket.allowedPaths.join(', ')}.`,
     outsideText('repo-files', repoFiles.join('\n')),
-    'Write at most 4 files. Change no file yourself.',
+    `Write at most ${most} files. Change no file yourself.`,
   ].join('\n\n');
 }
 
 const goal = ({ ticket }: Brief) =>
   ticket.type === 'test-backfill'
     ? 'The code already works, so every test must pass on it.'
-    : 'The change is not made yet, so every test must load and fail on today’s code.';
+    : 'The change is not made yet, so every test must load and fail on today’s code. ' +
+      'A test that passes today is refused, so check what must not happen inside the same test as a new behaviour, after it.';
 
 export function visiblePrompt(
   brief: Brief,
@@ -51,7 +53,8 @@ export function copiesPrompt(brief: Brief): string {
     'Write broken copies of source files, to prove that tests of this ticket can fail.',
     'Each copy is a whole existing source file with one bug in the behaviour the ticket names.',
     'It must still load. Do not write tests.',
-    rules(brief),
+    'Together the copies must break every example the ticket names, with one bug in each copy.',
+    rules(brief, MOST_COPIES),
     'Answer as {"files":[{"path":"existing source file","content":"the broken file"}]}',
   ].join('\n\n');
 }

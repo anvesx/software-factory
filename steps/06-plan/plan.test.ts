@@ -24,7 +24,7 @@ test("a path outside the ticket's folders is refused and asked again", async () 
 
 test('a protected path is refused', async () => {
   const bad = { ...good, paths: ['src/keys/a.ts'] };
-  const { context, run } = await setUp(bad, bad);
+  const { context, run } = await setUp(bad, bad, bad);
   await assert.rejects(run(), /src\/keys\/a\.ts is protected/);
   assert.equal(await context.evidence.latest('plan'), null);
 });
@@ -37,7 +37,8 @@ test('a plan of the wrong size or with a loose path is refused', async () => {
     ...['src/', 'src/../a.ts', 'src/*.ts', 'src/a b.ts'].map((each) => ({ paths: [each] })),
   ];
   for (const over of bad) {
-    const { run } = await setUp({ ...good, ...over }, { ...good, ...over });
+    const answer = { ...good, ...over };
+    const { run } = await setUp(answer, answer, answer);
     await assert.rejects(run(), /no usable answer/, JSON.stringify(over));
   }
 });
