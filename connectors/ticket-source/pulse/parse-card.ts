@@ -1,5 +1,7 @@
 /** Turns one Pulse card into a ticket, using the `## Facts` list at the end of its description. */
+
 import { type Ticket, WORK_TYPES } from '#contracts/ports/ticket-source.ts';
+import { blockersIn } from './blockers.ts';
 import type { Card } from './cards.ts';
 import { type FactName, factsIn } from './facts.ts';
 
@@ -15,7 +17,6 @@ export type People = Record<string, string>;
 
 const STATUS = { NOT_STARTED: 'ready', IN_PROGRESS: 'todo', COMPLETED: 'closed' } as const;
 const CARD_ID = /^[A-Za-z0-9-]+$/;
-const BLOCKER = /^([A-Za-z][A-Za-z0-9]*-\d+)$/;
 // Each part between slashes has a character other than a dot, so no path can climb out.
 const PATH = /^`((?:\.*[\w@-][\w@.-]*\/)*\.*[\w@-][\w@.-]*\/?)`$/;
 const SEPARATOR = /\s*,\s*(?:and\s+)?|\s+and\s+/;
@@ -56,10 +57,9 @@ export function parseCard(card: Card, people: People): Ticket {
   if (fact('Ticket id') !== `\`${id}\``) bad('"Ticket id" differs from the title');
   const kind = fact('Kind of work');
   const type = WORK_TYPES.find((each) => each === kind) ?? bad(`"Kind of work" is ${kind}`);
-  const blockers = fact('Blocked by');
-  const blockedBy = /^nothing\s*\.?$/i.test(blockers)
-    ? []
-    : (listIn(blockers, BLOCKER) ?? bad('"Blocked by" is not a list of ticket ids or "nothing"'));
+  const blockedBy =
+    blockersIn(fact('Blocked by')) ??
+    bad('"Blocked by" is not "nothing" or a list like `V1-001, V1-002 Its title (done)`');
   if (blockedBy.some((each) => each.toLowerCase() === id.toLowerCase())) {
     bad('"Blocked by" names the card itself');
   }

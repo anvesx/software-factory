@@ -49,7 +49,7 @@ test('anything but a clean list of ids or "nothing" is refused', () => {
     'nothing\n  - A-2',
     'nothing\n- A-2',
     'nothing\n\nA-2 too',
-    'A-2 (done)',
+    'A-2 Its title',
     'a-1',
   ]) {
     refused({ 'Blocked by': value }, 'Blocked by');
