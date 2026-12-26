@@ -24,3 +24,7 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | "Still shows as text" let two writers expect two different texts. A ticket must give the exact text | Not enforced. The approver compares both test sets before approving |
 | "The new test fails" proves nothing when the test crashed. It must fail on its assertion | Step 7 refuses a crash, in V1-066 |
 | Sending a plan back makes the approver a co-author, so a small team needs a second approver or a new run | The rule is enforced. The way around it is to put the note in the ticket |
+| The same mistake came back in the next run because the running factory still had the old code. A fix counts only after a restart | Not enforced. Restart after each merged fix to the factory |
+| A visible test can look right and still crash. Run the tests before approving a plan, do not only read them | Step 7 refuses a crash, in V1-066 |
+| A shared style can cover two kinds of element. Fixing one without naming it changes the other | V1-065 styles code blocks only |
+| Changing how often a worker may retry breaks every test that lists its fake answers | Not enforced. The ticket must name those test files |
