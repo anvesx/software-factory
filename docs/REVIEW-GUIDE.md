@@ -19,7 +19,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 3. [The step runner](../services/step-runner/step-runner.ts): the loop that runs one step and moves the run.
 4. [The fifteen steps](../steps), in number order. Each has one main file.
 5. [The web server](../services/api/server.ts), then [the features](../features): what a person can do.
-6. [The console](../apps/console/shell/mount.ts): how the console draws its views.
+6. [The console](../apps/console/wire/start.ts): how the designer's screens get real data. The other files in `apps/console` are exact copies, so read them only for the design.
 
 ## From rule to code to test
 
@@ -31,6 +31,11 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | The person who asked cannot approve | [approvals](../features/needs-you/decisions.ts) | [plan](../features/needs-you/plan.test.ts), [merge](../features/needs-you/merge-answer.test.ts) |
 | A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [start](../services/local/pulse-start.machine.test.ts) |
 | A wrong fix never becomes a pull request | [verify](../steps/11-verify/verify.ts) | [planted wrong fixes](../evals/planted-bugs/cases.ts) |
+| The console keeps the designer's exact files | [exact files](../tools/gates/exact-files.ts) | [exact files test](../tools/gates/exact-files.test.ts) |
+| A refusal is shown and nothing moves | [refusal](../apps/console/wire/refusal.ts) | [refusal in a browser](../services/local/browser/refusal.machine.test.ts) |
+| No screen claims what the factory does not know | [wording rules](../apps/console/wire/words.ts) | [claims in a browser](../services/local/browser/claims.machine.test.ts) |
+| A lost or silent server gives a message, not a blank page | [session](../apps/console/wire/session.ts) | [offline in a browser](../services/local/browser/offline.machine.test.ts) |
+| Words typed in the bar are never lost | [answer](../apps/console/wire/other-actions.ts) | [answer in a browser](../services/local/browser/answer.machine.test.ts) |
 | Main moves only with an approval for this change | [merge](../steps/14-merge/merge.ts) | [merge test](../steps/14-merge/merge.test.ts), [moved main](../steps/14-merge/moved-main.test.ts) |
 
 ## What each check proves, and what it misses
@@ -39,6 +44,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 |---|---|---|
 | `pnpm gate --room` | File size, folder rules, types, lint, all tests that need no machine | The database, ports and the real lock |
 | `pnpm gate` | The same, and those three | Real agents |
+| `node --test 'services/local/browser/*.test.ts'` | People can use every button in a real browser, from start to merged. Set `FACTORY_FILMS` to a folder to record it | Browsers other than Chromium, phones |
 | `node evals/planted-bugs/run.ts` | Six wrong changes are stopped, each by the named check. One right change gets through | Wrong changes nobody thought of |
 
 ## Risky spots

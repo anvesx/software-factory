@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Refusal } from './api.ts';
+import { fakeWire } from './fake-wire.ts';
+import { answer } from './other-actions.ts';
+
+test('typed words are an answer only when the factory asked', async () => {
+  const { wire, sent, toasts, run, bar } = fakeWire();
+  await answer(wire, 'Use UTC');
+  assert.equal(sent.length, 0);
+  assert.match(toasts[0] ?? '', /not waiting for an answer/);
+  assert.equal(bar.value, 'Use UTC', 'what was typed is not lost');
+  run.waitingFor = 'answer';
+  await answer(wire, 'Use UTC');
+  assert.deepEqual(sent, [{ path: `/api/runs/${run.id}/answer`, body: { text: 'Use UTC' } }]);
+});
+
+test('a refused answer goes back in the bar, unless something new was typed there', async () => {
+  const { wire, bar, run, S } = fakeWire(new Refusal(409, 'Too late'));
+  run.waitingFor = 'answer';
+  await answer(wire, 'Use UTC');
+  assert.deepEqual([bar.value, S.draft], ['Use UTC', 'Use UTC']);
+  bar.value = 'Use local time';
+  await answer(wire, 'Use UTC');
+  assert.equal(bar.value, 'Use local time');
+});

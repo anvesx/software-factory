@@ -1,0 +1,131 @@
+/* Sign-in, "the gate". Every rule sits under body.r-sign-in. */
+body.r-sign-in #orbcap { display: none; }
+body.r-sign-in #app.enter #right { animation: none; }
+body.r-sign-in #app.enter #orb { animation: sg-core .8s var(--ease) both; }
+body.r-sign-in .sg-gate { position: absolute; width: 0; height: 0; }
+
+/* ring */
+body.r-sign-in .sg-ring { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); overflow: visible; fill: none; pointer-events: none; }
+body.r-sign-in .sg-ticks { stroke: rgba(159, 194, 255, .2); stroke-width: 4; stroke-dasharray: 1 9; animation: sg-turn 90s linear infinite; }
+body.r-sign-in .sg-outer { stroke: rgba(255, 255, 255, .06); stroke-width: 1; }
+body.r-sign-in .sg-burst { stroke: var(--ice); stroke-width: 2; opacity: 0; }
+body.r-sign-in .sg-arc { transition: transform .55s var(--ease) .3s; }
+body.r-sign-in .sg-arc path { stroke-linecap: round; }
+body.r-sign-in .sg-band { stroke: rgba(159, 194, 255, .11); stroke-width: 11; }
+body.r-sign-in .sg-base { stroke: rgba(190, 213, 255, .68); stroke-width: 2; stroke-dasharray: 4 7; }
+body.r-sign-in .sg-wipe { stroke: #fff; stroke-width: 14; fill: none; stroke-dasharray: 100; }
+body.r-sign-in #app.enter .sg-wipe { animation: sg-draw .4s var(--ease) both; animation-delay: calc(var(--i) * .14s + .22s); }
+body.r-sign-in .sg-lit { stroke: var(--ice); stroke-width: 3; stroke-dasharray: 100; opacity: 0; }
+body.r-sign-in .sg-halo { stroke: var(--ice2); stroke-width: 11; stroke-dasharray: 100; opacity: 0; filter: blur(7px); }
+body.r-sign-in .sg-arc.pass .sg-lit { opacity: 1; animation: sg-draw .55s var(--ease) both; }
+body.r-sign-in .sg-arc.pass .sg-halo { opacity: .75; animation: sg-draw .55s var(--ease) both; }
+body.r-sign-in .sg-scan { stroke: var(--ice); stroke-width: 2.5; stroke-dasharray: 16 116; opacity: 0; }
+body.r-sign-in .sg-arc.next .sg-scan { opacity: .85; animation: sg-scan .62s linear infinite; }
+body.r-sign-in .sg-arc.next .sg-base { stroke: rgba(220, 232, 255, .75); }
+body.r-sign-in .sg-arc.fail .sg-base { opacity: 0; }
+body.r-sign-in .sg-arc.fail .sg-lit { stroke: var(--ember); stroke-dasharray: 20 6 17 14 17 6 20; opacity: 1; animation: sg-on .4s var(--ease) both; }
+body.r-sign-in .sg-arc.fail .sg-halo { stroke: var(--ember); stroke-dasharray: 20 6 17 14 17 6 20; opacity: .7; animation: sg-on .4s var(--ease) both; }
+body.r-sign-in .sg-lead { stroke: rgba(255, 255, 255, .13); stroke-width: 1; transition: stroke .3s; }
+body.r-sign-in .sg-node { fill: #0B111B; stroke: rgba(159, 194, 255, .45); stroke-width: 1; }
+body.r-sign-in .sg-arc.pass .sg-lead { stroke: rgba(220, 232, 255, .55); }
+body.r-sign-in .sg-arc.pass .sg-node { fill: var(--ice); stroke: var(--ice); }
+body.r-sign-in .sg-arc.fail .sg-lead { stroke: rgba(255, 122, 69, .65); }
+body.r-sign-in .sg-arc.fail .sg-node { fill: var(--ember); stroke: var(--ember); }
+body.r-sign-in .sg.expired .sg-base { stroke: rgba(245, 181, 68, .5); }
+body.r-sign-in .sg.bad .sg-ring { animation: sg-shake .5s ease-in-out both; }
+body.r-sign-in #app.enter .sg.bad .sg-ring { animation-delay: .95s; }
+body.r-sign-in #app.enter .sg .sg-arc.pass .sg-lit, body.r-sign-in #app.enter .sg .sg-arc.pass .sg-halo, body.r-sign-in #app.enter .sg-arc.fail .sg-lit, body.r-sign-in #app.enter .sg-arc.fail .sg-halo { animation-delay: .8s; }
+
+/* open: the ring flashes, swells and its four leaves part */
+body.r-sign-in .sg.ok .sg-ring { animation: sg-open 1s var(--ease) both; }
+body.r-sign-in .sg.ok .sg-burst { animation: sg-burst .9s var(--ease) .12s both; }
+body.r-sign-in .sg.ok .a0 { transform: translate(-9px, -9px); }
+body.r-sign-in .sg.ok .a1 { transform: translate(9px, -9px); }
+body.r-sign-in .sg.ok .a2 { transform: translate(9px, 9px); }
+body.r-sign-in .sg.ok .a3 { transform: translate(-9px, 9px); }
+body.r-sign-in .sg.ok .sg-lit { stroke: #fff; }
+
+/* labels around the ring */
+body.r-sign-in .sg-ck { position: absolute; transform: translateY(-10px); display: flex; flex-direction: column; gap: 3px; text-shadow: 0 0 6px var(--bg0), 0 0 14px var(--bg0), 0 0 22px var(--bg0); }
+body.r-sign-in .sg-ck.l { align-items: flex-end; text-align: right; }
+body.r-sign-in .sg-ck small { font: 500 10.5px/20px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); transition: color .3s; }
+body.r-sign-in .sg-res { font-size: 14px; line-height: 1.4; color: var(--text); text-wrap: balance; }
+body.r-sign-in .sg-ck.idle .sg-res, body.r-sign-in .sg-ck.next .sg-res { font-size: 12.5px; color: #77839A; }
+body.r-sign-in .sg-ck.pass .sg-res, body.r-sign-in .sg-ck.fail .sg-res { animation: sg-rise .4s var(--ease) both; }
+body.r-sign-in .sg-ck.pass small { color: var(--ice); }
+body.r-sign-in .sg-ck.next small { color: var(--ice); animation: sg-blink .8s ease-in-out infinite alternate; }
+body.r-sign-in .sg-ck.fail small, body.r-sign-in .sg-ck.fail .sg-res { color: #FFB494; }
+body.r-sign-in #app.enter .sg-ck { animation: sg-on .5s var(--ease) both; animation-delay: .7s; }
+body.r-sign-in .sg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* text, button, roles */
+body.r-sign-in .sg-body { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; }
+body.r-sign-in .sg-copy { display: flex; flex-direction: column; align-items: center; transition: opacity .35s; }
+body.r-sign-in .sg h1 { font-size: 32px; font-weight: 500; letter-spacing: -.015em; line-height: 1.2; margin: 6px 0 6px; }
+body.r-sign-in .sg-line { max-width: 440px; color: var(--soft); font-size: 14px; text-wrap: balance; }
+body.r-sign-in .sg-msg { max-width: 460px; margin-top: 10px; font-size: 13px; color: #FFE3AE; text-wrap: balance; }
+body.r-sign-in .sg-msg .ic { display: inline-block; vertical-align: -2px; margin-right: 7px; }
+body.r-sign-in .sg-msg.ember { color: #FFC7AE; }
+body.r-sign-in .sg-msg.none { display: none; }
+body.r-sign-in .sg-msg.gone { visibility: hidden; }
+body.r-sign-in .sg-act { margin-top: 16px; }
+body.r-sign-in .sg-go { position: relative; overflow: hidden; height: 46px; min-width: 300px; padding: 0 26px; justify-content: center; font-size: 14.5px; border-radius: 12px; text-align: center; }
+body.r-sign-in .sg-go::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent); transform: translateX(-130%); transition: transform .6s var(--ease); pointer-events: none; }
+body.r-sign-in .sg-go:hover { transform: translateY(-2px); box-shadow: 0 6px 34px rgba(159, 194, 255, .55); background: linear-gradient(180deg, #fff, #D3E2FF); }
+body.r-sign-in .sg-go:hover::after { transform: translateX(260%); }
+body.r-sign-in .sg-go:active { transform: scale(.98); }
+body.r-sign-in .sg-go:focus-visible { outline: 2px solid var(--ice2); outline-offset: 4px; }
+body.r-sign-in .sg-go[aria-disabled="true"] { opacity: .62; }
+body.r-sign-in .sg-go[aria-disabled="true"]:hover { transform: none; box-shadow: 0 0 22px rgba(159, 194, 255, .28); background: linear-gradient(180deg, #F0F5FF, #C5D8FF); }
+body.r-sign-in .sg-go[aria-disabled="true"]::after { display: none; }
+body.r-sign-in .sg-go .spin { border-color: rgba(10, 18, 32, .22); border-top-color: #0A1220; }
+body.r-sign-in .sg-notes { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 22px; margin-top: 11px; }
+body.r-sign-in .sg-roles { display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+body.r-sign-in .sg-role { display: flex; flex-direction: column; align-items: center; padding: 7px 16px 6px; border-radius: 14px; border: 1px solid var(--line); background: rgba(17, 23, 34, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: border-color .3s, box-shadow .35s, transform .35s var(--ease); }
+body.r-sign-in .sg-nm { display: flex; align-items: center; gap: 6px; }
+body.r-sign-in .sg-nm b { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+body.r-sign-in .sg-nm em { display: none; font: 600 9px/14px var(--mono); font-style: normal; letter-spacing: .06em; padding: 0 5px; border-radius: 7px; background: var(--ice); color: #0A1220; }
+body.r-sign-in .sg-role small { font: 400 9.5px/1.6 var(--mono); color: #6F7B91; }
+body.r-sign-in .sg-role.you { border-color: var(--ice); box-shadow: 0 0 26px rgba(159, 194, 255, .5), 0 0 14px rgba(159, 194, 255, .22) inset; transform: translateY(-3px) scale(1.06); background: rgba(34, 50, 82, .9); }
+body.r-sign-in .sg-role.you b { color: #fff; }
+body.r-sign-in .sg-role.you small { color: var(--ice); }
+body.r-sign-in .sg-role.you em { display: inline-block; }
+body.r-sign-in .sg.ok .sg-copy, body.r-sign-in .sg.ok .sg-notes { opacity: 0; }
+body.r-sign-in .sg.ok .sg-notes { transition: opacity .35s; }
+body.r-sign-in .sg.ok .sg-go[aria-disabled="true"] { opacity: .92; }
+body.r-sign-in #app.enter .sg-rise { animation: sg-rise .5s var(--ease) both; animation-delay: calc(var(--d) * .07s + .5s); }
+
+/* under 900 px: ring over the core, then a plain list, text, button, pills */
+body.r-sign-in.compact #app { padding: 16px 14px 36px; }
+body.r-sign-in.compact #right { margin-top: 0; }
+body.r-sign-in.compact #tiles { display: none; }
+body.r-sign-in.compact #orb { margin-top: 0; max-width: none; margin-left: 50%; transform: translateX(-50%); pointer-events: none; }
+body.r-sign-in.compact #app.enter #orb { animation: sg-on .8s var(--ease) both; }
+body.r-sign-in.compact .sg { position: relative; }
+body.r-sign-in.compact .sg-gate { left: 50%; top: -113px; }
+body.r-sign-in.compact .sg-checks { display: flex; flex-direction: column; max-width: 420px; margin: 0 auto; }
+body.r-sign-in.compact .sg-ck { position: relative; transform: none; display: grid; grid-template-columns: 84px 1fr; align-items: start; text-align: left; gap: 10px; padding: 6px 4px; border-top: 1px solid var(--line); }
+body.r-sign-in.compact .sg-res { font-size: 13px; line-height: 20px; }
+body.r-sign-in.compact .sg-body { position: static; padding: 18px 0 0; }
+body.r-sign-in.compact .sg h1 { font-size: 24px; }
+body.r-sign-in.compact .sg-act { align-self: stretch; }
+body.r-sign-in.compact .sg-go { width: 100%; min-width: 0; }
+body.r-sign-in.compact .sg-roles { margin-top: 22px; }
+body.r-sign-in.compact .sg-role { padding: 7px 12px 6px; }
+
+@keyframes sg-core { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: scale(1); } }
+@keyframes sg-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes sg-scan { from { stroke-dashoffset: 16; } to { stroke-dashoffset: -100; } }
+@keyframes sg-on { from { opacity: 0; } }
+@keyframes sg-turn { to { transform: rotate(360deg); } }
+@keyframes sg-blink { to { opacity: .45; } }
+@keyframes sg-rise { from { opacity: 0; transform: translateY(9px); } }
+@keyframes sg-shake { 0%, 100% { transform: translate(-50%, -50%); } 18% { transform: translate(calc(-50% - 9px), -50%); } 38% { transform: translate(calc(-50% + 8px), -50%); } 58% { transform: translate(calc(-50% - 5px), -50%); } 78% { transform: translate(calc(-50% + 3px), -50%); } }
+@keyframes sg-open { 0% { transform: translate(-50%, -50%) scale(1); } 22% { transform: translate(-50%, -50%) scale(1.04); } 45% { transform: translate(-50%, -50%) scale(1.01); } 100% { transform: translate(-50%, -50%) scale(1.09); } }
+@keyframes sg-burst { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body.r-sign-in *, body.r-sign-in *::before, body.r-sign-in *::after, body.r-sign-in #app.enter * { animation: none !important; transition: none !important; }
+  body.r-sign-in .sg-scan { display: none; }
+  body.r-sign-in .sg.ok .sg-ring { transform: translate(-50%, -50%); }
+}
