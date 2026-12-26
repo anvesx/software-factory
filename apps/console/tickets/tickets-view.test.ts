@@ -12,9 +12,9 @@ const ticket = (id: string, more: Partial<Ticket> = {}): Ticket => ({
   ...more,
 });
 
-const run = (ticketId: string, state: RunSummary['state']): RunSummary => ({
-  ...{ id: 'r1', ticketId, title: 't', type: 'small-feature', repo: 'r', requester: 'a' },
-  ...{ state, stage: 'plan', status: 'working', waitingFor: null },
+const run = (status: RunSummary['status']): RunSummary => ({
+  ...{ id: 'r1', ticketId: 'T-1', title: 't', type: 'small-feature', repo: 'r', requester: 'a' },
+  ...{ state: 'planned', stage: 'plan', status, waitingFor: null },
   ...{ attempt: 1, version: 1, updatedAt: '' },
 });
 
@@ -38,11 +38,18 @@ test('a blocked ticket shows its open blocker and no start button', () => {
   assert.doesNotMatch(html, /data-value="T-2"/);
 });
 
-test('a ticket with a running run shows no start button, a finished one can start again', () => {
-  const html = show([ticket('T-1')], { runs: [run('T-1', 'planned')] });
-  assert.doesNotMatch(html, /<button/);
-  assert.match(html, /A run is already going/);
-  assert.match(show([ticket('T-1')], { runs: [run('T-1', 'failed')] }), /data-do="start"/);
+test('a ticket with a run that is not over shows no start button', () => {
+  for (const status of ['working', 'waiting', 'paused'] as const) {
+    const html = show([ticket('T-1')], { runs: [run(status)] });
+    assert.doesNotMatch(html, /<button/, status);
+    assert.match(html, /A run is already going/, status);
+  }
+});
+
+test('a ticket whose only run is over can be started again', () => {
+  for (const status of ['done', 'failed', 'stopped'] as const) {
+    assert.match(show([ticket('T-1')], { runs: [run(status)] }), /data-do="start"/, status);
+  }
 });
 
 test('a ticket that is not ready, or a person who may not start, gets a reason', () => {
