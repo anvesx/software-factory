@@ -12,6 +12,8 @@ export type LockRules = {
   privateDirs: string[];
   /** The one port the command may reach, or null for no network at all. */
   doorPort: number | null;
+  /** One port on this machine that the command may listen on and call itself through. */
+  listenPort?: number | undefined;
 };
 
 function quoted(folder: string): string {
@@ -26,8 +28,20 @@ function parents(folder: string): string[] {
   return parent === folder ? [] : [parent, ...parents(parent)];
 }
 
+function validPort(port: number): void {
+  if (!Number.isInteger(port) || port < 1024 || port > 65_535) {
+    throw new Error(`Port ${port} is not a whole number from 1024 to 65535`);
+  }
+}
+
 /** A later rule wins, so the order here is the meaning. */
-export function lockProfile({ writable, readable, privateDirs, doorPort }: LockRules): string {
+export function lockProfile({
+  writable,
+  readable,
+  privateDirs,
+  doorPort,
+  listenPort,
+}: LockRules): string {
   const open = [...readable, ...writable];
   const rules = [
     '(version 1)',
@@ -44,9 +58,17 @@ export function lockProfile({ writable, readable, privateDirs, doorPort }: LockR
   ];
   // Unix sockets count as network here, so the default also keeps them shut.
   if (doorPort !== null) {
+    validPort(doorPort);
     rules.push(
       `(allow network-outbound (remote tcp "localhost:${doorPort}"))`,
       '(allow network-outbound (literal "/private/var/run/mDNSResponder"))',
+    );
+  }
+  if (listenPort !== undefined) {
+    validPort(listenPort);
+    rules.push(
+      `(allow network-inbound (local tcp "localhost:${listenPort}"))`,
+      `(allow network-outbound (remote tcp "localhost:${listenPort}"))`,
     );
   }
   return rules.join('\n');

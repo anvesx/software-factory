@@ -6,7 +6,7 @@ import { localLock } from './lock.ts';
 
 type Run = Partial<SandboxCommand & { doorPort: number; privateDirs: string[] }> & { cwd: string };
 
-export function run({ doorPort = 1, privateDirs = [], ...command }: Run) {
+export function run({ doorPort = 1024, privateDirs = [], ...command }: Run) {
   const lock = localLock({ doorPort, privateDirs, homeDir: command.cwd });
   const defaults = { command: '/bin/sh', args: [], writable: [], network: 'none' as const };
   return lock.run({ ...defaults, timeoutMs: 20_000, ...command });
