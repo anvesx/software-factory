@@ -1,6 +1,6 @@
 /** What an admin sees in the people panel. */
 import type { PersonEvent } from '#contracts/ports/people.ts';
-import { htmlEscape } from './escape.ts';
+import { htmlEscape } from '../escape.ts';
 import { type Person, personRow, showDate } from './person-row.ts';
 import { rolePicker } from './role-picker.ts';
 import type { PeopleState } from './state.ts';
