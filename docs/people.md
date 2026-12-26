@@ -1,0 +1,29 @@
+# People and connections
+
+Who may do what, and how each person connects Pulse and GitHub.
+
+## Let people in
+
+An admin opens **Access** and invites a person by email with a role. Someone who signs in without an invitation waits there until an admin picks a role.
+
+| Role | May also |
+|---|---|
+| viewer | See every run |
+| requester | Connect Pulse and GitHub, start work, answer questions |
+| approver | Approve a plan, send it back, pause and stop runs |
+| owner | Approve a merge |
+| admin | Manage people |
+
+Each role includes the ones above it. The person who asked for the work cannot approve it, so a run needs two people.
+
+## Connect Pulse and GitHub
+
+Each person does this once, on the **Connectors** screen.
+
+1. An admin presses **Create the GitHub App**. GitHub asks to confirm it.
+2. Press **Sign in at GitHub**, install the App on a repository, pick that repository and press **Connect repository**.
+3. Press **Connect Pulse**. Give the address and an access token, then pick the project and your own name in it.
+
+Tokens are stored encrypted. The key is in `.factory/secrets.key`. Without that file, everyone connects again.
+
+From then on, a card that is assigned to you in Pulse starts a run by itself, usually within ten seconds. Cards that were assigned before you connected are listed, but they do not start. When the pull request merges, the factory marks the card as done.

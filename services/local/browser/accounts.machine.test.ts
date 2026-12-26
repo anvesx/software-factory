@@ -1,34 +1,11 @@
-/** People sign in with Google, an admin gives roles, an owner connects both accounts, a card starts a run. */
+/** Test: from the first sign-in to a finished card, with a run nobody started by hand. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { setTimeout as sleep } from 'node:timers/promises';
-import type { Page } from 'playwright-core';
 import { TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
+import { finished, NEWCOMER, picture, SECONDS, seen } from './accounts-rig.ts';
 import { press, sees } from './look.ts';
 import { ADMIN, inPanel, openPanel, realFactory, signIn } from './real-factory.ts';
 
-const NEWCOMER = 'newcomer@factory.local';
-
-const picture = async (page: Page, name: string) => {
-  const folder = process.env.FACTORY_PICTURES;
-  if (!folder) return;
-  await sleep(2500);
-  await page.screenshot({ path: `${folder}/${name}.png` });
-};
-
-/** Cards assigned before the first look count as old, so the new one must come after it. */
-async function seen(looks: () => number) {
-  for (let i = 0; i < 60 && looks() === 0; i++) await sleep(500);
-  assert.ok(looks() > 0, 'the watcher never read the board');
-}
-
-/** The card itself must say so on the board, not only the page. */
-async function finished(card: Record<string, unknown>) {
-  for (let i = 0; i < 60 && card.status !== 'COMPLETED'; i++) await sleep(500);
-  assert.equal(card.status, 'COMPLETED');
-}
-
-const SECONDS = 1000;
 test('from the first sign-in to a finished card, with a run nobody started by hand', {
   timeout: 420 * SECONDS,
 }, async (t) => {
@@ -99,41 +76,4 @@ test('from the first sign-in to a finished card, with a run nobody started by ha
   assert.deepEqual(outside.unanswered, []);
   await admin.close();
   await newcomer.close();
-});
-
-test('an admin invites someone, and later switches them off', {
-  timeout: 120 * SECONDS,
-}, async (t) => {
-  const { visit } = await realFactory(t, NEWCOMER);
-  const admin = await visit(ADMIN, 'people-admin');
-  await signIn(admin.page, ADMIN);
-  await openPanel(admin.page, 'Access', 'admin');
-  await admin.page.locator('[data-do="pinvrole:approver"]').click();
-  await admin.page.locator('#invite-email').fill(NEWCOMER);
-  await inPanel(admin.page, 'pinvite').click();
-  const row = admin.page.getByRole('button', { name: new RegExp(NEWCOMER) });
-  await row.waitFor();
-  assert.match(await row.innerText(), /Approver/);
-
-  const invited = await visit(NEWCOMER, 'people-invited');
-  await signIn(invited.page, NEWCOMER);
-  await sees(invited.page, 'No runs yet');
-
-  await row.click();
-  await inPanel(admin.page, 'poff').click();
-  await sees(admin.page, 'Switched off');
-  await sees(admin.page, `Switched off, by ${ADMIN}`);
-  await picture(admin.page, '11-switched-off');
-
-  await invited.page.reload();
-  await sees(invited.page, 'Continue with Google');
-  await signIn(invited.page, NEWCOMER);
-  await sees(invited.page, 'An admin switched this account off.');
-  await invited.page.getByRole('link', { name: 'Back to the factory' }).waitFor();
-  await picture(invited.page, '12-refused');
-  assert.equal(await invited.page.getByText('No runs yet').count(), 0);
-  // The browser itself reports the refusals on the invited person's page, so only the admin's is clean.
-  assert.deepEqual(admin.errors, []);
-  await admin.close();
-  await invited.close();
 });

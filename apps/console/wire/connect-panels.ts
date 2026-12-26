@@ -39,7 +39,7 @@ export function installConnections(wire: Wire, app: AccountsApp): () => Promise<
 
   const firstRead = async () => {
     await readConnections({ wire, state, redraw });
-    if (state.view?.pickRepo) openCodeHost(app);
+    if (state.view?.pickRepo && !app.S.panel) openCodeHost(app);
   };
   firstRead().catch((error: unknown) => showRefusal(wire, error));
 

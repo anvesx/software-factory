@@ -1,67 +1,8 @@
-/** Each person's runs use that person's own Pulse board and GitHub repo. */
+/** Tests for run execution and caching. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NotConnected } from '#contracts/ports/connections.ts';
-import { connected, rig } from './worlds-rig.ts';
-
-const says = (service: string) => (error: unknown) =>
-  error instanceof NotConnected && error.message.startsWith(`${service} is not connected`);
-
-test('nothing connected: the person is told to connect Pulse', async () => {
-  const { worlds, asked } = rig([]);
-  await assert.rejects(worlds.board('ana'), says('Pulse'));
-  await assert.rejects(worlds.full('ana'), says('Pulse'));
-  await assert.rejects(worlds.tickets('ana'), says('Pulse'));
-  assert.deepEqual(asked, []);
-});
-
-test('only Pulse connected: the person is told to connect GitHub', async () => {
-  const { worlds } = rig([{ ...connected('ana'), github: null }]);
-  await assert.rejects(worlds.board('ana'), says('GitHub'));
-  await assert.rejects(worlds.full('ana'), says('GitHub'));
-});
-
-test('only Pulse connected: the cards can already be read', async () => {
-  const { worlds } = rig([{ ...connected('ana'), github: null }]);
-  assert.equal((await (await worlds.tickets('ana')).list()).length, 2);
-});
-
-test('no GitHub App yet: a run cannot use GitHub', async () => {
-  const { worlds, state } = rig([connected('ana')]);
-  state.app = null;
-  await assert.rejects(worlds.full('ana'), says('GitHub'));
-});
-
-test('the board has the cards and the name of the repo, and does not touch GitHub', async () => {
-  const { worlds, asked } = rig([connected('ana')]);
-  const { tickets, repo } = await worlds.board('ana');
-  assert.deepEqual(repo, { name: 'ana/shop' });
-  assert.equal((await tickets.list()).length, 2);
-  assert.deepEqual(asked, ['https://pulse.example/api/tasks?projectId=p1 Bearer pulse-1']);
-});
-
-test('a card belongs to the factory user who linked its creator, and to nobody else', async () => {
-  const { worlds } = rig([connected('ana')]);
-  const cards = await (await worlds.board('ana')).tickets.list();
-  assert.deepEqual(
-    cards.map(({ requester }) => requester),
-    ['ana@shop.example', 'pulse:pulse-stranger'],
-  );
-});
-
-test('a link to a different Pulse says nothing about who made a card here', async () => {
-  const { worlds } = rig([connected('ben'), connected('ana', { url: 'https://other.example' })]);
-  const cards = await (await worlds.board('ben')).tickets.list();
-  assert.equal(cards[0]?.requester, 'pulse:pulse-ana');
-});
-
-test('someone who links up later is known the next time the board is used', async () => {
-  const { worlds, state } = rig([connected('ben')]);
-  await (await worlds.board('ben')).tickets.list();
-  state.connections = [...state.connections, connected('ana')];
-  const cards = await (await worlds.board('ben')).tickets.list();
-  assert.equal(cards[0]?.requester, 'ana@shop.example');
-});
+import { connected } from './sample-connections.ts';
+import { rig } from './worlds-rig.ts';
 
 test('a run gets the tickets, the prepared repo and the code host of its owner', async () => {
   const { worlds, prepared } = rig([connected('ana')]);

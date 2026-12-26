@@ -1,8 +1,6 @@
 /** A small factory in temp folders with its own database, three people and one shared repo. */
 
 import { mkdir, writeFile } from 'node:fs/promises';
-import type { AddressInfo } from 'node:net';
-import { createServer } from 'node:net';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
@@ -11,6 +9,7 @@ import { git } from '#packages/git-room/git.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { sampleRepo } from '#packages/test-kit/samples.ts';
 import type { Choices } from './choices.ts';
+import { freePort } from './free-port.ts';
 import { localWorlds } from './local-worlds.ts';
 import { type Settings, settings } from './settings.ts';
 import { addPeople, testLogin } from './test-people.ts';
@@ -23,14 +22,6 @@ GEMINI_PRO_MODEL=test-pro
 GEMINI_CHECK_MODEL=test-check
 PULSE_URLS=https://pulse.test
 `;
-
-export async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  const { port } = server.address() as AddressInfo;
-  await new Promise((done) => server.close(done));
-  return port;
-}
 
 export async function testFactory() {
   const remote = await makeRemote({

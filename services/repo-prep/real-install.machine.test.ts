@@ -1,13 +1,12 @@
 /** A real npm and a real pnpm, in the real lock, through a real door. Needs the internet: FACTORY_LIVE=1. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { type TestContext, test } from 'node:test';
+import { test } from 'node:test';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
 import { startModelDoor } from '../model-door/model-door.ts';
 import { selfRepo, settings } from './prep-rig.ts';
+import { filesOf, run, shop, tempFolder } from './real-install-rig.ts';
 import { repoPrep } from './repo-prep.ts';
 
 const REGISTRY = 'registry.npmjs.org';
@@ -54,31 +53,4 @@ for (const { install, lock } of tools) {
     assert.equal(loaded.trim(), '4.6.7');
     assert.deepEqual([...hosts], [REGISTRY]);
   });
-}
-
-async function tempFolder(t: TestContext): Promise<string> {
-  const folder = await realpath(await mkdtemp(path.join(tmpdir(), 'real-install-')));
-  t.after(() => rm(folder, { recursive: true, force: true }));
-  return folder;
-}
-
-/** A small repo with one package and its lockfile. */
-async function shop(folder: string, lock: string[]): Promise<string> {
-  const repo = path.join(folder, 'repo');
-  await mkdir(repo);
-  const card = { name: 'shop', version: '1.0.0', dependencies: { zod: '4.6.7' } };
-  await writeFile(path.join(repo, 'package.json'), JSON.stringify(card));
-  run(lock, repo);
-  return repo;
-}
-
-async function filesOf(repo: string): Promise<Record<string, string>> {
-  const entries = await readdir(repo, { withFileTypes: true });
-  const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
-  const texts = names.map(async (name) => [name, await readFile(path.join(repo, name), 'utf8')]);
-  return Object.fromEntries(await Promise.all(texts));
-}
-
-function run([program = '', ...args]: string[], cwd: string): string {
-  return execFileSync(program, args, { cwd, encoding: 'utf8', stdio: 'pipe' });
 }

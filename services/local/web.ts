@@ -1,7 +1,7 @@
 /** The web server: the console, the sign-in and every feature's routes. */
 import path from 'node:path';
 import { googleLogin } from '#connectors/login/google/google.ts';
-import { pulseAccount } from '#connectors/pulse-account/pulse-account.ts';
+import { pulseAccount } from '#connectors/pulse-account/pulse/pulse-account.ts';
 import { NotConnected } from '#contracts/ports/connections.ts';
 import { isFinal } from '#contracts/run-states/states.ts';
 import { connectionRoutes } from '#features/connections/routes.ts';

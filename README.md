@@ -43,53 +43,7 @@ You need macOS, Node 26, pnpm, git, uv, Postgres and the Google Cloud command li
    ```
 
 7. Open `http://localhost:4310` and continue with Google.
-
-## Let people in
-
-An admin opens **Access** and invites a person by email with a role. Someone who signs in without an invitation waits there until an admin picks a role.
-
-| Role | May also |
-|---|---|
-| viewer | See every run |
-| requester | Connect Pulse and GitHub, start work, answer questions |
-| approver | Approve a plan, send it back, pause and stop runs |
-| owner | Approve a merge |
-| admin | Manage people |
-
-Each role includes the ones above it. The person who asked for the work cannot approve it, so a run needs two people.
-
-## Connect Pulse and GitHub
-
-Each person does this once, on the **Connectors** screen.
-
-1. An admin presses **Create the GitHub App**. GitHub asks to confirm it.
-2. Press **Sign in at GitHub**, install the App on a repository, pick that repository and press **Connect repository**.
-3. Press **Connect Pulse**. Give the address and an access token, then pick the project and your own name in it.
-
-Tokens are stored encrypted. The key is in `.factory/secrets.key`. Without that file, everyone connects again.
-
-From then on, a card that is assigned to you in Pulse starts a run by itself, usually within ten seconds. Cards that were assigned before you connected are listed, but they do not start. When the pull request merges, the factory marks the card as done.
-
-## Write a card
-
-Any card with a description works. Its first word is the ticket id when it looks like `V1-100`. A card with "bug" or "fix" in its title or tags is a bug fix. Any other card is a small feature.
-
-To limit what a run may change, end the description with a Facts section:
-
-```markdown
-## Facts
-
-- **Ticket id:** `V1-100`
-- **Kind of work:** bug-fix
-- **Blocked by:** V1-098, V1-099
-- **May change only:** `services/api` and `docs/issues.md`
-```
-
-- **Kind of work** is `bug-fix`, `test-backfill` or `small-feature`.
-- **Blocked by** is `nothing` or ticket ids. Write the ids alone. Only the blocking card's own status counts.
-- **May change only** is paths in backticks. Separate items with commas or "and".
-
-The section may also hold `Repository`, `Blocks` and `Commit on main`, which are for people. Any other line in it, or text after it, is an error. A card that breaks these rules cannot start, and the terminal says why.
+8. [Invite people and connect Pulse and GitHub](docs/people.md). Then assign a card to yourself in Pulse, and its run starts.
 
 ## What happens to a ticket
 
@@ -111,6 +65,7 @@ flowchart LR
 
 | You want to | Read |
 |---|---|
+| Write a card the factory can use | [cards](docs/cards.md) |
 | Find your way in the folders | [the folder map](AGENTS.md) |
 | Check the code yourself | [the review guide](docs/REVIEW-GUIDE.md) |
 | Know why it is built this way | [decisions](docs/decisions.md) |

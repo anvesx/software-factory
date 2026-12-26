@@ -1,4 +1,4 @@
-/** For the tests of worlds: people with connections, and a Pulse and a GitHub that answer. */
+/** Worlds over a stand-in Pulse and GitHub, which note what they were asked. */
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import {
   type Connection,
@@ -7,26 +7,8 @@ import {
   type GitHubLink,
   NotConnected,
 } from '#contracts/ports/connections.ts';
+import { app } from './sample-connections.ts';
 import { ownerWorlds } from './worlds.ts';
-
-export const PULSE = 'https://pulse.example';
-const app: GitHubApp = { id: 7, slug: 'f', clientId: 'c', clientSecret: 's', privateKey: 'k' };
-
-export function connected(
-  userId: string,
-  changes: { url?: string; repo?: string; projectId?: string } = {},
-) {
-  const { url = PULSE, repo = 'shop', projectId = 'p1' } = changes;
-  const pulse = {
-    url,
-    projectId,
-    projectName: 'Shop',
-    personId: `pulse-${userId}`,
-    personName: userId,
-  };
-  const github = { installationId: 1, repositoryId: 2, owner: 'ana', repo };
-  return { userId, pulse, github } satisfies FullConnection;
-}
 
 const card = (number: number, creator: string) => ({
   id: `card${number}000-0000`,

@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { gitHubAccount } from '#connectors/github-app/github-app.ts';
+import { gitHubAccount } from '#connectors/github-account/github-app/github-app.ts';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
 import { localSigner } from '#connectors/signer/local-key/local-key.ts';
 import { localRules } from '#connectors/text-filter/local-rules/local-rules.ts';

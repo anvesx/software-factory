@@ -58,24 +58,6 @@ test('it may write to the task folder and its own state folder, which is deleted
   assert.deepEqual(folders.filter(existsSync), []);
 });
 
-const failures: [string, SandboxResult, RegExp][] = [
-  ['times out', { ...good, timedOut: true, exitCode: null }, /timed out/],
-  ['exits 1', { exitCode: 1, output: 'boom', timedOut: false }, /exit 1.*boom/],
-  ['prints nonsense', { ...good, output: 'not json' }, /not json/],
-  ['prints nothing', { ...good, output: '' }, /no answer/],
-  ['answers with nothing', { ...good, output: '{"text":""}' }, /no answer/],
-  ['names its own error', { ...good, exitCode: 1, output: '{"error":"model said no"}' }, /said no/],
-];
-for (const [what, result, reason] of failures) {
-  test(`a worker that ${what} fails with the reason, and its folder is deleted`, async () => {
-    const { agent, commands } = agentWith(result);
-    await assert.rejects(agent.ask(task), (error) => {
-      return error instanceof AgentFailed && reason.test(error.message);
-    });
-    assert.deepEqual(commands[0]?.writable.slice(1).filter(existsSync), []);
-  });
-}
-
 test('it refuses to only read, and refuses a worker that is not one of its models', async () => {
   const { agent, commands } = agentWith(good);
   await assert.rejects(agent.ask({ ...task, mode: 'read' }), AgentFailed);

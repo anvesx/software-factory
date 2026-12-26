@@ -59,10 +59,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 
 ## Check one rule yourself
 
-1. Pick a row in the rule table and open its code.
-2. Run its test with `node --test <file>`.
-3. Break the code on purpose, for example by returning early.
-4. Run the test again. It must fail. Then undo your change.
+Pick a row in the rule table. Then let a script break its code in many small ways: `node tools/mutate.ts <file>`. It names each break that no test noticed, and fails under 80%.
 
 ## What was seen in a real run
 

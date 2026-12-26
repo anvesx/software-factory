@@ -58,3 +58,5 @@ async function readJson(url: string, reply: Response) {
     return assert.fail(`${url} answered ${reply.status} without JSON: "${text}"`);
   }
 }
+
+export type Person = ReturnType<typeof personWith>;
