@@ -3,7 +3,10 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { type AddressInfo, connect, type Socket } from 'node:net';
 import { isAllowedHost } from './allow.ts';
+import { sendGoogleResponse } from './google-answer.ts';
 import { openTunnel, reply } from './tunnel.ts';
+import { vertexProxy } from './vertex.ts';
+import type { GoogleDoor } from './vertex-forward.ts';
 
 export interface DoorLine {
   host: string;
@@ -16,14 +19,34 @@ export async function startModelDoor(options: {
   port: number;
   log: (line: DoorLine) => void;
   connect?: (port: number, host: string) => Socket;
+  google?: GoogleDoor;
 }): Promise<{ port: number; close(): Promise<void> }> {
   const dial = options.connect ?? connect;
   const clients = new Set<Socket>();
+  const google = options.google;
 
-  const server = createServer((request, response) => {
-    const url = URL.parse(request.url ?? '');
-    const port = Number(url?.port || 80);
-    options.log({ host: url?.hostname ?? '', port, allowed: false });
+  const server = createServer(async (request, response) => {
+    const parsed = URL.parse(
+      request.url ?? '',
+      `http://localhost:${(server.address() as AddressInfo)?.port}`,
+    );
+    if (!parsed) {
+      response.writeHead(400, { connection: 'close' }).end();
+      return;
+    }
+    if (google && parsed.pathname.startsWith('/gemini/')) {
+      const controller = new AbortController();
+      response.once('close', () => controller.abort());
+      try {
+        const answer = await vertexProxy(request, google, options.log, controller.signal);
+        await sendGoogleResponse(response, answer);
+      } catch {
+        if (!response.headersSent) response.writeHead(502).end('Google could not be reached.');
+      }
+      return;
+    }
+    const port = Number(parsed.port || 80);
+    options.log({ host: parsed.hostname, port, allowed: false });
     response.writeHead(403, { connection: 'close' }).end();
   });
   server.on('connection', (socket) => {
@@ -46,8 +69,8 @@ export async function startModelDoor(options: {
   const { port } = server.address() as AddressInfo;
   const close = () =>
     new Promise<void>((done) => {
-      server.close(() => done());
       // Upstreams follow: each is destroyed when its client closes.
+      server.close(() => done());
       for (const client of clients) client.destroy();
     });
   return { port, close };
