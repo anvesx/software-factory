@@ -1,0 +1,45 @@
+/** What happens to a Pulse choice when it is changed, dropped or tested. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ConnectionBusy } from '#contracts/api/http.ts';
+import { setup } from './fixtures.ts';
+import { TOKEN, URL_ONE } from './test-services.ts';
+
+const choice = { url: URL_ONE, token: TOKEN, projectId: 'p1', personId: 'u1' };
+
+test('another project or person clears the old assignments, a new token does not', async () => {
+  const { call, calls } = setup();
+  const forgets = () => calls.filter(([name]) => name === 'forget').length;
+  await call('POST /pulse', { body: choice });
+  const first = forgets();
+  await call('POST /pulse', { body: choice });
+  assert.equal(forgets(), first);
+  await call('POST /pulse', { body: { ...choice, personId: 'u2' } });
+  assert.equal(forgets(), first + 1);
+  await call('POST /pulse/drop');
+  assert.equal(forgets(), first + 2);
+});
+
+test('while a run is live only the token may change', async () => {
+  const { call, data, live } = setup();
+  await call('POST /pulse', { body: choice });
+  live.add('ann');
+  await call('POST /pulse', { body: choice });
+  await assert.rejects(
+    call('POST /pulse', { body: { ...choice, personId: 'u2' } }),
+    ConnectionBusy,
+  );
+  await assert.rejects(call('POST /pulse/drop'), ConnectionBusy);
+  assert.equal(data.pulse.get('ann')?.link.personId, 'u1');
+  live.clear();
+  await call('POST /pulse/drop');
+  assert.equal(data.pulse.size, 0);
+});
+
+test('the test button says so when Pulse was never connected', async () => {
+  const { call } = setup();
+  assert.deepEqual(await call('POST /pulse/test'), {
+    ok: false,
+    note: 'Pulse is not connected. Connect it on the Connectors page',
+  });
+});
