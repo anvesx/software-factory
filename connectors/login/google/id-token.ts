@@ -13,9 +13,10 @@ export async function readIdToken(
   token: string,
   expected: {
     clientId: string;
-    allowedDomain?: string;
+    allowedDomain: string | undefined;
     now: () => Date;
     fetch: typeof globalThis.fetch;
+    nonce: string;
   },
 ): Promise<Person> {
   const [head = '', body = '', signature = '', ...rest] = token.split('.');
@@ -50,8 +51,13 @@ export async function readIdToken(
   if (expected.allowedDomain && claims.hd !== expected.allowedDomain) {
     throw new LoginRefused('the account is not in the allowed domain');
   }
-  const { email, name } = claims;
+  if (typeof claims.nonce !== 'string' || !claims.nonce) {
+    throw new LoginRefused('the id token has no nonce');
+  }
+  if (claims.nonce !== expected.nonce) throw new LoginRefused('the nonce does not match');
+  const { sub, email, name } = claims;
+  if (typeof sub !== 'string' || !sub) throw new LoginRefused('the id token has no subject');
   if (typeof email !== 'string' || !email) throw new LoginRefused('the id token has no email');
   // Google does not promise a name.
-  return { email, name: typeof name === 'string' && name ? name : email };
+  return { subject: sub, email, name: typeof name === 'string' && name ? name : email };
 }
