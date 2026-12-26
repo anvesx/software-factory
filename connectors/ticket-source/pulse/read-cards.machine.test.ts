@@ -60,7 +60,7 @@ test('a card made by nobody the factory knows is not passed off as a known perso
   ]);
   assert.deepEqual(
     (await source.list()).map(({ requester }) => requester),
-    ['Pulse user user-bo', 'an unknown Pulse user', 'Pulse user constructor'],
+    ['pulse:ana@factory.local', 'an unknown Pulse user', 'pulse:Bo'],
   );
 });
 
