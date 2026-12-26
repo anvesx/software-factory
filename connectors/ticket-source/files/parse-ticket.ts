@@ -51,6 +51,8 @@ export function parseTicket(file: string, text: string): Ticket {
     bad(file, 'bad status');
   const requester = field('requester').trim();
   if (!requester) bad(file, 'bad requester');
+  const blockedBy = list(file, field('blockedBy'));
+  if (blockedBy.includes(id)) bad(file, 'blocks itself');
   return {
     id,
     title,
@@ -61,7 +63,7 @@ export function parseTicket(file: string, text: string): Ticket {
     type,
     requester,
     status,
-    blockedBy: list(file, field('blockedBy')),
+    blockedBy,
     allowedPaths: list(file, field('paths')),
   };
 }
