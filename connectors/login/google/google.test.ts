@@ -53,3 +53,8 @@ test('startUrl escapes the hint and preserves the domain', () => {
   assert.equal(url.searchParams.get('login_hint'), 'ada+x@example.com&hd=evil');
   assert.equal(url.searchParams.get('hd'), 'example.com');
 });
+
+test('an email Google sends in mixed case is given in lower case', async () => {
+  const { login } = fakeGoogle(idToken({ email: 'Ada@Example.com', nonce: 'n' }));
+  assert.equal((await login.finish(CALLBACK, ATTEMPT)).email, 'ada@example.com');
+});

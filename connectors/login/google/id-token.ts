@@ -59,5 +59,9 @@ export async function readIdToken(
   if (typeof sub !== 'string' || !sub) throw new LoginRefused('the id token has no subject');
   if (typeof email !== 'string' || !email) throw new LoginRefused('the id token has no email');
   // Google does not promise a name.
-  return { subject: sub, email, name: typeof name === 'string' && name ? name : email };
+  return {
+    subject: sub,
+    email: email.toLowerCase(),
+    name: typeof name === 'string' && name ? name : email,
+  };
 }
