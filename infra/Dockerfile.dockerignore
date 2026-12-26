@@ -1,0 +1,13 @@
+# Only the program's own folders go into the image. Everything else stays out.
+*
+!package.json
+!pnpm-lock.yaml
+!apps
+!connectors
+!contracts
+!features
+!packages
+!services
+!steps
+**/node_modules
+**/*.test.ts
