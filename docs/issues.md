@@ -23,3 +23,6 @@
 | 19 | V1-024, second live run of V1-045 | The run failed because no new test ran, three times in a row | The writer was told `not-run` and never saw the error of the test runner | V1-063 |
 | 20 | V1-022, live runs | The log shows about 100 refused addresses, such as `registry.npmjs.org` | Agent programs look for updates and helpers. The door refuses everything but the model addresses | None needed. The refusals show that the lock works |
 | 21 | Merging by script | Two tickets were marked closed after their gate had refused them | The merge script ended with success when a gate failed | Fixed by hand. Close a ticket only after its merge is in the history |
+| 22 | V1-024, second live run of V1-043 | A test writer's answer was refused as unreadable, three times in a row | The reader started at the first `{`, which can be a code snippet before the answer. The refused answers were not kept, so this cause is likely but not proven | V1-064 |
+| 23 | V1-041, plan approval | The visible test and the hidden test asked for different text, so no build could pass both | The ticket said "still shows as text" and did not give the text | The approver sent the plan back with the exact text |
+| 24 | V1-037, plan panel | A long code line made the whole page scroll sideways | The code block had no scroll of its own | V1-065 |
