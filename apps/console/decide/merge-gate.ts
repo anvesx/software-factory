@@ -12,8 +12,8 @@ function check({ name, passed, detail }: RunDetail['checks'][number]): string {
 function pullRequest(found: RunDetail['pullRequest']): string {
   if (!found) return '';
   const label = `Pull request #${esc(found.number)}`;
-  // Escaping does not stop a javascript: address, so only web addresses become links.
-  if (!/^https?:\/\//i.test(found.url)) return `<p>${label}</p>`;
+  // Escaping does not stop a javascript: address, so only web and file addresses become links.
+  if (!/^(https?|file):/i.test(found.url)) return `<p>${label}</p>`;
   return `<p><a href="${esc(found.url)}" target="_blank" rel="noreferrer">${label}</a></p>`;
 }
 
