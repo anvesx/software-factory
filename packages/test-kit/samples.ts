@@ -41,6 +41,7 @@ export const sampleRepo = (over: Partial<RepoProfile> = {}): RepoProfile => ({
   testFiles: ['node', '--test', '--test-reporter=tap'],
   passedLine: 'ok \\d+ - {name}',
   failedLine: 'not ok \\d+ - {name}',
+  assertedLine: "code: 'ERR_ASSERTION'",
   traps,
   fullCheck: ['node', '--test'],
   protectedPaths: ['AGENTS.md', '.github'],

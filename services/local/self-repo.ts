@@ -14,6 +14,7 @@ export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
     testFiles: ['node', '--test', '--test-reporter=tap'],
     passedLine: 'ok \\d+ - {name}',
     failedLine: 'not ok \\d+ - {name}',
+    assertedLine: "code: 'ERR_ASSERTION'",
     traps,
     fullCheck: ['pnpm', '--silent', 'gate', '--room'],
     protectedPaths: [

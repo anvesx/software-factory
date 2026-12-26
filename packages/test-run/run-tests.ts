@@ -2,6 +2,7 @@
 import type { TestSet } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
+import { crashed, resultOf } from './reports.ts';
 
 export type Outcome = { name: string; result: 'passed' | 'failed' | 'not-run' };
 
@@ -34,25 +35,17 @@ export async function runTests(
   return (await runTestsWithOutput(sandbox, repo, room, tests)).outcomes;
 }
 
-/** Also returns what the runner printed, which says why a file would not load. */
+/** Also returns the failed tests that crashed instead of failing an assertion, and what the runner
+ * printed, which says why. */
 export async function runTestsWithOutput(
   sandbox: Sandbox,
   repo: RepoProfile,
   room: string,
   tests: TestSet,
-): Promise<{ outcomes: Outcome[]; output: string }> {
+): Promise<{ outcomes: Outcome[]; output: string; crashed: string[] }> {
   const files = tests.files.map((file) => file.path);
   const { output } = await runInRoom(sandbox, room, [...repo.testFiles, ...files]);
-  const lines = output.split('\n').map((line) => line.trim());
-  const outcomes = tests.names.map((name) => ({ name, result: resultOf(name, lines, repo) }));
-  return { outcomes, output };
-}
-
-function resultOf(name: string, lines: string[], repo: RepoProfile): Outcome['result'] {
-  const reported = (pattern: string) => {
-    const line = new RegExp(`^${pattern.replace('{name}', () => RegExp.escape(name))}$`);
-    return lines.some((each) => line.test(each));
-  };
-  if (reported(repo.failedLine)) return 'failed';
-  return reported(repo.passedLine) ? 'passed' : 'not-run';
+  const outcomes = tests.names.map((name) => ({ name, result: resultOf(name, output, repo) }));
+  const failed = outcomes.filter((each) => each.result === 'failed').map((each) => each.name);
+  return { outcomes, output, crashed: failed.filter((name) => crashed(name, output, repo)) };
 }

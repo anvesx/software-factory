@@ -19,7 +19,7 @@ export type Bench = {
   repoFiles: string[];
 };
 
-/** New tests must fail on today's code. Backfill tests and nothing else must pass on it. */
+/** New tests must fail an assertion on today's code. Backfill tests and nothing else must pass on it. */
 export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
   const { root, ticket, repo, sandbox } = bench;
   const want = ticket.type === 'test-backfill' ? 'passed' : 'failed';
@@ -30,13 +30,17 @@ export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
     const names = readNames(value, files);
     return bench.inRoom(files, async (tidied) => {
       const set = { worker, files: tidied, names };
-      const { outcomes, output } = await runTestsWithOutput(sandbox, repo, root, set);
+      const { outcomes, output, crashed } = await runTestsWithOutput(sandbox, repo, root, set);
       const wrong = outcomes.filter((each) => each.result !== want);
       if (wrong.length > 0) {
         const found = wrong.map((each) => `${each.name}: ${each.result}`).join(', ');
         const unrun = wrong.some((each) => each.result === 'not-run');
         const why = unrun ? `\n${output.slice(-MOST_OUTPUT)}` : '';
         throw new Error(`Every test must be reported as ${want}. Got ${found}${why}`);
+      }
+      if (want === 'failed' && crashed.length > 0) {
+        const told = `A test must fail on an assertion, not on a crash. Crashed: ${crashed.join(', ')}`;
+        throw new Error(`${told}\n${output.slice(-MOST_OUTPUT)}`);
       }
       return set;
     });

@@ -22,7 +22,8 @@ const goal = ({ ticket }: Brief) =>
   ticket.type === 'test-backfill'
     ? 'The code already works, so every test must pass on it.'
     : 'The change is not made yet, so every test must load and fail on today’s code. ' +
-      'A test that passes today is refused, so check what must not happen inside the same test as a new behaviour, after it.';
+      'A test that passes today is refused, so check what must not happen inside the same test as a new behaviour, after it. ' +
+      'A test must fail on an assertion, not on a crash, so for a function that does not exist yet, assert first that it exists.';
 
 export function visiblePrompt(
   brief: Brief,
