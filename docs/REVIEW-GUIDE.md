@@ -32,6 +32,8 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | A wrong fix never becomes a pull request | [verify](../steps/11-verify/verify.ts) | [planted wrong fixes](../evals/planted-bugs/cases.ts) |
 | The console keeps the designer's exact files | [exact files](../tools/gates/exact-files.ts) | [exact files test](../tools/gates/exact-files.test.ts) |
 | A refusal is shown and nothing moves | [refusal](../apps/console/wire/refusal.ts) | [refusal in a browser](../services/local/browser/refusal.machine.test.ts) |
+| No screen claims what the factory does not know | [wording rules](../apps/console/wire/words.ts) | [claims in a browser](../services/local/browser/claims.machine.test.ts) |
+| A lost server gives a message, not a blank page | [session](../apps/console/wire/session.ts) | [offline in a browser](../services/local/browser/offline.machine.test.ts) |
 | Main moves only with an approval for this change | [merge](../steps/14-merge/merge.ts) | [merge test](../steps/14-merge/merge.test.ts), [moved main](../steps/14-merge/moved-main.test.ts) |
 
 ## What each check proves, and what it misses

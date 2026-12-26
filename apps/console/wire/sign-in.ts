@@ -1,12 +1,12 @@
-import { safe } from './words.ts';
+import { escaped } from './words.ts';
 
 const BUTTON = /(<div class="sg-act[^>]*>)<button.*?<\/button>(<\/div>)/s;
 const LINE = /Your Google Workspace account decides.*?password\./s;
 const NOTES = /<span class="lab">acme\.example accounts only<\/span>/;
 
 const person = (email: string) =>
-  `<button type="button" class="btn pri" data-do="signin:${safe(email)}">` +
-  `Sign in as ${safe(email)}</button>`;
+  `<button type="button" class="btn pri" data-do="signin:${escaped(email)}">` +
+  `Sign in as ${escaped(email)}</button>`;
 
 /**
  * The sign-in screen as designed, minus the demo company. A factory on one machine has test people

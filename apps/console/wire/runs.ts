@@ -1,7 +1,8 @@
 import type { RunDetail, RunSummary } from '#contracts/api/console.ts';
 import { changedFiles } from './facts.ts';
+import { guard } from './guard.ts';
 import { linesOf } from './lines.ts';
-import type { ConsoleRun, Stages } from './types.ts';
+import type { ConsoleRun, Line, Stages } from './types.ts';
 
 const secondsAt = (time: string) => Date.parse(time) / 1000;
 
@@ -15,25 +16,27 @@ function shownId(run: RunSummary, all: RunSummary[]): string {
 function varsOf(run: RunSummary, id: string, detail: RunDetail | null): ConsoleRun['vars'] {
   const [file = 'no file changed yet', file2 = file] = changedFiles(detail?.diff ?? '');
   return {
-    symptom: detail?.plan?.summary || run.title || id,
+    symptom: guard(detail?.plan?.summary || run.title || id),
     branch: detail?.pullRequest?.url ?? 'no branch yet',
     ...{ file, file2, fn: '', helper: '' },
     testfile: detail?.tests[0]?.path ?? 'no test yet',
   };
 }
 
+const sealed = (line: Line): Line => ({ ...line, text: guard(line.text) });
+
 function toRun(run: RunSummary, id: string, detail: RunDetail | null, stages: Stages): ConsoleRun {
   const started = detail?.stages.find((stage) => stage.startedAt)?.startedAt ?? run.updatedAt;
   const start = secondsAt(started);
   return {
-    ...{ id, serverId: run.id, title: run.title, type: run.type, repo: run.repo },
-    who: run.requester,
+    ...{ id, serverId: run.id, title: guard(run.title), type: run.type, repo: run.repo },
+    who: guard(run.requester),
     pr: detail?.pullRequest?.number ?? 'not opened',
     start,
-    plan: detail?.plan?.steps ?? [],
+    plan: (detail?.plan?.steps ?? []).map(guard),
     vars: varsOf(run, id, detail),
     script: Object.values(stages).map((stage) => ({ stage: stage.id })),
-    extra: detail ? linesOf(detail, stages, start) : [],
+    extra: detail ? linesOf(detail, stages, start).map(sealed) : [],
     stopped: run.status === 'failed' || run.status === 'stopped',
     taken: false,
     summary: run,

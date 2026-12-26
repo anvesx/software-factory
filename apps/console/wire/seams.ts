@@ -2,6 +2,7 @@ import { factsOf } from './facts.ts';
 import type { App, Route } from './page.ts';
 import { honestChip } from './rules-blank.ts';
 import { signInPicker } from './sign-in.ts';
+import { wrapStreams } from './streams.ts';
 import { honest, honestAll } from './words.ts';
 
 const BOXES = 'head right left chips orbcap panel palette menu banner'.split(' ');
@@ -17,7 +18,9 @@ function filterWrites(box: HTMLElement, filter: (html: string) => string): void 
 }
 
 function wrapRoute(name: string, route: Route, say: <T>(value: T) => T): void {
-  const { tiles, chips } = route;
+  const { tiles, chips, cmd } = route;
+  wrapStreams(route);
+  if (cmd) route.cmd = (...args) => say(cmd.apply(route, args));
   route.tiles = (...args) => say(tiles.apply(route, args));
   if (chips) {
     route.chips = (...args) => say(chips.apply(route, args)).map((chip) => honestChip(chip, name));

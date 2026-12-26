@@ -8,15 +8,24 @@ export function fakeWire(refusal?: Refusal) {
   const sent: { path: string; body?: unknown }[] = [];
   const toasts: string[] = [];
   const run = summary({});
-  const S = { sel: '', auth: 'in', feed: 'ok', route: 'live', note: 'open', confirm: 'stop' };
+  const S = {
+    sel: '',
+    auth: 'in',
+    feed: 'ok',
+    route: 'live',
+    note: 'open',
+    confirm: 'stop',
+    draft: '',
+  };
   const runs = toConsoleRuns([run], detail({ planHash: 'plan-1', patchId: 'patch-1' }), stages);
   const right = { _sig: 'drawn' };
+  const bar = { value: '' };
   const app = {
     S,
     DB: { runs },
     DO: {},
     routes: {},
-    $: () => right,
+    $: (id: string) => (id === 'cin' ? bar : right),
     esc: (text: string) => text.replaceAll('<', '&lt;'),
     cur: () => app.DB.runs.find((one) => one.id === S.sel) ?? app.DB.runs[0],
     toast: (text: string) => toasts.push(text),
@@ -40,7 +49,7 @@ export function fakeWire(refusal?: Refusal) {
     ...{ app: app as unknown as App, api, stages, me: null, signInAs: [], tickets: [] },
     ...{ busy: false, refresh: async () => undefined },
   } as unknown as Wire;
-  return { wire, sent, toasts, run, right, S };
+  return { wire, sent, toasts, run, right, bar, S };
 }
 
 /** Lets everything already promised finish. */

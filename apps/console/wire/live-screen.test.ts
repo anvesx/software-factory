@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Ticket } from '#contracts/ports/ticket-source.ts';
 import { fakeWire } from './fake-wire.ts';
-import { startable, ticketRows } from './live-screen.ts';
+import { unguard } from './guard.ts';
+import { installLive, startable, ticketRows } from './live-screen.ts';
 import { signInPicker } from './sign-in.ts';
 
 const ticket = (id: string, over: Partial<Ticket>): Ticket => ({
@@ -23,7 +24,7 @@ test('only a ready ticket whose blockers are closed can be started', () => {
     startable(wire).map((one) => one.id),
     ['B'],
   );
-  assert.match(ticketRows(wire), /data-do="start:B".*Do &lt;B>/);
+  assert.match(unguard(ticketRows(wire)), /data-do="start:B".*Do &lt;B>/);
 });
 
 test('a ticket is not offered again while a run is working on it', () => {
@@ -40,4 +41,21 @@ test('a local factory offers its test people instead of Google', () => {
   const page = signInPicker(html, ['owner@factory.local']);
   assert.match(page, /data-do="signin:owner@factory\.local"/);
   assert.equal(signInPicker(html, []), html);
+});
+
+test('the bar offers to answer a question, and never to steer an agent', () => {
+  const { wire, run } = fakeWire();
+  const cmd = () => ({
+    cl: 'Speaking to',
+    ph: 'Tell it',
+    small: 'to',
+    big: '3 scouts',
+    quick: ['x'],
+  });
+  Object.assign(wire.app.routes, { live: { left: () => '', cmd } });
+  installLive(wire);
+  const bar = () => wire.app.routes.live?.cmd?.();
+  assert.deepEqual([bar()?.big, bar()?.quick], ['Nobody', []]);
+  run.waitingFor = 'answer';
+  assert.deepEqual([bar()?.big, bar()?.ph], ['Factory', 'Type your answer']);
 });

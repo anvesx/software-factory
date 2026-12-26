@@ -5,9 +5,21 @@ import type { ConsoleRun, Stages } from './types.ts';
 
 /** The parts of the design's own scripts that the wire touches, named the way they name them. */
 export type Handler = (arg: string, element?: HTMLElement) => void;
-export type Command = { icon: string; cl: string; ph: string };
+export type Command = {
+  icon: string;
+  cl: string;
+  ph: string;
+  small: string;
+  big: string;
+  quick: string[];
+};
+
+/** What the agent streams box is drawn from. */
+export type StreamView = { lanes: { lines: { text: string }[] }[] };
 
 export type Route = {
+  vm?: StreamView | null;
+  live?(...args: unknown[]): void;
   tiles(...args: unknown[]): unknown[];
   chips?(...args: unknown[]): Record<string, unknown>[];
   left?(...args: unknown[]): string;
@@ -23,6 +35,7 @@ export type PageState = {
   sel: string;
   note: string | null;
   confirm: string | null;
+  draft: string;
   menu: boolean;
   palette: boolean;
   panel: unknown;
@@ -39,6 +52,7 @@ export type App = {
   DO: Record<string, Handler>;
   GATED: Record<string, string>;
   routes: Record<string, Route>;
+  MAC: boolean;
   panels?: unknown;
   $(id: string): HTMLElement;
   esc(text: string): string;

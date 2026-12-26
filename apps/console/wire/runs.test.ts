@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { unguard } from './guard.ts';
 import { toConsoleRuns } from './runs.ts';
 import { at, detail, seconds, stages, summary } from './sample.ts';
 
@@ -19,14 +20,14 @@ test('when a ticket ran twice, the newest keeps the plain id and the ids stay un
 test('the plan, branch text and start time come from the detail', () => {
   const plan = { summary: 'Add wave()', steps: ['Export wave'], paths: ['greet.mjs'] };
   const [run] = toConsoleRuns([summary()], detail({ plan }), stages);
-  assert.deepEqual(run?.plan, ['Export wave']);
-  assert.equal(run?.vars.symptom, 'Add wave()');
+  assert.deepEqual(run?.plan.map(unguard), ['Export wave']);
+  assert.equal(unguard(run?.vars.symptom ?? ''), 'Add wave()');
   assert.equal(run?.start, seconds(0));
 });
 
 test('without a detail the page still has the words it needs', () => {
   const [run] = toConsoleRuns([summary({ title: '' })], null, stages);
-  assert.equal(run?.vars.symptom, 'V1-900');
+  assert.equal(unguard(run?.vars.symptom ?? ''), 'V1-900');
   assert.equal(run?.pr, 'not opened');
 });
 

@@ -42,13 +42,22 @@ test('a session that ended goes back to sign-in', async () => {
 
 test('typed words are an answer only when the factory asked', async () => {
   const { wire, sent, toasts, run } = fakeWire();
-  answer(wire, 'Use UTC');
+  await answer(wire, 'Use UTC');
   assert.equal(sent.length, 0);
   assert.match(toasts[0] ?? '', /cannot steer/);
   run.waitingFor = 'answer';
-  answer(wire, 'Use UTC');
-  await settled();
+  await answer(wire, 'Use UTC');
   assert.deepEqual(sent, [{ path: `/api/runs/${run.id}/answer`, body: { text: 'Use UTC' } }]);
+});
+
+test('a refused answer goes back in the bar, unless something new was typed there', async () => {
+  const { wire, bar, run, S } = fakeWire(new Refusal(409, 'Too late'));
+  run.waitingFor = 'answer';
+  await answer(wire, 'Use UTC');
+  assert.deepEqual([bar.value, S.draft], ['Use UTC', 'Use UTC']);
+  bar.value = 'Use local time';
+  await answer(wire, 'Use UTC');
+  assert.equal(bar.value, 'Use local time');
 });
 
 test('starting a ticket sends its id, and signing in names the person', async () => {

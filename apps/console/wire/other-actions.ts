@@ -54,12 +54,17 @@ export function pageActions(
 }
 
 /** What is typed in the bar below goes to the factory only when it has asked a question. */
-export function answer(wire: Wire, text: string): void {
+export async function answer(wire: Wire, text: string): Promise<void> {
   const run = wire.app.cur();
   if (run?.summary.waitingFor !== 'answer') {
     wire.app.toast(NOT_YET.chip ?? '', 'amber', 'bot');
     return;
   }
   const path = `/api/runs/${run.serverId}/answer`;
-  void send(wire, { path, body: { text }, done: `${run.id} has your answer.` });
+  if (await send(wire, { path, body: { text }, done: `${run.id} has your answer.` })) return;
+  // The page empties the bar before it sends, so a refused answer is put back to be sent again.
+  const bar = wire.app.$('cin') as HTMLInputElement;
+  if (bar.value) return;
+  bar.value = text;
+  wire.app.S.draft = text;
 }

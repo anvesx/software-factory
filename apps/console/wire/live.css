@@ -22,3 +22,16 @@ body.r-sign-in .sg-act {
   justify-content: center;
   gap: 8px;
 }
+
+/* Shown before the first screen is drawn, when the server cannot say who this is. */
+#offline {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 24px;
+  color: #f4f1ea;
+  text-align: center;
+}

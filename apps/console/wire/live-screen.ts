@@ -1,3 +1,4 @@
+import { guard } from './guard.ts';
 import { answer } from './other-actions.ts';
 import type { Command, Wire } from './page.ts';
 
@@ -22,8 +23,8 @@ export function ticketRows(wire: Pick<Wire, 'tickets' | 'app'>): string {
   const rows = ready.map(
     ({ id, title }) =>
       `<button type="button" class="lrow" data-do="start:${esc(id)}" ` +
-      `aria-label="${esc(`Start ${id}, ${title}`)}"><i class="dot"></i>` +
-      `<span class="tt"><b>${esc(title)}</b><small>${esc(id)} · Ready</small></span>` +
+      `aria-label="${esc(`Start ${id}, ${guard(title)}`)}"><i class="dot"></i>` +
+      `<span class="tt"><b>${esc(guard(title))}</b><small>${esc(id)} · Ready</small></span>` +
       '<span class="rt">start</span></button>',
   );
   return `<div class="lab"><span>Tickets ready to start</span><span>${ready.length}</span></div>${rows.join('')}`;
@@ -37,8 +38,12 @@ export function installLive(wire: Wire): void {
   live.left = (...args) => left.apply(live, args) + ticketRows(wire);
   live.cmd = (...args): Command => {
     const usual = cmd.apply(live, args);
-    if (wire.app.cur()?.summary.waitingFor !== 'answer') return usual;
-    return { ...usual, cl: 'The factory has a question for you', ph: 'Type your answer' };
+    if (wire.app.cur()?.summary.waitingFor === 'answer') {
+      const cl = 'The factory has a question for you';
+      return { ...usual, cl, ph: 'Type your answer', big: 'Factory', quick: [] };
+    }
+    const ph = `Type a command, or press ${wire.app.MAC ? 'Cmd' : 'Ctrl'} K`;
+    return { ...usual, cl: 'Version 1 cannot steer an agent', ph, big: 'Nobody', quick: [] };
   };
   live.enter = (text) => answer(wire, text);
 }

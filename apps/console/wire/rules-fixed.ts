@@ -39,7 +39,7 @@ export const fixedRules: Rule[] = [
   [/ of 5<\/span>/g, '</span>'],
   [/Posted on the ticket and added to the trail/g, "Kept in the run's history"],
   [/(Where<\/small><b>)ticket/g, (_facts, _all, label = '') => `${label}run history`],
-  [/This stage · lines a minute/g, 'This stage · time used'],
+  [/This stage · lines a minute/g, 'This stage · activity'],
   [
     /Add the factory label to a ticket and its run shows up here/g,
     'Start a ticket and its run shows up here',

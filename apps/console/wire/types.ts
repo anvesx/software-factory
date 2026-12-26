@@ -18,6 +18,8 @@ export type StageInfo = {
   kind?: 'gate';
   typ: number;
   agents: string[];
+  does?: string;
+  done?: string;
 };
 export type Stages = Record<string, StageInfo>;
 
