@@ -28,7 +28,7 @@ test('a test run stopped for taking too long is really gone', async (t) => {
   assert.equal(code, 0, output);
   assert.ok(existsSync(note), 'the broken code never ran');
   const pid = Number(readFileSync(note, 'utf8'));
-  assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
+  assert.equal(await outlived(pid), false);
 });
 
 test('Ctrl-C ends the test runs that are going on', async (t) => {
@@ -39,14 +39,18 @@ test('Ctrl-C ends the test runs that are going on', async (t) => {
   run.child.kill('SIGINT');
   assert.equal((await run.done).code, 130);
   const pid = Number(readFileSync(note, 'utf8'));
-  // The system needs a moment to clear away a stopped process.
+  assert.equal(await outlived(pid), false);
+});
+
+/** The system needs a moment to clear away a stopped process. One that stays is stopped here. */
+async function outlived(pid: number): Promise<boolean> {
   for (let tries = 0; tries < 40 && isRunning(pid); tries++) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   const survived = isRunning(pid);
   if (survived) process.kill(pid, 'SIGKILL');
-  assert.equal(survived, false);
-});
+  return survived;
+}
 
 function isRunning(pid: number): boolean {
   try {
