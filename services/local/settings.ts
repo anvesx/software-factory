@@ -67,11 +67,11 @@ export function settings(): Settings {
     maxFiles: 10,
     buildMinutes: 30,
     workers: {
-      builders: ['sonnet', 'glm', 'sonnet'],
-      visible: 'opus',
-      hidden: 'codex',
-      reviewers: ['codex', 'glm'],
-      reader: 'sonnet',
+      builders: ['gemini-flash', 'gemini-flash', 'gemini-flash'],
+      visible: 'gemini-pro',
+      hidden: 'gemini-pro',
+      reviewers: ['gemini-pro'],
+      reader: 'gemini-pro',
     },
     stateDirs: {
       ...{ opus: kiro, sonnet: kiro, glm: kiro, qwen: kiro },

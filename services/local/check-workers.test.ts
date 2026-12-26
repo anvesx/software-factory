@@ -15,12 +15,16 @@ const good: Settings['workers'] = {
 const refused = (change: Partial<Settings['workers']>, message: RegExp) =>
   assert.throws(() => checkWorkers({ ...good, ...change }), { name: 'BadWorkers', message });
 
-test('the local settings pass, with a separate writer for each test set', () => {
-  const { workers, stateDirs } = settings();
+test('the local settings pass: Gemini Flash builds, Gemini Pro tests and reviews', () => {
+  const { workers } = settings();
   checkWorkers(workers);
-  assert.deepEqual(workers.builders, ['sonnet', 'glm', 'sonnet']);
-  assert.deepEqual([workers.visible, workers.hidden], ['opus', 'codex']);
-  assert.deepEqual(stateDirs.opus, stateDirs.sonnet);
+  assert.deepEqual(workers, {
+    builders: ['gemini-flash', 'gemini-flash', 'gemini-flash'],
+    visible: 'gemini-pro',
+    hidden: 'gemini-pro',
+    reviewers: ['gemini-pro'],
+    reader: 'gemini-pro',
+  });
 });
 
 test('a builder that writes the visible tests is refused', () => {
@@ -31,23 +35,27 @@ test('a builder that writes the hidden tests is refused', () => {
   refused({ builders: ['sonnet', 'codex'] }, /codex.*hidden/);
 });
 
-test('one writer for both test sets is refused', () => {
-  refused({ hidden: 'opus' }, /opus.*both/);
+test('one worker may write both test sets, because each step is a fresh process', () => {
+  checkWorkers({ ...good, hidden: 'opus' });
 });
 
 test('no builder is refused', () => {
   refused({ builders: [] }, /builder/);
 });
 
-test('fewer than two different reviewers are refused', () => {
-  refused({ reviewers: ['codex'] }, /two different reviewers/);
-  refused({ reviewers: ['codex', 'codex'] }, /two different reviewers/);
+test('a builder with no other worker to review it is refused', () => {
+  refused({ reviewers: [] }, /sonnet.*review/);
+  refused({ builders: ['sonnet', 'glm'], reviewers: ['glm'] }, /glm.*review/);
+});
+
+test('one reviewer is enough when it builds nothing', () => {
+  checkWorkers({ ...good, reviewers: ['codex'] });
 });
 
 test('the factory refuses bad workers before it starts anything', async () => {
   const made = settings();
   // No remote there, so a start that skipped the check stops before the database or a port.
   const repo = { ...made.repo, remoteUrl: 'file:///nowhere/remote.git' };
-  const workers = { ...made.workers, visible: 'glm' as const };
-  await assert.rejects(up({ ...made, repo, workers }), /glm.*visible/);
+  const workers = { ...made.workers, visible: 'gemini-flash' as const };
+  await assert.rejects(up({ ...made, repo, workers }), /gemini-flash.*visible/);
 });

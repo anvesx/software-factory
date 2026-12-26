@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { settings } from './settings.ts';
 
-test('Settings.workers has a reader set to sonnet', () => {
+test('Settings.workers has a reader set to Gemini', () => {
   const { workers } = settings();
-  assert.equal(workers.reader, 'sonnet', 'settings.workers.reader must be sonnet');
+  assert.equal(workers.reader, 'gemini-pro');
 });

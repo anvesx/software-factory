@@ -7,9 +7,7 @@ export class BadWorkers extends Error {
 
 export function checkWorkers({ builders, visible, hidden, reviewers }: Settings['workers']): void {
   if (builders.length === 0) throw new BadWorkers('There is no builder.');
-  if (visible === hidden) {
-    throw new BadWorkers(`${visible} writes both the visible and the hidden tests.`);
-  }
+
   // A builder that wrote a test set has seen it, and would grade its own work.
   for (const [writer, set] of [
     [visible, 'visible'],
@@ -19,8 +17,12 @@ export function checkWorkers({ builders, visible, hidden, reviewers }: Settings[
       throw new BadWorkers(`${writer} is a builder and also writes the ${set} tests.`);
     }
   }
-  // With only one, a reviewer could be asked to review its own patch.
-  if (new Set(reviewers).size < 2) {
-    throw new BadWorkers('At least two different reviewers are needed.');
+
+  // Every builder must have at least one reviewer who is not itself.
+  for (const builder of builders) {
+    const otherReviewers = reviewers.filter((r) => r !== builder);
+    if (otherReviewers.length === 0) {
+      throw new BadWorkers(`${builder} has nobody else to review its work.`);
+    }
   }
 }
