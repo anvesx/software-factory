@@ -4,6 +4,9 @@ The factory takes a ticket and brings back a tested pull request. A person appro
 
 | You want to | Go to |
 |---|---|
+| Start the factory | `README.md` |
+| Review the code | `docs/REVIEW-GUIDE.md` |
+| Know why it is built this way | `docs/decisions.md` |
 | Know the rules for a change | `docs/working-rules.md` |
 | See the sixteen states and which step runs in each | `docs/stages.md` |
 | Know what to build | `tickets/<id>.md` |
@@ -21,6 +24,7 @@ The factory takes a ticket and brings back a tested pull request. A person appro
 | `features` | One thing a person can do each | `contracts`, `packages` |
 | `services` | Running programs. They join the folders above | anything |
 | `apps` | What people see | anything |
+| `evals` | Planted wrong fixes that the factory must stop | anything |
 | `infra` | Google Cloud, as Terraform | nothing |
 | `tools` | The gate | nothing |
 

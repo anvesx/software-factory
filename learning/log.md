@@ -11,3 +11,7 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | Many sessions at once are slower than a few, because each one runs tests | Not enforced. Four to six at a time worked on 8 cores |
 | A thread keeps to its ticket when the ticket names the folder, the exports and the tests | The ticket template and the `paths` gate |
 | Two people write the same rule in two places when neither can see the other | Not enforced. The reviewer looks for it, and it becomes a ticket |
+| A part that passes its own tests can still fail when joined to the next part | A live test of every worker through the real lock and door, in V1-038 |
+| A reviewer said six tests passed when one failed | Not enforced by code. The owner reruns every reviewer test before believing it |
+| A stand-in used by tests can be stricter or looser than the real thing | Not enforced. V1-059 fixes the one we found |
+| An independent reviewer that must write a failing test found two real holes in five reviews. Reading the code had found neither | Not enforced. Reviews of risky parts ask for a failing test |
