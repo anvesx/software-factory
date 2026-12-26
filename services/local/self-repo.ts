@@ -11,6 +11,8 @@ export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
     // A copy, because a room has no network. -c clones the blocks, so it is quick on this disk.
     setup: ['cp', '-Rc', path.join(sourceDir, 'node_modules'), 'node_modules'],
     tidy: ['pnpm', '--silent', 'format'],
+    lintFiles: ['pnpm', 'exec', 'biome', 'lint', '--error-on-warnings'],
+    typeCheck: ['pnpm', '--silent', 'types'],
     testFiles: ['node', '--test', '--test-reporter=tap'],
     passedLine: 'ok \\d+ - {name}',
     failedLine: 'not ok \\d+ - {name}',

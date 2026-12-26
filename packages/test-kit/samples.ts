@@ -38,6 +38,8 @@ export const sampleRepo = (over: Partial<RepoProfile> = {}): RepoProfile => ({
   remoteUrl: '/nowhere/demo.git',
   setup: ['true'],
   tidy: ['true'],
+  lintFiles: ['true'],
+  typeCheck: ['true'],
   testFiles: ['node', '--test', '--test-reporter=tap'],
   passedLine: 'ok \\d+ - {name}',
   failedLine: 'not ok \\d+ - {name}',

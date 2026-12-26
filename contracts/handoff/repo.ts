@@ -8,6 +8,10 @@ export type RepoProfile = {
   setup: string[];
   /** Formats files in place, so an agent's layout never fails the full check. */
   tidy: string[];
+  /** Checks files without changing them. The step adds the file paths at the end. */
+  lintFiles: string[];
+  /** Type-checks the whole repo. */
+  typeCheck: string[];
   /** Runs test files and prints one line per test. The step adds the file paths at the end. */
   testFiles: string[];
   /** How the runner reports one test. `{name}` stands for the test's name. */

@@ -8,6 +8,7 @@ import { runTests, runTestsWithOutput } from '#packages/test-run/run-tests.ts';
 import { checkTestPaths, MOST_COPIES, readFiles, readNames, TEST_FILE } from './answer.ts';
 import type { CleanRoom } from './clean-room.ts';
 import { checkResults, tail } from './results.ts';
+import { checkStatic } from './static-checks.ts';
 
 export type Bench = {
   root: string;
@@ -28,6 +29,7 @@ export function newTests(bench: Bench, worker: Worker, taken: TestSet | null) {
     await checkTestPaths(files, { root, ticket, repo, taken: taken?.files ?? [], hidden });
     const names = readNames(value, files);
     return bench.inRoom(files, async (tidied) => {
+      await checkStatic(bench, tidied);
       const set = { worker, files: tidied, names };
       const { outcomes, output, crashed } = await runTestsWithOutput(sandbox, repo, root, set);
       checkResults(outcomes, output, backfill);

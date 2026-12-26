@@ -33,9 +33,15 @@ export const hiddenAnswer = answer('rounds too', [
   file('src/hidden.test.mjs', 'rounds too', '0.3'),
 ]);
 
-export async function setup(answers: string[], ticket: Partial<Ticket> = {}, source = SOURCE) {
+export async function setup(
+  answers: string[],
+  ticket: Partial<Ticket> = {},
+  source = SOURCE,
+  checks: Partial<RepoProfile> = {},
+) {
   const remote = await makeRemote({ 'src/total.mjs': source, 'src/old.test.mjs': '' });
-  const repo: RepoProfile = sampleRepo({ remoteUrl: remote.url, tidy: ['node', '-e', TIDY] });
+  const tidy = ['node', '-e', TIDY];
+  const repo = sampleRepo({ remoteUrl: remote.url, tidy, ...checks });
   const workDir = await tempDir();
   const agent = new FakeAgent(answers);
   const context = sampleContext({ repo, ticket: sampleTicket(ticket) });
