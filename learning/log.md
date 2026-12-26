@@ -15,3 +15,5 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A reviewer said six tests passed when one failed | Not enforced by code. The owner reruns every reviewer test before believing it |
 | A stand-in used by tests can be stricter or looser than the real thing | Not enforced. V1-059 fixes the one we found |
 | An independent reviewer that must write a failing test found two real holes in five reviews. Reading the code had found neither | Not enforced. Reviews of risky parts ask for a failing test |
+| A strict check needs a prompt that says how to pass it. The first two live runs failed on a rule the writers had not been told | The prompt in `steps/07-specify` now says it, in V1-062 |
+| A second try is wasted when the writer cannot see its first answer | `askJson` shows the refused answer, in V1-062 |

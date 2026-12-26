@@ -17,3 +17,6 @@
 | 13 | V1-022 | Gemini cannot run inside the lock | It signs in through the Mac keychain, which stays shut | Not used in version 1 |
 | 14 | V1-010 | The test store refuses two customers with the same ticket number. Postgres allows it | The test store ignores the customer | Open as V1-059, for the factory to fix |
 | 15 | V1-033, V1-036 | The console page was blank in a real browser | A console file imported a function the web server does not send. Node could load it, so every test passed | V1-060 fixes it and adds a check that reads each console file as the server sends it |
+| 16 | V1-029, V1-031 | After main moved, a checked change was never pushed again, and its run would stop at the merge | Step 12 compared only the change's fingerprint. A change keeps its fingerprint when it moves onto a new main | V1-061 |
+| 17 | V1-024, live run of V1-043 | The run failed because two new tests already passed | The rule was right. The writer was never told how to test what must not happen | V1-062 |
+| 18 | V1-024, live run of V1-045 | The run failed because 5 tests passed against every broken copy | The writer could send 4 copies for 9 examples, and its second try did not show its first answer | V1-062 |
