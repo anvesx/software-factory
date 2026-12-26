@@ -17,3 +17,4 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | An independent reviewer that must write a failing test found two real holes in five reviews. Reading the code had found neither | Not enforced. Reviews of risky parts ask for a failing test |
 | A strict check needs a prompt that says how to pass it. The first two live runs failed on a rule the writers had not been told | The prompt in `steps/07-specify` now says it, in V1-062 |
 | A second try is wasted when the writer cannot see its first answer | `askJson` shows the refused answer, in V1-062 |
+| A ticket that adds a required field to a contract must name every folder that builds that record | Caught by the `paths` gate. The ticket writer widens the paths, never the builder |
