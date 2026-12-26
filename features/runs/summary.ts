@@ -1,0 +1,43 @@
+/** One run as the console lists it, with the events it was read from. */
+import type { RunStatus, RunSummary } from '#contracts/api/console.ts';
+import type { RunEvent } from '#contracts/events/run-event.ts';
+import type { Run } from '#contracts/handoff/run.ts';
+import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import { withStages } from './timeline.ts';
+
+/** `Run` has no requester, so starting a run saves one event under the person's name. */
+export const STARTED = 'Run started';
+
+function requesterIn(events: RunEvent[]): string | undefined {
+  return events.find((e) => e.note === STARTED && e.from === e.to)?.actor;
+}
+
+function statusOf({ state, waitingFor }: Run): RunStatus {
+  if (waitingFor === 'answer' || waitingFor?.endsWith('-approval')) return 'waiting';
+  if (state === 'paused' || state === 'failed') return state;
+  if (state === 'cancelled') return 'stopped';
+  return state === 'closed' ? 'done' : 'working';
+}
+
+export async function summarize(store: RunStore, tickets: TicketSource, run: Run) {
+  const ticket = await tickets.get(run.ticketId);
+  const events = await store.events(run.id);
+  const moments = withStages(events);
+  const summary: RunSummary = {
+    id: run.id,
+    ticketId: run.ticketId,
+    title: ticket.title,
+    type: ticket.type,
+    repo: run.repo,
+    requester: requesterIn(events) ?? ticket.requester,
+    state: run.state,
+    stage: moments.at(-1)?.stage ?? 'intake',
+    status: statusOf(run),
+    waitingFor: run.waitingFor,
+    attempt: run.attempt,
+    version: run.version,
+    updatedAt: run.updatedAt,
+  };
+  return { summary, moments };
+}
