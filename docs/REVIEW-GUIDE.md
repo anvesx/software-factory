@@ -2,6 +2,16 @@
 
 For a developer who has not seen this code. You can check it without asking the author.
 
+## What it does, and how to run it
+
+The factory takes a ticket, plans it, writes tests, builds the change and opens a pull request. A person approves the plan and the merge. [The readme](../README.md) has the commands to start it.
+
+| Command | You should see |
+|---|---|
+| `pnpm factory up` | The console address, `http://localhost:4310` |
+| `pnpm gate` | One `pass` line for each check, each with a count |
+| `node evals/planted-bugs/run.ts` | Six lines with `stopped by`, one with `got through`, then `7 cases` |
+
 ## Reading order
 
 1. [States](../contracts/run-states/states.ts) and [moves](../contracts/run-states/moves.ts): the sixteen states and the allowed moves.
@@ -43,3 +53,12 @@ For a developer who has not seen this code. You can check it without asking the 
 2. Run its test with `node --test <file>`.
 3. Break the code on purpose, for example by returning early.
 4. Run the test again. It must fail. Then undo your change.
+
+## Not covered
+
+- The GitHub connector has only met a test server, never GitHub. Runs on this machine use a local remote.
+- Nothing has run on Google Cloud. The Terraform files were never planned and the image was never built.
+- Sign-in on this machine uses test accounts. Google sign-in has only met a test server.
+- The sandbox does not limit memory or processor use. A process that leaves its group outlives the time limit, still locked in.
+- When a change is built again, the pull request text keeps the words of the first try.
+- After a restart, everyone signs in again.
