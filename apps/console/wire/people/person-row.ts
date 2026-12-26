@@ -1,6 +1,6 @@
 /** One line in the list of people: who they are, their role, and when they last signed in. */
 import type { PeopleView } from '#contracts/api/people.ts';
-import { htmlEscape } from './escape.ts';
+import { htmlEscape } from '../escape.ts';
 
 export type Person = PeopleView['people'][number];
 
