@@ -49,3 +49,4 @@
 | 45 | V1-067 review | The approver is not told which new tests already pass today | The plan panel shows the test text, not the result of running it on main | Open. I run both sets on main by hand before each approval |
 | 46 | V1-071 review | Step 7 has its own copy of the rule for what counts as a test file | It was written before the shared rule | Open. Use `isTestFile` from `packages/change-rules/rules.ts` |
 | 47 | Step 7 trial | If `pnpm` and `biome` are not on the path, the test writer is blamed for a check that never ran | Only `pnpm factory up` sets the path | Open. Start the factory only with that command |
+| 48 | V1-073 | The ticket named a function and a folder that no longer exist | V1-074 replaced the console after the ticket was written, and nothing checks open tickets against main | Ticket corrected before work began |
