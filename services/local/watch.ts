@@ -4,11 +4,12 @@ import { startWatcher } from '#services/watcher/start-watcher.ts';
 import type { Parts } from './parts.ts';
 import { assignedStarter } from './start-assigned.ts';
 import type { StartDeps } from './start-deps.ts';
+import { boardsToWatch } from './starters.ts';
 
 export function watchBoards(parts: Parts, deps: StartDeps) {
   return startWatcher(
     {
-      connections: () => parts.stores.connections.complete(),
+      connections: boardsToWatch(parts.people, parts.stores.connections),
       assignments: parts.stores.assignments,
       feedFor: async ({ userId }) => (await parts.worlds.board(userId)).tickets,
       start: assignedStarter(parts.people, (request) => startAssigned(deps, request)),
