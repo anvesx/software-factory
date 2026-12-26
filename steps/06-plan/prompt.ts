@@ -10,6 +10,9 @@ type Known = {
   notes: EvidenceMap['plan-note'][];
 };
 
+const TESTS_ARE_WRITTEN_ELSEWHERE =
+  'Another step writes the tests, and existing tests cannot change: name no test file in "paths" or "steps".';
+
 export function planPrompt({ ticket, repo }: StepContext, known: Known): string {
   const { intent, diagnosis, answers, notes } = known;
   return [
@@ -24,5 +27,6 @@ export function planPrompt({ ticket, repo }: StepContext, known: Known): string 
     'summary: 1 to 600 characters. steps: 1 to 12. paths: 1 to 12 files or folders to change.',
     `Each path is inside one of ${JSON.stringify(ticket.allowedPaths)} and outside ${JSON.stringify(repo.protectedPaths)}.`,
     'A path has no trailing /, "..", "*" or spaces.',
+    ...(ticket.type === 'test-backfill' ? [] : [TESTS_ARE_WRITTEN_ELSEWHERE]),
   ].join('\n\n');
 }

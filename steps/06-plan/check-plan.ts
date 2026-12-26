@@ -1,10 +1,11 @@
 /** Refuses a plan the factory must not show a person: wrong size, loose path or out of bounds. */
 import type { Plan } from '#contracts/handoff/evidence.ts';
+import type { WorkType } from '#contracts/ports/ticket-source.ts';
 import { asObject, textField, textList } from '#packages/agent-kit/read-fields.ts';
 import { isInsideAny } from '#packages/change-rules/inside.ts';
-import { brokenRules } from '#packages/change-rules/rules.ts';
+import { brokenRules, isTestFile } from '#packages/change-rules/rules.ts';
 
-type Bounds = { allowedPaths: string[]; protectedPaths: string[] };
+type Bounds = { type: WorkType; allowedPaths: string[]; protectedPaths: string[] };
 
 function shortList(from: Record<string, unknown>, name: string): string[] {
   const list = textList(from, name);
@@ -12,7 +13,7 @@ function shortList(from: Record<string, unknown>, name: string): string[] {
   return list;
 }
 
-function checkPath(file: string, { allowedPaths, protectedPaths }: Bounds): void {
+function checkPath(file: string, { type, allowedPaths, protectedPaths }: Bounds): void {
   if (file === '' || file.endsWith('/') || file.includes('..') || /[*\s]/.test(file)) {
     throw new Error(`"${file}" is not a plain path: no trailing /, "..", "*" or spaces`);
   }
@@ -21,6 +22,10 @@ function checkPath(file: string, { allowedPaths, protectedPaths }: Bounds): void
   const added = { path: file, status: 'A', mode: '100644' };
   const [broken] = brokenRules([added], { allowedPaths, protectedPaths, approvedTests: [] });
   if (broken) throw new Error(broken);
+  // The build may not edit an existing test, so a plan that asks it to is a lost try.
+  if (type !== 'test-backfill' && isTestFile(file)) {
+    throw new Error(`${file} is a test file: another step writes the tests, so leave it out`);
+  }
 }
 
 export function checkPlan(value: unknown, bounds: Bounds): Plan {

@@ -38,7 +38,8 @@ export function planStep(deps: { agent: Agent; workDir: string }): Step {
       cwd: room.files,
       timeoutMs: TIMEOUT_MS,
     } as const;
-    const bounds = { allowedPaths: ticket.allowedPaths, protectedPaths: repo.protectedPaths };
+    const { type, allowedPaths } = ticket;
+    const bounds = { type, allowedPaths, protectedPaths: repo.protectedPaths };
     const plan = await askJson(deps.agent, { ...task, prompt }, (value) => {
       const next = checkPlan(value, bounds);
       if (noted && fingerprint(next) === fingerprint(old)) {

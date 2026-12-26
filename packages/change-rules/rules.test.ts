@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { brokenRules } from './rules.ts';
+import { brokenRules, isTestFile } from './rules.ts';
 
 const rules = {
   allowedPaths: ['src', 'AGENTS.md', '.github'],
@@ -38,4 +38,19 @@ test('a look-alike folder is outside the plan', () => {
 test('an existing test may not be edited or deleted', () => {
   assert.match(broken('src/old.test.ts', 'M')[0] ?? '', /existing test/);
   assert.match(broken('src/old.test.ts', 'D', '000000')[0] ?? '', /existing test/);
+});
+
+test('a test file is known by its folder or its name', () => {
+  for (const path of [
+    'a.test.ts',
+    'src/a.spec.js',
+    'src/tests/a.mjs',
+    'test/a.py',
+    '__tests__/a.js',
+  ]) {
+    assert.ok(isTestFile(path), path);
+  }
+  for (const path of ['src/contest.mjs', 'src/testing/a.ts', 'src/tests']) {
+    assert.ok(!isTestFile(path), path);
+  }
 });

@@ -26,6 +26,10 @@ export type ChangeRules = {
   approvedTests: string[];
 };
 
+export function isTestFile(path: string): boolean {
+  return TEST_FILE.test(path);
+}
+
 function problemWith(change: Change, rules: ChangeRules): string | null {
   const { path, mode, status } = change;
   const name = path.split('/').at(-1) ?? '';
@@ -35,7 +39,7 @@ function problemWith(change: Change, rules: ChangeRules): string | null {
   if (isProtected) return `${path} is protected`;
   if (!NORMAL_FILE.has(mode)) return `${path} is a link or a submodule`;
   if (!isInsideAny(path, rules.allowedPaths)) return `${path} is outside the plan`;
-  if (TEST_FILE.test(path) && status !== 'A' && !rules.approvedTests.includes(path)) {
+  if (isTestFile(path) && status !== 'A' && !rules.approvedTests.includes(path)) {
     return `${path} is an existing test`;
   }
   return null;
