@@ -1,0 +1,49 @@
+/** Each person's runs use that person's own Pulse board and GitHub repo. */
+import {
+  type ConnectionStore,
+  type FullConnection,
+  NotConnected,
+} from '#contracts/ports/connections.ts';
+import { type Board, boards, type PeopleList } from './boards.ts';
+import { type RepoOptions, type RepoWorld, repoName, repos } from './repos.ts';
+
+export type Worlds = {
+  /** Cheap: for listing cards and starting a run. */
+  board(userId: string): Promise<{ tickets: Board; repo: { name: string } }>;
+  /** Everything the steps of this person's run need. */
+  full(userId: string): Promise<{ tickets: Board } & RepoWorld>;
+};
+
+type Options = Omit<RepoOptions, 'fetch'> & {
+  connections: Pick<ConnectionStore, 'of' | 'complete' | 'pulseToken' | 'gitHubApp'>;
+  people: PeopleList;
+  fetch?: typeof globalThis.fetch | undefined;
+};
+
+export function ownerWorlds(options: Options): Worlds {
+  const { connections, fetch = globalThis.fetch } = options;
+  const boardOf = boards({ ...options, fetch });
+  const repoOf = repos({ ...options, fetch });
+
+  async function linksOf(userId: string): Promise<FullConnection> {
+    const { pulse, github } = await connections.of(userId);
+    if (!pulse) throw new NotConnected('Pulse');
+    if (!github) throw new NotConnected('GitHub');
+    return { userId, pulse, github };
+  }
+
+  async function board(userId: string) {
+    const { pulse, github } = await linksOf(userId);
+    return { tickets: await boardOf(userId, pulse), repo: { name: repoName(github) } };
+  }
+
+  async function full(userId: string) {
+    const { pulse, github } = await linksOf(userId);
+    const app = await connections.gitHubApp();
+    if (!app) throw new NotConnected('GitHub');
+    const tickets = await boardOf(userId, pulse);
+    return { tickets, ...(await repoOf(userId, app, github)) };
+  }
+
+  return { board, full };
+}

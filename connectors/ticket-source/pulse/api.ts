@@ -14,7 +14,15 @@ export class PulseFailed extends Error {
 
 export type Api = (method: string, path: string, body?: unknown) => Promise<unknown>;
 
-export function pulseApi({ url, token }: { url: string; token: string }): Api {
+export function pulseApi({
+  url,
+  token,
+  fetch = globalThis.fetch,
+}: {
+  url: string;
+  token: string;
+  fetch?: typeof globalThis.fetch;
+}): Api {
   return async (method, path, body) => {
     let status = 0;
     try {

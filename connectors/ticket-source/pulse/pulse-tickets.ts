@@ -15,7 +15,11 @@ export { BadCard } from './card-parts.ts';
 
 export type PulseOptions = { url: string; token: string; projectId: string; people: People };
 
-type Deps = PulseOptions & { now: () => number; log?: (line: string) => void };
+type Deps = PulseOptions & {
+  now: () => number;
+  log?: (line: string) => void;
+  fetch?: typeof globalThis.fetch;
+};
 
 export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
   const { projectId, people, now, log = console.error } = options;
