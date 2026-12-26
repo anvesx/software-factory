@@ -28,3 +28,4 @@
 | 24 | V1-037, plan panel | A long code line made the whole page scroll sideways | The code block had no scroll of its own | V1-065 |
 | 25 | V1-024, second plan of V1-041 | Step 7 accepted five new tests that no build could pass | They called a function with too few arguments, so they crashed. A crash counted as the failure step 7 wants to see | V1-066. The run was stopped before any code was written |
 | 26 | V1-041, plan approval | A plan that was sent back could not be approved by the same person | This is the rule: whoever adds to a run may not approve it. With one approver, sending back ends the run | Stop the run, put the note in the ticket and start again. Two approvers would avoid this |
+| 27 | V1-063, failed answers | A refused worker answer is stored nowhere, so its cause can only be guessed or reproduced | The run keeps the refusal reason, not the answer | Open. Known limit of version 1 |

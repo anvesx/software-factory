@@ -20,3 +20,7 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A ticket that adds a required field to a contract must name every folder that builds that record | Caught by the `paths` gate. The ticket writer widens the paths, never the builder |
 | A refusal must carry the evidence. "Not run" three times taught the writer nothing | Step 7 shows the output of the test runner, in V1-063 |
 | A script that reports success after a refusal will close work that never landed | Not enforced. Look for the merge in the history before closing a ticket |
+| The first `{` in an answer is not always where the JSON starts. Workers often quote code first | `readJson` tries each `{` in turn, in V1-064 |
+| "Still shows as text" let two writers expect two different texts. A ticket must give the exact text | Not enforced. The approver compares both test sets before approving |
+| "The new test fails" proves nothing when the test crashed. It must fail on its assertion | Step 7 refuses a crash, in V1-066 |
+| Sending a plan back makes the approver a co-author, so a small team needs a second approver or a new run | The rule is enforced. The way around it is to put the note in the ticket |
