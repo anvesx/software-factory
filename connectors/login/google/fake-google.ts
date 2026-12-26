@@ -16,6 +16,8 @@ export function idToken(claims: object = {}, header: object = {}, key?: KeyObjec
   const body = encode({
     iss: 'https://accounts.google.com',
     aud: 'test-client',
+    sub: '123',
+    nonce: 'n',
     exp: NOW.getTime() / 1000 + 3600,
     email: 'ada@example.com',
     email_verified: true,

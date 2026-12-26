@@ -1,9 +1,14 @@
-/** Sign-in with Google: the OpenID Connect web server flow. */
-import { type Login, LoginRefused, type Person } from '#contracts/ports/login.ts';
+/** Sign-in with Google: the OpenID Connect web server flow with PKCE. */
+import { createHash } from 'node:crypto';
+import { type Login, LoginRefused, type Person, type SignInTry } from '#contracts/ports/login.ts';
 import { readIdToken } from './id-token.ts';
 
 const AUTHORIZE = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN = 'https://oauth2.googleapis.com/token';
+
+function codeChallenge(verifier: string): string {
+  return createHash('sha256').update(verifier).digest('base64url');
+}
 
 export function googleLogin(options: {
   clientId: string;
@@ -13,49 +18,61 @@ export function googleLogin(options: {
   now: () => Date;
   fetch?: typeof globalThis.fetch;
 }): Login {
-  const { clientId, clientSecret, redirectUrl, allowedDomain } = options;
-  const fetch = options.fetch ?? globalThis.fetch;
+  const { clientId, clientSecret, redirectUrl, allowedDomain, now, fetch } = options;
+  const fetcher = fetch ?? globalThis.fetch;
 
-  async function exchange(code: string): Promise<Person> {
+  async function exchange(code: string, attempt: SignInTry): Promise<Person> {
     const body = new URLSearchParams({
       code,
       client_id: clientId,
       client_secret: clientSecret,
       redirect_uri: redirectUrl,
       grant_type: 'authorization_code',
+      code_verifier: attempt.verifier,
     });
-    const answer = await fetch(TOKEN, { method: 'POST', body });
+    const answer = await fetcher(TOKEN, { method: 'POST', body });
     if (!answer.ok) throw new LoginRefused(`Google's token address answered ${answer.status}`);
     const { id_token } = (await answer.json()) as { id_token?: unknown };
     if (typeof id_token !== 'string') throw new LoginRefused('Google sent no id token');
-    return readIdToken(id_token, { ...options, fetch });
+    return readIdToken(id_token, {
+      clientId,
+      allowedDomain,
+      now,
+      fetch: fetcher,
+      nonce: attempt.nonce,
+    });
   }
 
   return {
     knownPeople: [],
-    startUrl(state, loginHint) {
+    startUrl(attempt, loginHint?) {
       const url = new URL(AUTHORIZE);
-      url.search = new URLSearchParams({
+      const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: redirectUrl,
         response_type: 'code',
         scope: 'openid email profile',
-        state,
+        state: attempt.state,
+        nonce: attempt.nonce,
+        code_challenge_method: 'S256',
+        code_challenge: codeChallenge(attempt.verifier),
         ...(loginHint ? { login_hint: loginHint } : {}),
         ...(allowedDomain ? { hd: allowedDomain } : {}),
-      }).toString();
+      });
+      url.search = params.toString();
       return url.href;
     },
-    // The web server checks `state` before it calls this; the callback's `state` is not read here.
-    async finish(callback) {
+    async finish(callback, attempt) {
+      if (callback.searchParams.get('state') !== attempt.state) {
+        throw new LoginRefused('the state does not match');
+      }
       if (callback.searchParams.has('error')) throw new LoginRefused('Google reported an error');
       const code = callback.searchParams.get('code');
       if (!code) throw new LoginRefused('the callback has no code');
       try {
-        return await exchange(code);
+        return await exchange(code, attempt);
       } catch (error) {
         if (error instanceof LoginRefused) throw error;
-        // The cause is dropped on purpose: it can quote the answer, which holds tokens.
         throw new LoginRefused('the answer from Google could not be read');
       }
     },

@@ -17,14 +17,19 @@ export function localPerson(options: { people: Person[]; callbackUrl: string }):
 
   return {
     knownPeople: people.map((person) => person.email),
-    startUrl(state, loginHint) {
+    startUrl(attempt, loginHint?) {
       const url = new URL(callbackUrl);
-      url.searchParams.set('state', state);
+      url.searchParams.set('state', attempt.state);
       const hint = loginHint ?? '';
       listed(hint);
       url.searchParams.set('email', hint);
       return url.href;
     },
-    finish: async (callback) => listed(callback.searchParams.get('email')),
+    async finish(callback, attempt) {
+      if (callback.searchParams.get('state') !== attempt.state) {
+        throw new LoginRefused('the state does not match');
+      }
+      return listed(callback.searchParams.get('email'));
+    },
   };
 }
