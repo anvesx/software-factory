@@ -13,7 +13,8 @@ function row(run: RunSummary, on: boolean, now: Date): string {
   const { word, tone } = STATUS[run.status];
   const live = run.status === 'working' ? ' live' : '';
   const waits = needsPerson(run) ? ` · ${esc(run.waitingFor?.replace('-', ' '))}` : '';
-  const facts = `${esc(run.ticketId)} · ${STAGES[run.stage].name} · try ${esc(run.attempt)} · ${ago(run.updatedAt, now)}`;
+  const tryPart = run.attempt > 1 ? `try ${esc(run.attempt)} · ` : '';
+  const facts = `${esc(run.ticketId)} · ${STAGES[run.stage].name} · ${tryPart}${ago(run.updatedAt, now)}`;
   return `<button type="button" class="lrow${on ? ' on' : ''}" data-do="open" data-run="${esc(run.id)}"${on ? ' aria-current="true"' : ''}><i class="dot ${tone}${live}"></i><span class="tt"><b>${esc(run.title)}</b><small>${facts}</small></span><span class="rt">${word}${waits}</span></button>`;
 }
 
