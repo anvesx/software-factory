@@ -19,8 +19,9 @@ function pullRequest(found: RunDetail['pullRequest']): string {
 
 export function mergeGate(state: AppState, run: RunDetail): string {
   const findings = run.findings.map((text) => `<li>${esc(text)}</li>`).join('');
+  const passed = run.checks.filter((c) => c.passed).length;
   const body =
-    `<div class="lab">Checks</div><ul class="steps">${run.checks.map(check).join('')}</ul>` +
+    `<div class="lab">Checks · ${passed} of ${run.checks.length} passed</div><ul class="steps">${run.checks.map(check).join('')}</ul>` +
     `<div class="lab">Findings</div><ul class="steps">${findings || '<li>None</li>'}</ul>` +
     pullRequest(run.pullRequest) +
     approval(state, run, {
