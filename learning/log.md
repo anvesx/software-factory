@@ -30,3 +30,4 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | Changing how often a worker may retry breaks every test that lists its fake answers | Not enforced. The ticket must name those test files |
 | A rule that no honest answer can meet teaches the writer to cheat. "Every new test must fail" produced a test with a wrong result | Step 7 asks for at least one failing test, in V1-067 |
 | The runner prints thrown messages inside its report, so an error text can look like a verdict | `packages/test-run/reports.ts` checks the indentation, in V1-066 |
+| A test the builder may not edit must pass every check the build must pass, not only run. Lint and type-check it before approval | Step 7 checks both, in V1-068 |
