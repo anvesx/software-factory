@@ -41,3 +41,8 @@ export class NotAllowed extends Error {
 export class NotFound extends Error {
   override readonly name = 'NotFound';
 }
+
+/** Answered as 409: the connection is in use by a run that has not finished. */
+export class ConnectionBusy extends Error {
+  override readonly name = 'ConnectionBusy';
+}
