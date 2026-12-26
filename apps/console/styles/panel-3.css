@@ -22,6 +22,10 @@
   font-size: 13px;
   color: var(--soft);
 }
+/* A test file keeps its own lines, so a long one scrolls here and not the page. */
+pre.txt {
+  overflow-x: auto;
+}
 .feed li {
   display: grid;
   grid-template-columns: 46px 1fr;
