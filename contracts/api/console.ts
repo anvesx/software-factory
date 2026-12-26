@@ -1,7 +1,9 @@
 /** What the console receives from the API. The console shows ten stages; the factory has sixteen states. */
+
 import type { CheckResult, Plan } from '../handoff/evidence.ts';
 import type { WaitingFor } from '../handoff/run.ts';
 import type { AnyState } from '../run-states/states.ts';
+import type { Action } from './actions.ts';
 
 export const CONSOLE_STAGES = [
   'intake',
@@ -62,6 +64,14 @@ export type RunDetail = RunSummary & {
   diff: string;
 };
 
-export type Me = { email: string; name: string; role: Role };
+export type Me = { id: string; email: string; name: string; role: Role };
+
+/** GET /api/session. `waiting` is the email of a person who signed in but has no role yet. */
+export type SessionView = {
+  me: Me | null;
+  waiting: string | null;
+  allowed: Action[];
+  signInAs: string[];
+};
 /** Every refused request answers with this and a 4xx status. */
 export type ApiError = { error: string };

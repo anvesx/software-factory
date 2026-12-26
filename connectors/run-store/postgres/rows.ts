@@ -3,7 +3,7 @@ import type { PoolClient } from 'pg';
 import type { RunEvent } from '#contracts/events/run-event.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 
-export const RUN_COLUMNS = `id, customer_id as "customerId", ticket_id as "ticketId", repo, state,
+export const RUN_COLUMNS = `id, customer_id as "customerId", owner_id as "ownerId", ticket_id as "ticketId", repo, state,
   resume_state as "resumeState", waiting_for as "waitingFor", version, attempt,
   factory_version as "factoryVersion", updated_at as "updatedAt"`;
 

@@ -2,17 +2,20 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { RunExists, StaleRun } from '#contracts/ports/run-store.ts';
+import { testDatabase } from '#packages/database/test-database.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
-import { testDatabase } from './test-database.ts';
+import { postgresRunStore } from './postgres-run-store.ts';
 
 let database: Awaited<ReturnType<typeof testDatabase>>;
-let store: Awaited<ReturnType<typeof database.open>>;
+let pool: Awaited<ReturnType<typeof database.open>>;
+let store: ReturnType<typeof postgresRunStore>;
 before(async () => {
   database = await testDatabase();
-  store = await database.open();
+  pool = await database.open();
+  store = postgresRunStore({ pool, now: database.now });
 });
 after(async () => {
-  await store?.close();
+  await pool?.end();
   await database?.drop();
 });
 
@@ -26,8 +29,9 @@ test('a new run reads back the same, also after the migration is applied again',
   const created = await store.create(newRun('a'));
   assert.deepEqual(created, { ...newRun('a'), version: 1, updatedAt: '2026-01-01T00:00:00.000Z' });
   const again = await database.open();
-  assert.deepEqual(await again.get('a'), created);
-  await again.close();
+  const reopened = postgresRunStore({ pool: again, now: database.now });
+  assert.deepEqual(await reopened.get('a'), created);
+  await again.end();
   assert.equal(await store.get('missing'), null);
 });
 

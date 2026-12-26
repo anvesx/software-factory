@@ -42,6 +42,7 @@ export async function startRun(deps: StartDeps, me: Me, body: unknown): Promise<
   const run = await deps.store.create({
     id: deps.newId(),
     customerId: deps.customerId,
+    ownerId: null,
     ticketId: ticket.id,
     repo: deps.repo.name,
     state: 'received',

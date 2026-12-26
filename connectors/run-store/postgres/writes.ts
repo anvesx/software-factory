@@ -2,8 +2,8 @@
 import pg, { type Pool } from 'pg';
 import type { Run } from '#contracts/handoff/run.ts';
 import { type RunChange, RunExists, StaleRun } from '#contracts/ports/run-store.ts';
+import { transaction } from '#packages/database/transaction.ts';
 import { addEvent, RUN_COLUMNS, type RunRow, toRun } from './rows.ts';
-import { transaction } from './transaction.ts';
 
 const isSecondLiveRun = (error: unknown) =>
   error instanceof pg.DatabaseError && error.constraint === 'one_live_run_per_ticket';
@@ -17,8 +17,8 @@ export async function createRun(
     return await transaction(pool, async (client) => {
       const { rows } = await client.query<RunRow>(
         `insert into runs (id, customer_id, ticket_id, repo, state, resume_state, waiting_for,
-           version, attempt, factory_version, updated_at)
-         values ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, $10) returning ${RUN_COLUMNS}`,
+           version, attempt, factory_version, updated_at, owner_id)
+         values ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, $10, $11) returning ${RUN_COLUMNS}`,
         [
           run.id,
           run.customerId,
@@ -30,6 +30,7 @@ export async function createRun(
           run.attempt,
           run.factoryVersion,
           at,
+          run.ownerId,
         ],
       );
       const saved = toRun(rows[0] as RunRow);

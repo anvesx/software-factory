@@ -23,8 +23,8 @@ export async function world(over: Partial<Run> = {}, starter: string | null = 'A
   const call = (action: string, email: string, body: unknown, id = run.id) => {
     const route = routes.find((r) => r.path === `/api/runs/:id/${action}`);
     assert.ok(route);
-    const me = { email, name: email, role: 'owner' as const };
-    return route.handle({ me, params: { id }, body });
+    const me = { id: email, email, name: email, role: 'owner' as const };
+    return route.handle({ me, params: { id }, query: {}, body });
   };
   const now = async () => (await store.get(run.id)) as Run;
   return { store, signer, evidence, hash, run, routes, call, now };

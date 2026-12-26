@@ -5,7 +5,7 @@ import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
 import { controlRoutes } from './controls.ts';
 
-const me = { email: 'asha@example.com', name: 'Asha', role: 'owner' as const };
+const me = { id: 'asha', email: 'asha@example.com', name: 'Asha', role: 'owner' as const };
 
 export async function setup(over: Partial<Run> = {}) {
   const store = new MemoryRunStore();
@@ -14,7 +14,7 @@ export async function setup(over: Partial<Run> = {}) {
   const post = async (name: string, body?: unknown, id = 'run-1') => {
     const route = routes.find((r) => r.path === `/api/runs/:id/${name}`);
     assert.ok(route, `no ${name} route`);
-    return route.handle({ me, params: { id }, body });
+    return route.handle({ me, params: { id }, query: {}, body });
   };
   return { store, routes, post };
 }

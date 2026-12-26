@@ -2,6 +2,7 @@
 import { access } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { postgresRunStore } from '#connectors/run-store/postgres/postgres-run-store.ts';
 import { startModelDoor } from '#services/model-door/model-door.ts';
 import { checkWorkers } from './check-workers.ts';
 import { openDatabase } from './database.ts';
@@ -25,8 +26,9 @@ export async function up(settings: Settings, choices: Choices = {}) {
       throw new StartFailed('There is no local remote yet: run pnpm factory remote first.');
     });
     await makeFolders(settings);
-    const store = await openDatabase(settings.database, () => new Date());
-    closers.push(() => store.close());
+    const pool = await openDatabase(settings.database);
+    closers.push(() => pool.end());
+    const store = postgresRunStore({ pool, now: () => new Date() });
     const door = await startModelDoor({
       allowedHosts: settings.modelHosts,
       port: settings.doorPort,

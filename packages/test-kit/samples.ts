@@ -9,6 +9,7 @@ import { traps } from './traps.ts';
 export const sampleRun = (over: Partial<Run> = {}): Run => ({
   id: 'run-1',
   customerId: 'devx',
+  ownerId: null,
   ticketId: 'V1-900',
   repo: 'demo',
   state: 'received',

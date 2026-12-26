@@ -8,6 +8,7 @@ import { sampleRepo, sampleTicket } from '#packages/test-kit/samples.ts';
 import { runRoutes } from './routes.ts';
 
 export const person = (role: Role, email = `${role}@example.com`): Me => ({
+  id: email,
   email,
   name: role,
   role,
@@ -38,7 +39,7 @@ export function setup(tickets: Ticket[] = [sampleTicket()]) {
   const call = <T>(route: string, me: Me, params: Record<string, string> = {}, body?: unknown) => {
     const found = routes.find((r: ApiRoute) => `${r.method} ${r.path}` === route);
     if (!found) throw new Error(`No route ${route}`);
-    return found.handle({ me, params, body }) as Promise<T>;
+    return found.handle({ me, params, query: {}, body }) as Promise<T>;
   };
   return { store, routes, call };
 }

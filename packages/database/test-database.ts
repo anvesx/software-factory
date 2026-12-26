@@ -1,7 +1,7 @@
 /** Gives each test file its own schema in `factory_test`, so files never see each other's rows. */
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-import { postgresRunStore } from './postgres-run-store.ts';
+import { openPool } from './open.ts';
 
 const SERVER = 'postgres://localhost:5432';
 // Two test files may create the database at once; the loser gets one of these.
@@ -26,10 +26,13 @@ export async function testDatabase() {
   const connectionString = `${SERVER}/factory_test?options=-csearch_path%3D${schema}`;
   let tick = 0;
   const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, tick++));
-  const open = () => postgresRunStore({ connectionString, now });
+  const open = () => openPool(connectionString);
   return {
     connectionString,
+    /** The caller ends the pool. */
     open,
+    /** One second later on each call. */
+    now,
     drop: () => query('factory_test', `drop schema ${schema} cascade`),
   };
 }

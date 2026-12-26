@@ -6,7 +6,7 @@ import type { Me } from '#contracts/api/console.ts';
 import { startRun } from '#features/runs/start.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 
-const me: Me = { email: 'ana@factory.local', name: 'Ana', role: 'owner' };
+const me: Me = { id: 'ana', email: 'ana@factory.local', name: 'Ana', role: 'owner' };
 
 async function setup(t: TestContext, cards: Parameters<typeof connect>[1]) {
   const store = new MemoryRunStore();

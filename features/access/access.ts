@@ -11,6 +11,8 @@ const minimumRole: Record<Action, Role> = {
   stop: 'approver',
   'approve-plan': 'approver',
   'approve-merge': 'owner',
+  connect: 'requester',
+  'manage-users': 'admin',
 };
 
 export function can(role: Role, action: Action): boolean {

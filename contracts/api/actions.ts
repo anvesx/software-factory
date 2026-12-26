@@ -9,5 +9,9 @@ export const ACTIONS = [
   'stop',
   'approve-plan',
   'approve-merge',
+  /** Connect one's own Pulse project and GitHub repo. */
+  'connect',
+  /** Let people in, change roles, and set up the GitHub App. */
+  'manage-users',
 ] as const;
 export type Action = (typeof ACTIONS)[number];

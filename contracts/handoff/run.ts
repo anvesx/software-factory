@@ -6,6 +6,8 @@ export type WaitingFor = 'plan-approval' | 'merge-approval' | 'slot' | 'answer' 
 export type Run = {
   id: string;
   customerId: string;
+  /** Whose Pulse and GitHub connections this run uses. Null: the ones in the start settings. */
+  ownerId: string | null;
   ticketId: string;
   repo: string;
   state: AnyState;
