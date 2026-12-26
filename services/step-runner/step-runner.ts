@@ -1,0 +1,72 @@
+/** The engine: finds runs that can move, runs their step, and saves what came out. */
+import type { RepoProfile } from '#contracts/handoff/repo.ts';
+import type { Run } from '#contracts/handoff/run.ts';
+import type { Step } from '#contracts/handoff/step.ts';
+import { type RunStore, StaleRun } from '#contracts/ports/run-store.ts';
+import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import { isRunState, type RunState } from '#contracts/run-states/states.ts';
+import { moveRun } from '#packages/run-moves/move.ts';
+import { applyResult } from './apply-result.ts';
+import { runStep } from './run-step.ts';
+
+export type RunnerDeps = {
+  store: RunStore;
+  tickets: TicketSource;
+  repo: RepoProfile;
+  customerId: string;
+  steps: Record<RunState, Step | null>;
+  maxAttempts: number;
+  now: () => Date;
+};
+
+export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): Promise<void> } {
+  const { store, tickets, repo, customerId, steps } = deps;
+  const busy = new Map<string, Promise<void>>();
+
+  const stepFor = (run: Run): Step | null =>
+    isRunState(run.state) && (run.waitingFor === null || run.waitingFor === 'slot')
+      ? steps[run.state]
+      : null;
+
+  async function advance(runId: string): Promise<void> {
+    // Read again: the listed copy may be older than a step that has just finished.
+    const run = await store.get(runId);
+    const step = run && stepFor(run);
+    if (!run || !step) return;
+    try {
+      const context = {
+        run,
+        ticket: await tickets.get(run.ticketId),
+        repo,
+        evidence: store.evidence(run),
+      };
+      const result = await runStep(step, context);
+      await applyResult(deps, run, result);
+    } catch (error) {
+      if (error instanceof StaleRun) throw error;
+      const note = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
+      await moveRun(store, run, { to: 'paused', actor: 'factory', note });
+    }
+  }
+
+  // A stale save means a person moved the run meanwhile, so the step's result is dropped.
+  const report = (error: unknown) => {
+    if (!(error instanceof StaleRun)) console.error(error);
+  };
+
+  return {
+    async tick() {
+      for (const run of await store.list(customerId)) {
+        if (busy.has(run.id) || !stepFor(run)) continue;
+        const work = advance(run.id).catch(report);
+        busy.set(
+          run.id,
+          work.finally(() => busy.delete(run.id)),
+        );
+      }
+    },
+    async idle() {
+      while (busy.size > 0) await Promise.all(busy.values());
+    },
+  };
+}
