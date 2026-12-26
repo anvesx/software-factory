@@ -10,8 +10,10 @@ const NOT_YET: Record<string, string> = {
 };
 const NOT_ASKED =
   'The factory is not waiting for an answer, so nothing was sent. Your words are still in the bar.';
-const NO_CONNECTORS = 'Version 1 cannot change connected systems from this screen.';
-const NO_ACCESS = 'Version 1 cannot change access from this screen.';
+const NO_CONNECTORS =
+  'This version connects only Pulse and GitHub. This system cannot be changed yet.';
+const NO_ACCESS =
+  'This version has no access requests to answer. An admin changes roles under Access.';
 const CONNECTORS = ['cgo', 'csign', 'callow', 'csend', 'ctest', 'crenew', 'cdis', 'cdisyes'];
 const ACCESS = ['rallow', 'ralways', 'rdeny', 'rdenyyes'];
 

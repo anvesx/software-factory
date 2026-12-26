@@ -63,7 +63,7 @@ Each role includes the ones above it. The person who asked for the work cannot a
 Each person does this once, on the **Connectors** screen.
 
 1. An admin presses **Create the GitHub App**. GitHub asks to confirm it.
-2. Press **Connect GitHub**, install the App on a repository, then pick that repository.
+2. Press **Sign in at GitHub**, install the App on a repository, pick that repository and press **Connect repository**.
 3. Press **Connect Pulse**. Give the address and an access token, then pick the project and your own name in it.
 
 Tokens are stored encrypted. The key is in `.factory/secrets.key`. Without that file, everyone connects again.
