@@ -1,0 +1,64 @@
+/** An in-memory connection store and vault. `data` is open, so a test sees what was saved. */
+import type { Assignment } from '#contracts/ports/assignments.ts';
+import {
+  type ConnectionStore,
+  type GitHubApp,
+  type GitHubGrant,
+  type GitHubLink,
+  NotConnected,
+  type PulseLink,
+} from '#contracts/ports/connections.ts';
+import { type Vault, VaultFailed } from '#contracts/ports/vault.ts';
+
+/** Not a real lock: it only shows that a changed text or another purpose does not open. */
+export const testVault: Vault = {
+  seal: async (secret, purpose) => {
+    const body = Buffer.from(JSON.stringify([purpose, secret])).toString('base64url');
+    return `${body}.${body.length}`;
+  },
+  open: async (sealed, purpose) => {
+    try {
+      const [body = '', length] = sealed.split('.');
+      const [madeFor, secret] = JSON.parse(Buffer.from(body, 'base64url').toString());
+      if (madeFor === purpose && Number(length) === body.length) return secret;
+    } catch {
+      // Falls through to the same refusal.
+    }
+    throw new VaultFailed();
+  },
+};
+
+export function testStore() {
+  const data = {
+    pulse: new Map<string, { link: PulseLink; token: string }>(),
+    github: new Map<string, GitHubLink>(),
+    grants: new Map<string, GitHubGrant>(),
+    app: null as GitHubApp | null,
+    assignments: [] as Assignment[],
+  };
+  const store: ConnectionStore = {
+    of: async (userId) => ({
+      userId,
+      pulse: data.pulse.get(userId)?.link ?? null,
+      github: data.github.get(userId) ?? null,
+    }),
+    complete: async () => [],
+    savePulse: async (userId, link, token) => void data.pulse.set(userId, { link, token }),
+    pulseToken: async (userId) => {
+      const saved = data.pulse.get(userId);
+      if (!saved) throw new NotConnected('Pulse');
+      return saved.token;
+    },
+    dropPulse: async (userId) => void data.pulse.delete(userId),
+    saveGitHub: async (userId, link) => void data.github.set(userId, link),
+    dropGitHub: async (userId) => void data.github.delete(userId),
+    saveGrant: async (userId, grant) => void data.grants.set(userId, grant),
+    grant: async (userId) => data.grants.get(userId) ?? null,
+    dropGrant: async (userId) => void data.grants.delete(userId),
+    gitHubApp: async () => data.app,
+    saveGitHubApp: async (app) => {
+      data.app = app;
+    },
+  };
+  return { store, data };
+}
