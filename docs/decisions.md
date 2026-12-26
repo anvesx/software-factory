@@ -1,0 +1,22 @@
+# Decisions
+
+Each row says what was chosen, why, and what would change it.
+
+| # | Decision | Why | Change it when |
+|---|---|---|---|
+| 1 | TypeScript everywhere, run by Node with no build step | One language for the server, the steps and the console | A step needs a tool that only another language has |
+| 2 | Fifteen step folders for sixteen states | The last state, Closed, does no work | The map gains a state |
+| 3 | Version 1 takes three work types: test-backfill, bug-fix, small-feature | The third was added so that the factory can build its own tickets | The map's own list changes |
+| 4 | A merge approval is tied to the change, not to the commit | When main moves, the same change gets a new commit. The approval stays valid only if the change is identical | Never without a security review |
+| 5 | The person who asked may not approve | One person alone must not bring a change to main | Never |
+| 6 | The builder never sees the hidden tests, only that one failed | It would write code for the test, not for the ticket | Never |
+| 7 | Tickets are files behind a port | The Pulse account has no access yet | Access is given: `V1-055` |
+| 8 | The local sandbox is the lock built into macOS | Docker was not running, and the lock needs nothing installed | The factory moves to Cloud Run: `V1-051` |
+| 9 | One database table row holds the customer id everywhere | A second customer must not need a rewrite | Never |
+
+## Left out of version 1
+
+- Jira, chat, browser tests and a code index.
+- Any merge without a person.
+- Reminders after 4 and 24 hours of waiting.
+- The share of changed lines that tests cover, and tests of the tests by small mutations.
