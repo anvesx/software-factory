@@ -1,0 +1,76 @@
+/** What each decision checks, what it records, and where the run goes next. */
+import { BadRequest } from '#contracts/api/http.ts';
+import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
+import type { Run, WaitingFor } from '#contracts/handoff/run.ts';
+import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { Signer } from '#contracts/ports/signer.ts';
+import { planHash } from '#packages/fingerprint/hashes.ts';
+import { moveRun } from '#packages/run-moves/move.ts';
+import { mayApprove } from './people.ts';
+
+export type Deps = { store: RunStore; signer: Signer };
+export type Decision = {
+  run: Run;
+  evidence: EvidenceLog;
+  email: string;
+  value: unknown;
+  text: unknown;
+};
+
+function mustWait(run: Run, waitingFor: WaitingFor): void {
+  if (run.waitingFor !== waitingFor) throw new BadRequest('This run is not waiting for that.');
+}
+
+function written(text: unknown): string {
+  const trimmed = typeof text === 'string' ? text.trim() : '';
+  if (!trimmed) throw new BadRequest('Write something first.');
+  return trimmed;
+}
+
+async function currentPlan({ run, evidence, value }: Decision): Promise<string> {
+  mustWait(run, 'plan-approval');
+  const hash = await planHash(evidence);
+  if (hash === null || value !== hash) throw new BadRequest('The plan changed, look again.');
+  return hash;
+}
+
+/** Staying in the same state ends the wait, so the step runner picks the run up again. */
+async function endWait({ store }: Deps, { run, email }: Decision, note: string): Promise<void> {
+  await moveRun(store, run, { to: run.state, waitingFor: null, actor: email, note });
+}
+
+export async function approvePlan(deps: Deps, of: Decision): Promise<void> {
+  const hash = await currentPlan(of);
+  await mayApprove(deps.store, of.run, of.evidence, of.email);
+  const approval = { runId: of.run.id, approver: of.email, planHash: hash };
+  await of.evidence.add('plan-approval', await deps.signer.sign(approval));
+  await endWait(deps, of, 'Plan approved');
+}
+
+export async function sendBack(deps: Deps, of: Decision): Promise<void> {
+  const hash = await currentPlan(of);
+  const note = { author: of.email, text: written(of.text), planHash: hash };
+  await of.evidence.add('plan-note', note);
+  await endWait(deps, of, 'Plan sent back');
+}
+
+export async function approveMerge(deps: Deps, of: Decision): Promise<void> {
+  mustWait(of.run, 'merge-approval');
+  const patchId = (await of.evidence.latest('patch'))?.patchId;
+  if (!patchId || of.value !== patchId) throw new BadRequest('The change moved on, look again.');
+  await mayApprove(deps.store, of.run, of.evidence, of.email);
+  const approval = { runId: of.run.id, approver: of.email, patchId };
+  await of.evidence.add('merge-approval', await deps.signer.sign(approval));
+  await endWait(deps, of, 'Merge approved');
+}
+
+export async function answer(deps: Deps, of: Decision): Promise<void> {
+  const { run, email } = of;
+  if (run.state !== 'needs-input' || !run.resumeState) {
+    throw new BadRequest('This run is not asking a question.');
+  }
+  const text = written(of.text);
+  if (text.length > 4000) throw new BadRequest('Keep the answer to 4,000 characters.');
+  await of.evidence.add('answer', { author: email, text });
+  await moveRun(deps.store, run, { to: run.resumeState, actor: email, note: 'Question answered' });
+}
