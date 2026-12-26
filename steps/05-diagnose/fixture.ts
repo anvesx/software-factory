@@ -1,5 +1,5 @@
 /** A real remote, a real workDir and a fake agent, ready for one diagnose run. */
-import type { AgentTask } from '#contracts/ports/agent.ts';
+import type { AgentTask, Worker } from '#contracts/ports/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { openSandbox } from '#packages/test-kit/open-sandbox.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
@@ -18,7 +18,12 @@ export async function setUp(
   const context = sampleContext({ repo: sampleRepo({ remoteUrl: remote.url, setup }) });
   await context.evidence.add('intent', { goal: 'Round the total', outOfScope: ['Tax'] });
   await context.evidence.add('answer', { author: 'asha', text: 'Two decimals' });
-  const deps = { agent, sandbox: openSandbox(), workDir: await tempDir() };
+  const deps: Parameters<typeof diagnoseStep>[0] = {
+    agent,
+    sandbox: openSandbox(),
+    workDir: await tempDir(),
+    worker: 'sonnet' as Worker,
+  };
   const run = () => diagnoseStep(deps)(context);
   return { remote, agent, context, run };
 }

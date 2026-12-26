@@ -1,6 +1,6 @@
 /** Asks one agent for the plan a person will approve, and keeps only a plan that passes the checks. */
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Agent } from '#contracts/ports/agent.ts';
+import type { Agent, AgentTask, Worker } from '#contracts/ports/agent.ts';
 import { askJson } from '#packages/agent-kit/ask-json.ts';
 import { fingerprint } from '#packages/fingerprint/fingerprint.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
@@ -10,7 +10,7 @@ import { planPrompt } from './prompt.ts';
 
 const TIMEOUT_MS = 10 * 60_000;
 
-export function planStep(deps: { agent: Agent; workDir: string }): Step {
+export function planStep(deps: { agent: Agent; workDir: string; worker: Worker }): Step {
   return async (context) => {
     const { run, ticket, repo, evidence } = context;
     const old = await evidence.latest('plan');
@@ -25,22 +25,27 @@ export function planStep(deps: { agent: Agent; workDir: string }): Step {
     if (!diagnosis) throw new Error('The plan needs the "diagnosis" evidence');
     const answers = await evidence.all('answer');
 
-    const { workDir } = deps;
-    const place = { workDir, runId: run.id, name: 'read', remoteUrl: repo.remoteUrl } as const;
+    const { workDir, worker } = deps;
+    const place = {
+      workDir,
+      runId: run.id,
+      name: 'read' as const,
+      remoteUrl: repo.remoteUrl,
+    } as const;
     const room = await openRunRoom(place);
     // A repeat may find the room gone, and the agent must read the code that was diagnosed.
     await room.checkout(diagnosis.base);
 
     const prompt = planPrompt(context, { intent, diagnosis, answers, notes });
     const task = {
-      worker: 'sonnet',
-      mode: 'read',
+      worker,
+      mode: 'read' as const,
       cwd: room.files,
       timeoutMs: TIMEOUT_MS,
-    } as const;
+    };
     const { type, allowedPaths } = ticket;
     const bounds = { type, allowedPaths, protectedPaths: repo.protectedPaths };
-    const plan = await askJson(deps.agent, { ...task, prompt }, (value) => {
+    const plan = await askJson(deps.agent, { ...task, prompt } satisfies AgentTask, (value) => {
       const next = checkPlan(value, bounds);
       if (noted && fingerprint(next) === fingerprint(old)) {
         throw new Error('This is the same plan. The person asked for a change, see plan-note');

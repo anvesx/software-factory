@@ -1,3 +1,4 @@
+/** What checkStep does with a clear card, an unclear one and a duplicate. */
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,7 +17,12 @@ function setUp(answers: string[], act?: ConstructorParameters<typeof FakeAgent>[
   const agent = new FakeAgent(answers, act);
   const other = sampleTicket({ id: 'V1-901', title: 'Add a login page' });
   const others = [sampleTicket(), other, sampleTicket({ id: 'V1-902', status: 'closed' })];
-  const step = checkStep({ agent, workDir, otherTickets: async () => others });
+  const step = checkStep({
+    agent,
+    workDir,
+    otherTickets: async () => others,
+    worker: 'sonnet' as const,
+  });
   return { agent, step, context: sampleContext() };
 }
 

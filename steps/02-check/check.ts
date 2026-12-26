@@ -2,7 +2,7 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Agent } from '#contracts/ports/agent.ts';
+import type { Agent, AgentTask, Worker } from '#contracts/ports/agent.ts';
 import type { Ticket } from '#contracts/ports/ticket-source.ts';
 import { askJson, type Check } from '#packages/agent-kit/ask-json.ts';
 import { judgePrompt, scopePrompt } from './prompt.ts';
@@ -14,12 +14,19 @@ export function checkStep(deps: {
   agent: Agent;
   workDir: string;
   otherTickets: () => Promise<Ticket[]>;
+  worker: Worker;
 }): Step {
   async function ask<T>(prompt: string, check: Check<T>): Promise<T> {
     await mkdir(deps.workDir, { recursive: true });
     const cwd = await mkdtemp(path.join(deps.workDir, 'check-'));
     try {
-      const task = { worker: 'sonnet', prompt, cwd, mode: 'read', timeoutMs: TIMEOUT_MS } as const;
+      const task = {
+        worker: deps.worker,
+        prompt,
+        cwd,
+        mode: 'read' as const,
+        timeoutMs: TIMEOUT_MS,
+      } satisfies AgentTask;
       return await askJson(deps.agent, task, check);
     } finally {
       await rm(cwd, { recursive: true, force: true });

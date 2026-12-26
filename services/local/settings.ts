@@ -29,7 +29,13 @@ export type Settings = {
   maxAttempts: number;
   maxFiles: number;
   buildMinutes: number;
-  workers: { builders: Worker[]; visible: Worker; hidden: Worker; reviewers: Worker[] };
+  workers: {
+    builders: Worker[];
+    visible: Worker;
+    hidden: Worker;
+    reviewers: Worker[];
+    reader: Worker;
+  };
   stateDirs: Record<CliWorker, string[]>;
   privateDirs: string[];
   modelHosts: string[];
@@ -65,6 +71,7 @@ export function settings(): Settings {
       visible: 'opus',
       hidden: 'codex',
       reviewers: ['codex', 'glm'],
+      reader: 'sonnet',
     },
     stateDirs: {
       ...{ opus: kiro, sonnet: kiro, glm: kiro, qwen: kiro },
@@ -74,5 +81,5 @@ export function settings(): Settings {
     },
     privateDirs: [...at('.ssh', '.aws', '.config/gcloud', '.gnupg'), dataDir],
     modelHosts,
-  };
+  } satisfies Settings;
 }

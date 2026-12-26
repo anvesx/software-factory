@@ -10,6 +10,7 @@ const good: Settings['workers'] = {
   visible: 'opus',
   hidden: 'codex',
   reviewers: ['codex', 'glm'],
+  reader: 'sonnet',
 };
 const refused = (change: Partial<Settings['workers']>, message: RegExp) =>
   assert.throws(() => checkWorkers({ ...good, ...change }), { name: 'BadWorkers', message });
