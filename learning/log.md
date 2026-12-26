@@ -31,3 +31,6 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A rule that no honest answer can meet teaches the writer to cheat. "Every new test must fail" produced a test with a wrong result | Step 7 asks for at least one failing test, in V1-067 |
 | The runner prints thrown messages inside its report, so an error text can look like a verdict | `packages/test-run/reports.ts` checks the indentation, in V1-066 |
 | A test the builder may not edit must pass every check the build must pass, not only run. Lint and type-check it before approval | Step 7 checks both, in V1-068 |
+| A rule that a late step enforces must also bind the plan. A person approved two plans that no build could follow | Step 6 and step 10 share `isTestFile`, in V1-070 |
+| Advice to a worker must be run before it is given. `assert.doesNotReject(() => call())` still crashes when the call throws at once, so the advice names an `async` function | Step 7's prompt has the working form, in V1-069 |
+| After main is rebased, a worker's branch must be rebased too. If not, the ticket-paths check counts main's own commits as the worker's | Not enforced. Rebase the branch first |
