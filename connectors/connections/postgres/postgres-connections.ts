@@ -1,0 +1,34 @@
+/** The connections store in Postgres using sealed secrets from the vault. */
+
+import type { Pool } from 'pg';
+import type { ConnectionStore } from '#contracts/ports/connections.ts';
+import type { Vault } from '#contracts/ports/vault.ts';
+import { getGitHubApp, saveGitHubApp } from './github-app.ts';
+import { dropGitHub, dropGrant, grant, saveGitHub, saveGrant } from './github-links.ts';
+import { dropPulse, pulseToken, savePulse } from './pulse-links.ts';
+import { complete, of } from './read-connections.ts';
+
+export function postgresConnections({
+  pool,
+  vault,
+  now,
+}: {
+  pool: Pool;
+  vault: Vault;
+  now: () => Date;
+}): ConnectionStore {
+  return {
+    of: (userId) => of(pool, userId),
+    complete: () => complete(pool),
+    savePulse: (userId, link, token) => savePulse(pool, vault, userId, link, token),
+    pulseToken: (userId) => pulseToken(pool, vault, userId),
+    dropPulse: (userId) => dropPulse(pool, userId),
+    saveGitHub: (userId, link) => saveGitHub(pool, userId, link),
+    dropGitHub: (userId) => dropGitHub(pool, userId),
+    saveGrant: (userId, grant) => saveGrant(pool, vault, userId, grant),
+    grant: (userId) => grant(pool, vault, userId, now),
+    dropGrant: (userId) => dropGrant(pool, userId),
+    gitHubApp: () => getGitHubApp(pool, vault),
+    saveGitHubApp: (app) => saveGitHubApp(pool, vault, app),
+  };
+}
