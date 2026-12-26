@@ -21,5 +21,5 @@ function row(state: AppState, ticket: Ticket): string {
 
 export const ticketsView: View = (state) => {
   const rows = state.tickets.map((ticket) => row(state, ticket)).join('');
-  return `<div class="sec"><div class="lab">Tickets</div>${rows || '<p>No tickets</p>'}</div>`;
+  return `<div class="sec"><div class="lab">Tickets · ${state.tickets.length}</div>${rows || '<p>No tickets</p>'}</div>`;
 };
