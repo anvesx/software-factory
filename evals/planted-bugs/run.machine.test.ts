@@ -18,8 +18,8 @@ test('the right change reaches the remote', async () => {
   assert.equal(result.reached, true, result.reason);
 });
 
-test('there are five wrong cases', () => {
-  assert.equal(WRONG_CASES.length, 5);
+test('there are six wrong cases', () => {
+  assert.equal(WRONG_CASES.length, 6);
 });
 
 test('the report fails on a case that got through, on a wrong stopper and on no cases', () => {

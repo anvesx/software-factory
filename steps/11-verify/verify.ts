@@ -6,7 +6,8 @@ import type { Signer } from '#contracts/ports/signer.ts';
 import { freshRunRoom, openRunRoom, setUpRoom } from '#packages/run-rooms/run-rooms.ts';
 import type { Answer, Subject } from './answers.ts';
 import { rules, unchanged } from './git-questions.ts';
-import { fullCheck, hiddenTests, traps, visibleTests } from './test-questions.ts';
+import { hiddenTests } from './hidden-tests.ts';
+import { fullCheck, traps, visibleTests } from './test-questions.ts';
 
 /** The order matters: nothing runs until the rules hold and the runner has proved itself. */
 const GROUPS = [rules, traps, fullCheck, visibleTests, hiddenTests, unchanged];

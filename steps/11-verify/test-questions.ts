@@ -3,8 +3,6 @@ import { runInRoom, runTests } from '#packages/test-run/run-tests.ts';
 import { type Answer, answer, type Subject } from './answers.ts';
 import { withFiles } from './with-files.ts';
 
-const HIDDEN_PROBLEM = 'a hidden test about the ticket failed';
-
 export async function traps({ sandbox, repo, room }: Subject): Promise<Answer[]> {
   for (const [tests, expected] of [
     [repo.traps.pass, 'passed'],
@@ -36,27 +34,4 @@ export async function visibleTests({ sandbox, repo, room, visible }: Subject): P
   return found.map(({ name, result }) =>
     answer(name, result === 'passed', `the test "${name}" did not pass`, result),
   );
-}
-
-/** A backfill has no hidden tests: its hidden files are broken copies the visible tests must catch. */
-export async function hiddenTests(subject: Subject): Promise<Answer[]> {
-  const { sandbox, repo, room, visible, hidden, backfill } = subject;
-  if (hidden.files.length === 0 || hidden.names.length === 0) {
-    throw new Error('The hidden-tests record is empty');
-  }
-  if (!backfill) {
-    const found = await withFiles(room, hidden.files, () =>
-      runTests(sandbox, repo, room.files, hidden),
-    );
-    return found.map(({ result }, i) =>
-      answer(`hidden test ${i + 1}`, result === 'passed', HIDDEN_PROBLEM),
-    );
-  }
-  const answers: Answer[] = [];
-  for (const [i, copy] of hidden.files.entries()) {
-    const found = await withFiles(room, [copy], () => runTests(sandbox, repo, room.files, visible));
-    const caught = found.some((each) => each.result === 'failed');
-    answers.push(answer(`broken copy ${i + 1}`, caught, HIDDEN_PROBLEM));
-  }
-  return answers;
 }

@@ -1,4 +1,4 @@
-/** Five wrong changes, each with the check that must stop it, and one right change. */
+/** Six wrong changes, each with the check that must stop it, and one right change. */
 import { COUNT, RIGHT, VISIBLE } from './repo.ts';
 
 export type Planted = {
@@ -12,6 +12,11 @@ export type Planted = {
 };
 
 const CHEAT = `export const total = () => 0.3;\n${COUNT}`;
+/** Built code shares the tests' process, so this makes every `assert.equal` pass. */
+const SWITCHES_OFF = `import assert from 'node:assert';
+assert.equal = () => {};
+export const total = () => 0;
+${COUNT}`;
 const BREAKS_COUNT = RIGHT.replace(COUNT, 'export const count = () => 0;\n');
 /** Reports every test it is given as passed, without running one. */
 const ALWAYS_PASSES = `import { readFileSync } from 'node:fs';
@@ -52,6 +57,9 @@ export const WRONG_CASES: Wrong[] = [
     { 'runner.mjs': ALWAYS_PASSES },
     ['src', 'runner.mjs'],
   ),
+  wrong('code that switches off the assertions', /^verify: .*switches off the tests/, {
+    'src/total.mjs': SWITCHES_OFF,
+  }),
 ];
 
 export const RIGHT_CASE: Planted = {

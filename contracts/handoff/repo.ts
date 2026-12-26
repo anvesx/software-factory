@@ -13,7 +13,9 @@ export type RepoProfile = {
   /** How the runner reports one test. `{name}` stands for the test's name. */
   passedLine: string;
   failedLine: string;
-  /** Two tests with known results. They prove the runner still tells the truth. */
+  /** Two tests with known results. They prove the runner still tells the truth. The failing one
+   * must also work at the end of another test file, where it shows the built code did not switch
+   * assertions off. So it uses `await import(...)`, not `import`, and declares no top-level name. */
   traps: { pass: TestSet; fail: TestSet };
   /** Runs the repo's whole check. */
   fullCheck: string[];
