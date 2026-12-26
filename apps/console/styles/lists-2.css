@@ -1,0 +1,5 @@
+/* List rows and the empty state. */
+.empty p {
+  color: var(--soft);
+  font-size: 13px;
+}

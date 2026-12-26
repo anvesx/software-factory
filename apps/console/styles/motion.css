@@ -1,0 +1,12 @@
+/* Stills the page for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  #s-flow {
+    display: none;
+  }
+}

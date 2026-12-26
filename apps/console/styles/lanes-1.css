@@ -1,0 +1,77 @@
+/* Lanes, run rows and the gate card. */
+/* right column */
+#right {
+  position: absolute;
+  z-index: 3;
+}
+.rh {
+  position: absolute;
+  left: 14px;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.rh .lab {
+  white-space: nowrap;
+}
+.lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-left: 16px;
+}
+.lane > .dot {
+  position: absolute;
+  left: -3px;
+  top: 9px;
+}
+.lh {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 22px;
+}
+.lh b {
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.lh span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ln {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ln.old {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ln.new {
+  animation: rise 0.4s var(--ease);
+}
+.ln.new2 {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.ln.typing::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--ice);
+  animation: nowp 0.8s steps(2) infinite;
+}

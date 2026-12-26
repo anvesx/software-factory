@@ -1,0 +1,73 @@
+/* Stage tiles and their progress bars. */
+/* tiles */
+.tile {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 11px 7px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(30, 39, 55, 0.8), rgba(14, 19, 28, 0.8));
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 10px 26px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+  transition:
+    transform 0.22s var(--ease),
+    border-color 0.22s,
+    box-shadow 0.3s;
+}
+.tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.tile:active {
+  transform: translateY(0) scale(0.99);
+}
+.t-top,
+.t-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.t-lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--soft);
+}
+.t-lab b {
+  font: 500 10px / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.t-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.t-st b {
+  font: 500 10.5px var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.t-bot {
+  align-items: flex-end;
+}
+.t-num {
+  font: 300 24px / 0.95 var(--sans);
+  font-variant-numeric: tabular-nums;
+}

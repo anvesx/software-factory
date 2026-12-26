@@ -1,0 +1,61 @@
+/* Buttons. */
+.btn {
+  height: 29px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform 0.15s var(--ease),
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.2s;
+}
+.btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+.btn.pri {
+  background: linear-gradient(180deg, #f0f5ff, #c5d8ff);
+  color: #0a1220;
+  border-color: transparent;
+  box-shadow: 0 0 22px rgba(159, 194, 255, 0.28);
+}
+.btn.pri:hover {
+  box-shadow: 0 0 30px rgba(159, 194, 255, 0.5);
+}
+.btn.warm {
+  border-color: rgba(245, 181, 68, 0.5);
+  color: #ffd88a;
+}
+.btn.hot {
+  border-color: rgba(255, 122, 69, 0.5);
+  color: #ffb494;
+}
+.btn.big {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn[aria-disabled="true"]:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.045);
+}
+.btn .ic.lk {
+  opacity: 0.8;
+}

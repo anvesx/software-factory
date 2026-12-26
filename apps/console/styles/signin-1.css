@@ -1,0 +1,77 @@
+/* Sign-in, "the gate": the ring, its labels and the card. */
+/* Sign-in, "the gate". Every rule sits under body.r-sign-in. */
+body.r-sign-in #app.enter #orb {
+  animation: sg-core 0.8s var(--ease) both;
+}
+body.r-sign-in .sg-gate {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* ring */
+body.r-sign-in .sg-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+body.r-sign-in .sg-ticks {
+  stroke: rgba(159, 194, 255, 0.2);
+  stroke-width: 4;
+  stroke-dasharray: 1 9;
+  animation: sg-turn 90s linear infinite;
+}
+body.r-sign-in .sg-outer {
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 1;
+}
+body.r-sign-in .sg-burst {
+  stroke: var(--ice);
+  stroke-width: 2;
+  opacity: 0;
+}
+body.r-sign-in .sg-arc {
+  transition: transform 0.55s var(--ease) 0.3s;
+}
+body.r-sign-in .sg-arc path {
+  stroke-linecap: round;
+}
+body.r-sign-in .sg-band {
+  stroke: rgba(159, 194, 255, 0.11);
+  stroke-width: 11;
+}
+body.r-sign-in .sg-base {
+  stroke: rgba(190, 213, 255, 0.68);
+  stroke-width: 2;
+  stroke-dasharray: 4 7;
+}
+body.r-sign-in .sg-wipe {
+  stroke: #fff;
+  stroke-width: 14;
+  fill: none;
+  stroke-dasharray: 100;
+}
+body.r-sign-in #app.enter .sg-wipe {
+  animation: sg-draw 0.4s var(--ease) both;
+  animation-delay: calc(var(--i) * 0.14s + 0.22s);
+}
+body.r-sign-in .sg-lit {
+  stroke: var(--ice);
+  stroke-width: 3;
+  stroke-dasharray: 100;
+  opacity: 0;
+}
+body.r-sign-in .sg-halo {
+  stroke: var(--ice2);
+  stroke-width: 11;
+  stroke-dasharray: 100;
+  opacity: 0;
+  filter: blur(7px);
+}
+body.r-sign-in .sg-arc.pass .sg-lit {
+  opacity: 1;
+  animation: sg-draw 0.55s var(--ease) both;
+}

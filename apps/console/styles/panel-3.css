@@ -1,0 +1,73 @@
+/* What a run or a decision panel holds. */
+.prow > .ic {
+  color: var(--muted);
+}
+.kv {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 5px 10px;
+  font-size: 12.5px;
+}
+.kv dt {
+  font: 500 9.5px / 1.9 var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kv dd {
+  margin: 0;
+  color: var(--soft);
+}
+.txt {
+  font-size: 13px;
+  color: var(--soft);
+}
+.feed li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.feed li time,
+.feed li > small {
+  font: 500 9.5px / 1.8 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.feed li b {
+  font-weight: 500;
+  color: var(--text);
+}
+.pf {
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font: 500 9.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--line2);
+  color: var(--soft);
+}
+.pill.amber {
+  color: #ffd88a;
+  border-color: rgba(245, 181, 68, 0.5);
+}
+.pill.ember {
+  color: #ffb494;
+  border-color: rgba(255, 122, 69, 0.5);
+}
+.pill.ice {
+  color: var(--ice);
+  border-color: rgba(159, 194, 255, 0.5);
+}

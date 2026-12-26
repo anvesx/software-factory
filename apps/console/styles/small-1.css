@@ -1,0 +1,77 @@
+/* Narrow screens: one column and larger tap targets. */
+body.compact #app {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+  padding: 74px 14px 150px;
+}
+body.compact #top {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+}
+body.compact #orb {
+  position: static;
+  display: block;
+  margin: 4px auto 0;
+}
+body.compact .tile {
+  position: static;
+  width: auto !important;
+  height: 58px !important;
+}
+body.compact #right {
+  margin-top: 22px;
+  min-height: 0;
+  height: auto !important;
+}
+body.compact .rh,
+body.compact .lane,
+body.compact .rrow,
+body.compact .gatecard {
+  position: static;
+  transform: none;
+  top: auto !important;
+  left: auto !important;
+}
+body.compact .rh {
+  margin: 0 0 8px;
+}
+body.compact .lane {
+  margin-bottom: 14px;
+  padding-left: 14px;
+  position: relative;
+}
+body.compact .ln {
+  white-space: normal;
+}
+body.compact .rrow {
+  position: relative;
+  height: auto;
+  min-height: 36px;
+  padding: 6px 0 6px 14px;
+}
+body.compact .rrow .nm {
+  white-space: normal;
+}
+body.compact #left {
+  margin-top: 22px;
+}
+body.compact #panel {
+  position: fixed;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: 82vh;
+  border-radius: 16px 16px 0 0;
+  transform: translateY(104%);
+}
+body.compact #panel.open {
+  transform: none;
+}
+body.compact h1 {
+  font-size: 22px;
+}

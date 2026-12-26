@@ -1,0 +1,73 @@
+/* What a run or a decision panel holds. */
+.xb {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.2s var(--ease);
+}
+.xb:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  transform: rotate(90deg);
+}
+.pb {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 20px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+div.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+}
+div.big b {
+  font: 300 36px / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+div.big span {
+  font-size: 13px;
+  color: var(--soft);
+}
+div.big em {
+  margin-left: auto;
+  font: 500 10.5px var(--mono);
+  font-style: normal;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.sec {
+  margin-top: 18px;
+}
+.sec > .lab {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line);
+}
+.card {
+  padding: 10px 11px 8px;
+  background: rgba(24, 31, 44, 0.9);
+}

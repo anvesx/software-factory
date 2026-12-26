@@ -1,0 +1,73 @@
+/* Sign-in, "the gate": the ring, its labels and the card. */
+body.r-sign-in.compact .sg-checks {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  margin: 0 auto;
+}
+body.r-sign-in.compact .sg-ck {
+  position: relative;
+  transform: none;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: start;
+  text-align: left;
+  gap: 10px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--line);
+}
+body.r-sign-in.compact .sg-res {
+  font-size: 13px;
+  line-height: 20px;
+}
+body.r-sign-in.compact .sg-body {
+  position: static;
+  padding: 18px 0 0;
+}
+body.r-sign-in.compact .sg h1 {
+  font-size: 24px;
+}
+body.r-sign-in.compact .sg-act {
+  align-self: stretch;
+}
+body.r-sign-in.compact .sg-go {
+  width: 100%;
+  min-width: 0;
+}
+body.r-sign-in.compact .sg-roles {
+  margin-top: 22px;
+}
+body.r-sign-in.compact .sg-role {
+  padding: 7px 12px 6px;
+}
+@keyframes sg-core {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sg-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sg-scan {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes sg-on {
+  from {
+    opacity: 0;
+  }
+}

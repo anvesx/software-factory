@@ -1,0 +1,76 @@
+/* Sign-in, "the gate": the ring, its labels and the card. */
+body.r-sign-in .sg-arc.pass .sg-halo {
+  opacity: 0.75;
+  animation: sg-draw 0.55s var(--ease) both;
+}
+body.r-sign-in .sg-scan {
+  stroke: var(--ice);
+  stroke-width: 2.5;
+  stroke-dasharray: 16 116;
+  opacity: 0;
+}
+body.r-sign-in .sg-arc.next .sg-scan {
+  opacity: 0.85;
+  animation: sg-scan 0.62s linear infinite;
+}
+body.r-sign-in .sg-arc.next .sg-base {
+  stroke: rgba(220, 232, 255, 0.75);
+}
+body.r-sign-in .sg-arc.fail .sg-base {
+  opacity: 0;
+}
+body.r-sign-in .sg-arc.fail .sg-lit {
+  stroke: var(--ember);
+  stroke-dasharray: 20 6 17 14 17 6 20;
+  opacity: 1;
+  animation: sg-on 0.4s var(--ease) both;
+}
+body.r-sign-in .sg-arc.fail .sg-halo {
+  stroke: var(--ember);
+  stroke-dasharray: 20 6 17 14 17 6 20;
+  opacity: 0.7;
+  animation: sg-on 0.4s var(--ease) both;
+}
+body.r-sign-in .sg-lead {
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1;
+  transition: stroke 0.3s;
+}
+body.r-sign-in .sg-node {
+  fill: #0b111b;
+  stroke: rgba(159, 194, 255, 0.45);
+  stroke-width: 1;
+}
+body.r-sign-in .sg-arc.pass .sg-lead {
+  stroke: rgba(220, 232, 255, 0.55);
+}
+body.r-sign-in .sg-arc.pass .sg-node {
+  fill: var(--ice);
+  stroke: var(--ice);
+}
+body.r-sign-in .sg-arc.fail .sg-lead {
+  stroke: rgba(255, 122, 69, 0.65);
+}
+body.r-sign-in .sg-arc.fail .sg-node {
+  fill: var(--ember);
+  stroke: var(--ember);
+}
+body.r-sign-in .sg.expired .sg-base {
+  stroke: rgba(245, 181, 68, 0.5);
+}
+body.r-sign-in .sg.bad .sg-ring {
+  animation: sg-shake 0.5s ease-in-out both;
+}
+body.r-sign-in #app.enter .sg.bad .sg-ring {
+  animation-delay: 0.95s;
+}
+body.r-sign-in #app.enter .sg .sg-arc.pass .sg-lit,
+body.r-sign-in #app.enter .sg .sg-arc.pass .sg-halo,
+body.r-sign-in #app.enter .sg-arc.fail .sg-lit,
+body.r-sign-in #app.enter .sg-arc.fail .sg-halo {
+  animation-delay: 0.8s;
+}
+/* open: the ring flashes, swells and its four leaves part */
+body.r-sign-in .sg.ok .sg-ring {
+  animation: sg-open 1s var(--ease) both;
+}

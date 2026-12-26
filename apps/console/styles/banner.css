@@ -1,0 +1,19 @@
+/* The notice that shows a refusal. */
+#banner {
+  position: absolute;
+  z-index: 12;
+  top: 20px;
+  left: 400px;
+  right: 628px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  color: #ffe3ae;
+  border-color: rgba(245, 181, 68, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#banner[hidden] {
+  display: none;
+}

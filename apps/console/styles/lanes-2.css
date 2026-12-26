@@ -1,0 +1,71 @@
+/* Lanes, run rows and the gate card. */
+.ln .k {
+  font: 500 9.5px var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 7px;
+}
+.ln.k-pass .k {
+  color: var(--ice2);
+}
+.ln.k-fail .k,
+.ln.k-fail {
+  color: #ffb494;
+}
+.ln.k-you .k {
+  color: var(--amber);
+}
+.ln.k-you {
+  color: #ffe3ae;
+}
+.tk {
+  font: 500 9px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 5px;
+  margin-left: 6px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30px;
+  padding-left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  transition:
+    background 0.2s,
+    transform 0.2s var(--ease);
+}
+.rrow:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(3px);
+}
+.rrow > .dot {
+  position: absolute;
+  left: -3px;
+}
+.rrow .nm {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
