@@ -1,0 +1,62 @@
+/** Every call fails with a GitHubRefused that says what to do and holds no secret. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { inspect } from 'node:util';
+import { type GitHubAccount, GitHubRefused } from '#contracts/ports/github-account.ts';
+import { app, clock, connected, link } from './fixtures.ts';
+import { gitHubAccount } from './github-app.ts';
+
+const grant = { token: 'ghu_PERSON', expiresAt: '2026-05-01T18:00:00.000Z' };
+const attempt = { code: 'CODE-ONCE', verifier: 'VERIFIER-ONLY', callback: 'http://localhost/cb' };
+const calls: Record<string, (account: GitHubAccount) => Promise<unknown>> = {
+  createApp: (account) => account.createApp('CODE-ONCE'),
+  finishSignIn: (account) => account.finishSignIn(app, attempt),
+  repos: (account) => account.repos(grant),
+  repoToken: (account) => account.repoToken(app, link('site', 11)),
+};
+const SECRETS = /CODE-ONCE|VERIFIER-ONLY|ghu_PERSON|CLIENT-SECRET|PRIVATE KEY|eyJ/;
+
+function refusal(expected: RegExp) {
+  return (error: unknown) => {
+    assert.ok(error instanceof GitHubRefused, inspect(error));
+    assert.match(error.message, expected);
+    assert.doesNotMatch(inspect(error, { depth: 9, showHidden: true }), SECRETS);
+    assert.ok(error.message.length < 500, 'a whole page of HTML is cut off');
+    return true;
+  };
+}
+
+for (const [name, call] of Object.entries(calls)) {
+  for (const status of [401, 403, 500]) {
+    test(`${name}: GitHub answers ${status} and repeats what we sent`, async (t) => {
+      const { account } = await connected(t, () => ({ login, body, path }) => {
+        const message = `${path} ${login} ${JSON.stringify(body)} ${'x'.repeat(900)}`;
+        return { status, json: { message } };
+      });
+      await assert.rejects(call(account), refusal(new RegExp(String(status))));
+    });
+  }
+
+  test(`${name}: a page that is not JSON`, async (t) => {
+    const { account } = await connected(t, () => () => ({ json: '<html>Down for maintenance' }));
+    await assert.rejects(call(account), refusal(/GitHub/));
+  });
+
+  test(`${name}: an answer without the fields we need`, async (t) => {
+    const { account } = await connected(t, () => () => ({ json: {} }));
+    await assert.rejects(call(account), refusal(/GitHub/));
+  });
+
+  test(`${name}: GitHub cannot be reached`, async () => {
+    const closed = 'http://127.0.0.1:9';
+    const account = gitHubAccount({ now: clock().now, apiUrl: closed, webUrl: closed });
+    await assert.rejects(call(account), refusal(/reach/i));
+  });
+}
+
+test('a broken App key is refused without showing it', async (t) => {
+  const { account, asked } = await connected(t, () => () => undefined);
+  const broken = { ...app, privateKey: '-----BEGIN RSA PRIVATE KEY-----\nCODE-ONCE\n' };
+  await assert.rejects(account.repoToken(broken, link('site', 11)), refusal(/key/i));
+  assert.equal(asked.length, 0);
+});
