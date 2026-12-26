@@ -20,7 +20,8 @@ async function substitute(w: World) {
   await other.write([{ path: 'a.txt', content: 'unapproved replacement\n' }]);
   const head = await other.commit('Substitute the change');
   await other.git('push', '-q', '--force', w.url, `${head}:refs/heads/${BRANCH}`);
-  const record = { number: 1, url: 'local/1', headCommit: head, patchId: w.patch.patchId };
+  const { base, patchId } = w.patch;
+  const record = { number: 1, url: 'local/1', headCommit: head, base, patchId };
   await w.evidence.add('pull-request', record);
   return head;
 }
@@ -64,7 +65,8 @@ test('a change replayed on a newer main merges once the branch holds it', async 
   const passed = { runId: 'run-1', base: next.base, tree: next.tree, passed: true };
   await w.evidence.add('verify-result', await w.deps.signer.sign(passed));
   await w.room.git('push', '-q', '--force', w.url, `${next.commit}:refs/heads/${BRANCH}`);
-  const record = { number: 1, url: 'local/1', headCommit: next.commit, patchId: next.patchId };
+  const { commit: headCommit, base, patchId } = next;
+  const record = { number: 1, url: 'local/1', headCommit, base, patchId };
   await w.evidence.add('pull-request', record);
   assert.equal((await step(w.context)).kind, 'done');
   assert.equal(await inRemote(w.url, 'rev-parse', 'main^{tree}'), next.tree);

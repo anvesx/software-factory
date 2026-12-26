@@ -49,7 +49,8 @@ export function openPrStep(deps: {
     if (!approval) throw new MissingEvidence('No valid plan-approval for this plan');
     const patch = await verifiedPatch(proof);
     if (!patch) throw new MissingEvidence('No passed verify-result for this patch');
-    if ((await evidence.latest('pull-request'))?.patchId === patch.patchId) {
+    const held = await evidence.latest('pull-request');
+    if (held?.patchId === patch.patchId && held.base === patch.base) {
       return { kind: 'done', note: 'The pull request already holds this patch' };
     }
 
@@ -71,7 +72,7 @@ export function openPrStep(deps: {
     const text = pullRequestText({ ticket, approval, patch, changes, checks, plan });
     const opened = await deps.codeHost.openPullRequest({ branch, ...text });
     const { number, url } = opened;
-    const record = { number, url, headCommit: commit, patchId: patch.patchId };
+    const record = { number, url, headCommit: commit, base: patch.base, patchId: patch.patchId };
     await evidence.add('pull-request', record);
     return { kind: 'done', note: `Pull request ${number} holds the change` };
   };

@@ -28,7 +28,13 @@ export async function scene(answers: string[], change = 'export const total = 2;
   await evidence.add('patch', patch);
   await evidence.add('plan', { summary: 'Raise the total', steps: ['Edit'], paths: ['src'] });
   const url = path.join(workDir, 'pr');
-  await evidence.add('pull-request', { number: 7, url, headCommit: commit, patchId: 'p1' });
+  await evidence.add('pull-request', {
+    number: 7,
+    url,
+    headCommit: commit,
+    base: remote.commit,
+    patchId: 'p1',
+  });
   const comments: string[] = [];
   const unused = () => Promise.reject(new Error('The review only comments'));
   const codeHost: CodeHost = {

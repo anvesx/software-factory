@@ -41,7 +41,7 @@ export async function world(omit?: EvidenceKind) {
   await evidence.add('patch', patch);
   const passed = { runId: 'run-1', base, tree: patch.tree, passed: true };
   await evidence.add('verify-result', await signer.sign(passed));
-  const pr = { number: 1, url: 'local/1', headCommit: commit, patchId: id };
+  const pr = { number: 1, url: 'local/1', headCommit: commit, base, patchId: id };
   await evidence.add('pull-request', pr);
   await evidence.add('merge-approval', await signer.sign({ ...who, patchId: id }));
   const index = evidence.records.findIndex((record) => record.kind === omit);

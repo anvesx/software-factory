@@ -36,7 +36,14 @@ export type EvidenceMap = {
   patch: Patch;
   'verify-result': SignedRecord<VerifyResult>;
   checks: CheckResult[];
-  'pull-request': { number: number; url: string; headCommit: string; patchId: string };
+  /** `base` is the main commit the pushed change sits on. */
+  'pull-request': {
+    number: number;
+    url: string;
+    headCommit: string;
+    base: string;
+    patchId: string;
+  };
   review: { worker: string; patchId: string; blocks: boolean; findings: string[] };
   'merge-approval': SignedRecord<MergeApproval>;
   /** What the last failed check told the builder. Names and categories only. */

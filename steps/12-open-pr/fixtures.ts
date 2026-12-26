@@ -42,8 +42,8 @@ export async function setUp(title = 'Fix the total', onCommit: () => void = () =
     await evidence.add('patch', made);
     return made;
   }
-  async function verify(tree: string, passed = true) {
-    const result = { runId: 'run-1', base: remote.commit, tree, passed };
+  async function verify(tree: string, passed = true, base = remote.commit) {
+    const result = { runId: 'run-1', base, tree, passed };
     await evidence.add('verify-result', await signer.sign(result));
   }
   async function approve() {

@@ -23,14 +23,14 @@ async function watch(files: Record<string, string>, setup = ['true'], sandbox = 
   } as Partial<TicketSource> as TicketSource;
   const evidence = new MemoryEvidence();
   await evidence.add('merge', { commit });
-  await evidence.add('pull-request', { number: 7, url: 'u', headCommit: commit, patchId: 'p' });
+  const pull = { number: 7, url: 'u', headCommit: commit, base: commit, patchId: 'p' };
+  await evidence.add('pull-request', pull);
   const visible = { path: 'a.test.mjs', content: testFile('adds') };
   await evidence.add('visible-tests', { worker: 'w', files: [visible], names: ['adds'] });
   const step = watchStep({ sandbox, codeHost, tickets, workDir: await tempDir() });
   const context = sampleContext({ repo: sampleRepo({ remoteUrl: url, setup }), evidence });
   return { result: await step(context), comments };
 }
-
 function assertBothName(comments: string[], command: RegExp) {
   const places = comments.map((each) => each.slice(0, each.indexOf(':')));
   assert.deepEqual(places, ['ticket V1-900', 'pr 7']);
