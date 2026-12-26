@@ -13,7 +13,13 @@ const real = (folders: string[]) => Promise.all(folders.map((folder) => realpath
 export function localLock({ doorPort, privateDirs, homeDir }: Options): Sandbox {
   const { PATH = '/usr/bin:/bin', LANG = 'en_US.UTF-8' } = process.env;
   const door = `http://localhost:${doorPort}`;
-  const proxies = { HTTPS_PROXY: door, HTTP_PROXY: door, ALL_PROXY: door };
+  // The lock shuts the Mac's certificate service, so programs need the certificate file named.
+  const doorEnv = {
+    HTTPS_PROXY: door,
+    HTTP_PROXY: door,
+    ALL_PROXY: door,
+    SSL_CERT_FILE: '/etc/ssl/cert.pem',
+  };
 
   async function run(request: SandboxCommand) {
     const { command, args, cwd, writable, network, timeoutMs } = request;
@@ -26,7 +32,7 @@ export function localLock({ doorPort, privateDirs, homeDir }: Options): Sandbox 
         privateDirs: await real(privateDirs),
         doorPort: open ? doorPort : null,
       });
-      const env = { PATH, LANG, HOME: homeDir, TMPDIR: temp, ...(open ? proxies : {}) };
+      const env = { PATH, LANG, HOME: homeDir, TMPDIR: temp, ...(open ? doorEnv : {}) };
       const locked = ['-p', profile, '--', command, ...args];
       return await runGroup('/usr/bin/sandbox-exec', locked, { cwd, env, timeoutMs });
     } finally {

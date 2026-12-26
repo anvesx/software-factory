@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { tempDir } from '#packages/test-kit/repo.ts';
-import { dial, listen, run } from './probe.ts';
+import { dial, listen, run, sh } from './probe.ts';
 
 test('with no network a command cannot reach a server that the door setting reaches', async () => {
   const cwd = await tempDir();
@@ -55,4 +55,12 @@ test('the proxy names point at the door only when the door is open', async () =>
     assert.match(open, new RegExp(`^${name}=http://localhost:4100$`, 'm'));
   }
   assert.doesNotMatch((await run(env)).output, /PROXY/);
+});
+
+test('a command is told where the certificates are only when the door is open', async () => {
+  const cwd = await tempDir();
+  const script = 'echo "$SSL_CERT_FILE"; grep -c "BEGIN CERTIFICATE" "$SSL_CERT_FILE"';
+  const open = await run({ cwd, network: 'model-door', ...sh(script) });
+  assert.match(open.output, /^\/etc\/ssl\/cert\.pem\n[1-9]\d*\n$/);
+  assert.equal((await run({ cwd, ...sh('echo "$SSL_CERT_FILE"') })).output, '\n');
 });
