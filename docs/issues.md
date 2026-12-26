@@ -20,3 +20,6 @@
 | 16 | V1-029, V1-031 | After main moved, a checked change was never pushed again, and its run would stop at the merge | Step 12 compared only the change's fingerprint. A change keeps its fingerprint when it moves onto a new main | V1-061 |
 | 17 | V1-024, live run of V1-043 | The run failed because two new tests already passed | The rule was right. The writer was never told how to test what must not happen | V1-062 |
 | 18 | V1-024, live run of V1-045 | The run failed because 5 tests passed against every broken copy | The writer could send 4 copies for 9 examples, and its second try did not show its first answer | V1-062 |
+| 19 | V1-024, second live run of V1-045 | The run failed because no new test ran, three times in a row | The writer was told `not-run` and never saw the error of the test runner | V1-063 |
+| 20 | V1-022, live runs | The log shows about 100 refused addresses, such as `registry.npmjs.org` | Agent programs look for updates and helpers. The door refuses everything but the model addresses | None needed. The refusals show that the lock works |
+| 21 | Merging by script | Two tickets were marked closed after their gate had refused them | The merge script ended with success when a gate failed | Fixed by hand. Close a ticket only after its merge is in the history |

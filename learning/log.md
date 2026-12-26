@@ -18,3 +18,5 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A strict check needs a prompt that says how to pass it. The first two live runs failed on a rule the writers had not been told | The prompt in `steps/07-specify` now says it, in V1-062 |
 | A second try is wasted when the writer cannot see its first answer | `askJson` shows the refused answer, in V1-062 |
 | A ticket that adds a required field to a contract must name every folder that builds that record | Caught by the `paths` gate. The ticket writer widens the paths, never the builder |
+| A refusal must carry the evidence. "Not run" three times taught the writer nothing | Step 7 shows the output of the test runner, in V1-063 |
+| A script that reports success after a refusal will close work that never landed | Not enforced. Look for the merge in the history before closing a ticket |
