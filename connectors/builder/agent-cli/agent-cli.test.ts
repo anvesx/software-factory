@@ -9,6 +9,7 @@ test('each worker gets its own command and model name', () => {
     command: 'kiro-cli',
     args: ['chat', '--no-interactive', '--trust-all-tools', '--model', model, 'p'],
   });
+  assert.deepEqual(commandFor('opus', 'p'), kiro('claude-opus-5.5'));
   assert.deepEqual(commandFor('sonnet', 'p'), kiro('claude-sonnet-5.6'));
   assert.deepEqual(commandFor('glm', 'p'), kiro('glm-5'));
   assert.deepEqual(commandFor('qwen', 'p'), kiro('qwen3-coder-next'));

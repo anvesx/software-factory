@@ -1,4 +1,4 @@
-/** One `Agent` over five workers: each is a command line tool run inside the sandbox. */
+/** One `Agent` over six workers: each is a command line tool run inside the sandbox. */
 import { type Agent, AgentFailed, type Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
 import { answerIn } from './answer.ts';
@@ -11,6 +11,7 @@ const kiro = (model: string, prompt: string): Command => ({
 });
 
 const COMMANDS: Record<Worker, (prompt: string) => Command> = {
+  opus: (prompt) => kiro('claude-opus-5.5', prompt),
   sonnet: (prompt) => kiro('claude-sonnet-5.6', prompt),
   glm: (prompt) => kiro('glm-5', prompt),
   qwen: (prompt) => kiro('qwen3-coder-next', prompt),

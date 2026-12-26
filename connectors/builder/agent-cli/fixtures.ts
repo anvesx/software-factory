@@ -6,6 +6,7 @@ import { FakeSandbox } from '#packages/test-kit/fakes.ts';
 import { agentCli } from './agent-cli.ts';
 
 export const stateDirs = {
+  opus: ['/kiro'],
   sonnet: ['/kiro'],
   glm: ['/kiro'],
   qwen: ['/kiro'],

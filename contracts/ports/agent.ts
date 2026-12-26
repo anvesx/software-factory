@@ -1,6 +1,6 @@
 /** A coding agent that starts fresh each time and knows only the prompt and the folder it is given. */
 
-export const WORKERS = ['sonnet', 'codex', 'glm', 'qwen', 'gemini'] as const;
+export const WORKERS = ['opus', 'sonnet', 'codex', 'glm', 'qwen', 'gemini'] as const;
 export type Worker = (typeof WORKERS)[number];
 
 export type AgentTask = {

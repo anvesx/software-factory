@@ -9,7 +9,7 @@ const skip = process.env.FACTORY_LIVE === '1' ? false : 'set FACTORY_LIVE=1 to a
 
 test('a real worker answers with one word', { skip }, async () => {
   const kiro = [`${homedir()}/.kiro`];
-  const stateDirs = { sonnet: kiro, glm: kiro, qwen: kiro, codex: [], gemini: [] };
+  const stateDirs = { opus: kiro, sonnet: kiro, glm: kiro, qwen: kiro, codex: [], gemini: [] };
   const agent = agentCli({ sandbox: openSandbox(), stateDirs, now: Date.now });
   const answer = await agent.ask({
     worker: 'glm',

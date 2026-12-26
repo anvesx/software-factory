@@ -3,6 +3,7 @@ import { access } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { startModelDoor } from '#services/model-door/model-door.ts';
+import { checkWorkers } from './check-workers.ts';
 import { openDatabase } from './database.ts';
 import { type Choices, makeFolders, makeParts } from './parts.ts';
 import { startRunner } from './runner.ts';
@@ -19,6 +20,7 @@ export async function up(settings: Settings, choices: Choices = {}) {
     for (const close of closers.splice(0).reverse()) await close();
   };
   try {
+    checkWorkers(settings.workers);
     await access(fileURLToPath(settings.repo.remoteUrl)).catch(() => {
       throw new StartFailed('There is no local remote yet: run pnpm factory remote first.');
     });

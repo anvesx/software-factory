@@ -55,13 +55,13 @@ export function settings(): Settings {
     maxFiles: 10,
     buildMinutes: 30,
     workers: {
-      builders: ['sonnet', 'glm', 'codex'],
-      visible: 'glm',
+      builders: ['sonnet', 'glm', 'sonnet'],
+      visible: 'opus',
       hidden: 'codex',
       reviewers: ['codex', 'glm'],
     },
     stateDirs: {
-      ...{ sonnet: kiro, glm: kiro, qwen: kiro },
+      ...{ opus: kiro, sonnet: kiro, glm: kiro, qwen: kiro },
       codex: at('.codex'),
       // Not used: it signs in through the Mac keychain, which the lock keeps shut.
       gemini: [],
