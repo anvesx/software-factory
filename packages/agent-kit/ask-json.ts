@@ -8,11 +8,18 @@ const MOST_SHOWN = 20_000;
 /** Returns the typed answer, or throws an `Error` whose message tells the agent what to fix. */
 export type Check<T> = (value: unknown) => T | Promise<T>;
 
+// A code snippet before the answer has braces too, so each `{` gets a turn.
 function readJson(text: string): unknown {
-  const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
-  if (start < 0 || end < start) throw new Error('The answer holds no JSON object');
-  return JSON.parse(text.slice(start, end + 1));
+  let failure: unknown;
+  for (let at = text.indexOf('{'); at >= 0 && at < end; at = text.indexOf('{', at + 1)) {
+    try {
+      return JSON.parse(text.slice(at, end + 1));
+    } catch (error) {
+      failure ??= error;
+    }
+  }
+  throw failure ?? new Error('The answer holds no JSON object');
 }
 
 export async function askJson<T>(agent: Agent, task: AgentTask, check: Check<T>): Promise<T> {
