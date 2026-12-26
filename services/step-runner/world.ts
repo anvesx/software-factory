@@ -1,4 +1,5 @@
 /** A small factory in memory for the runner's tests: real store, tiny steps, a ticket source. */
+
 import type { Run } from '#contracts/handoff/run.ts';
 import type { Step, StepResult } from '#contracts/handoff/step.ts';
 import type { TicketSource } from '#contracts/ports/ticket-source.ts';
@@ -14,6 +15,21 @@ export const answer =
   async () =>
     result;
 
+/** Every state's step: `received` screens, the others just finish, and `steps` wins. */
+export function stepsWith(
+  steps: Partial<Record<RunState, Step>> = {},
+): Record<RunState, Step | null> {
+  const screen: Step = async ({ ticket, evidence }) => {
+    await evidence.add('screen-result', { textHash: ticketHash(ticket) });
+    return { kind: 'done', note: 'screened' };
+  };
+  const all = Object.fromEntries(
+    RUN_STATES.map((s) => [s, s === 'closed' ? null : s === 'received' ? screen : done]),
+  ) as Record<RunState, Step | null>;
+
+  return { ...all, ...steps };
+}
+
 export async function world(
   state: RunState,
   steps: Partial<Record<RunState, Step>> = {},
@@ -28,13 +44,6 @@ export async function world(
     comment: async (_id, author, text) => void comments.push(`${author}: ${text}`),
     close: async () => {},
   };
-  const screen: Step = async ({ ticket, evidence }) => {
-    await evidence.add('screen-result', { textHash: ticketHash(ticket) });
-    return { kind: 'done', note: 'screened' };
-  };
-  const all = Object.fromEntries(
-    RUN_STATES.map((s) => [s, s === 'closed' ? null : s === 'received' ? screen : done]),
-  ) as Record<RunState, Step | null>;
   const open = async (over: Partial<Run>) => {
     const run = await store.create(sampleRun({ state, attempt, ...over }));
     if (state !== 'received') {
@@ -45,11 +54,9 @@ export async function world(
   const run = await open({});
   const runner = stepRunner({
     store,
-    tickets,
-    repo: sampleRepo(),
     customerId: 'devx',
-    steps: { ...all, ...steps },
     maxAttempts: 3,
+    world: async () => ({ tickets, repo: sampleRepo(), steps: stepsWith(steps) }),
   });
   const turn = async () => {
     await runner.tick();

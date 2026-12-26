@@ -8,9 +8,10 @@ import { withStages } from './timeline.ts';
 
 /** `Run` has no requester, so starting a run saves one event under the person's name. */
 export const STARTED = 'Run started';
+export const ASSIGNED = 'Started because the card was assigned';
 
 function requesterIn(events: RunEvent[]): string | undefined {
-  return events.find((e) => e.note === STARTED && e.from === e.to)?.actor;
+  return events.find((e) => (e.note === STARTED || e.note === ASSIGNED) && e.from === e.to)?.actor;
 }
 
 function statusOf({ state, waitingFor }: Run): RunStatus {
@@ -20,9 +21,9 @@ function statusOf({ state, waitingFor }: Run): RunStatus {
   return state === 'closed' ? 'done' : 'working';
 }
 
-export async function summarize(store: RunStore, tickets: TicketSource, run: Run) {
+export async function summarize(store: RunStore, tickets: TicketSource | null, run: Run) {
   // A missing or unreadable ticket, or a source that is down, must not hide the runs.
-  const ticket = await tickets.get(run.ticketId).catch(() => undefined);
+  const ticket = tickets ? await tickets.get(run.ticketId).catch(() => undefined) : undefined;
   const events = await store.events(run.id);
   const moments = withStages(events);
   const summary: RunSummary = {

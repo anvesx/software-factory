@@ -4,35 +4,38 @@ import type { Run } from '#contracts/handoff/run.ts';
 import type { Step } from '#contracts/handoff/step.ts';
 import { type RunStore, StaleRun } from '#contracts/ports/run-store.ts';
 import type { TicketSource } from '#contracts/ports/ticket-source.ts';
-import { isRunState, type RunState } from '#contracts/run-states/states.ts';
+import { isFinal, isRunState, type RunState } from '#contracts/run-states/states.ts';
 import { moveRun } from '#packages/run-moves/move.ts';
 import { applyResult } from './apply-result.ts';
 import { runStep } from './run-step.ts';
 
 export type RunnerDeps = {
   store: RunStore;
-  tickets: TicketSource;
-  repo: RepoProfile;
   customerId: string;
-  steps: Record<RunState, Step | null>;
   maxAttempts: number;
+  world: (
+    run: Run,
+  ) => Promise<{ tickets: TicketSource; repo: RepoProfile; steps: Record<RunState, Step | null> }>;
 };
 
 export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): Promise<void> } {
-  const { store, tickets, repo, customerId, steps } = deps;
+  const { store, customerId, maxAttempts, world } = deps;
   const busy = new Map<string, Promise<void>>();
-
-  const stepFor = (run: Run): Step | null =>
-    isRunState(run.state) && (run.waitingFor === null || run.waitingFor === 'slot')
-      ? steps[run.state]
-      : null;
 
   async function advance(runId: string): Promise<void> {
     // Read again: the listed copy may be older than a step that has just finished.
     const run = await store.get(runId);
-    const step = run && stepFor(run);
-    if (!run || !step) return;
+    if (!run) return;
+
+    // Nothing to do for a run that has ended, stands aside or waits for a person.
+    if (!isRunState(run.state) || isFinal(run.state)) return;
+    if (run.waitingFor !== null && run.waitingFor !== 'slot') return;
+
     try {
+      const { tickets, repo, steps } = await world(run);
+      const step = steps[run.state] ?? null;
+      if (!step) return;
+
       const context = {
         run,
         ticket: await tickets.get(run.ticketId),
@@ -40,7 +43,7 @@ export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): P
         evidence: store.evidence(run),
       };
       const result = await runStep(step, context);
-      await applyResult(deps, run, result);
+      await applyResult({ store, tickets, maxAttempts }, run, result);
     } catch (error) {
       if (error instanceof StaleRun) throw error;
       const note = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
@@ -56,7 +59,7 @@ export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): P
   return {
     async tick() {
       for (const run of await store.list(customerId)) {
-        if (busy.has(run.id) || !stepFor(run)) continue;
+        if (busy.has(run.id)) continue;
         const work = advance(run.id).catch(report);
         busy.set(
           run.id,

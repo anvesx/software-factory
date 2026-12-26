@@ -26,7 +26,8 @@ export function steps(parts: Parts): Record<RunState, Step | null> {
   const release = { codeHost, signer, workDir };
   return {
     received: screenStep({
-      requesters: settings.people.filter((p) => p.role !== 'viewer').map((p) => p.email),
+      requesters: async () =>
+        settings.people.filter((p) => p.role !== 'viewer').map((p) => p.email),
       filter: parts.filter,
     }),
     screened: checkStep({ agent, workDir, otherTickets: () => tickets.list() }),

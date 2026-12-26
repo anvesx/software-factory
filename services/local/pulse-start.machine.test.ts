@@ -11,11 +11,14 @@ const me: Me = { id: 'ana', email: 'ana@factory.local', name: 'Ana', role: 'owne
 async function setup(t: TestContext, cards: Parameters<typeof connect>[1]) {
   const store = new MemoryRunStore();
   const pulse = await connect(t, cards);
+  const worldFor = async () => ({
+    tickets: pulse.source,
+    repo: { name: 'factory' },
+  });
   const deps = {
     store,
-    tickets: pulse.source,
+    worldFor,
     customerId: 'devx',
-    repo: { name: 'factory' },
     newId: () => 'run-1',
     factoryVersion: 'abc123',
   };
@@ -31,7 +34,7 @@ test('a card waits for its open blocker, and starts once the blocker is done', a
   await assert.rejects(start('A-1'), /A-1 waits for A-2/);
   assert.deepEqual(await runs(), []);
   await pulse.source.close('A-2');
-  assert.equal((await start('A-1')).ticketId, 'A-1');
+  assert.equal((await start('A-1')).run.ticketId, 'A-1');
 });
 
 test('no run starts from a broken card, a card in progress, or a silent Pulse', async (t) => {
