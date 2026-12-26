@@ -9,7 +9,7 @@ const SECRET = 'sk-hidden-123';
 const filter: TextFilter = {
   check: async (text) => (text.includes(SECRET) ? [{ rule: 'api-key', excerpt: SECRET }] : []),
 };
-const step = screenStep({ requesters: ['Asha@Example.com'], filter });
+const step = screenStep({ requesters: async () => ['Asha@Example.com'], filter });
 
 test('a listed requester with clean text passes, and the record holds the ticket hash', async () => {
   const context = sampleContext({ ticket: sampleTicket({ requester: 'ASHA@example.com' }) });
@@ -43,4 +43,13 @@ test('a second run adds nothing', async () => {
   await step(context);
   assert.equal((await step(context)).kind, 'done');
   assert.equal((await context.evidence.all('screen-result')).length, 1);
+});
+
+test('a requester removed between two runs is refused in the second', async () => {
+  let people = ['asha@example.com'];
+  const live = screenStep({ requesters: async () => people, filter });
+  const ticket = sampleTicket({ requester: 'asha@example.com' });
+  assert.equal((await live(sampleContext({ ticket }))).kind, 'done');
+  people = [];
+  assert.equal((await live(sampleContext({ ticket }))).kind, 'failed');
 });

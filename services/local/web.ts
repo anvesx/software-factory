@@ -31,11 +31,14 @@ export async function webServer(parts: Parts, origin: string) {
   const { settings, store, tickets, signer, customerId, now } = parts;
   const { sourceDir, people, repo } = settings;
   const version = await git(['rev-parse', '--short', 'HEAD'], sourceDir);
+  const worldFor = async () => ({
+    tickets,
+    repo: { name: repo.name },
+  });
   const runs = runRoutes({
     store,
-    tickets,
+    worldFor,
     customerId,
-    repo,
     diffOf: diffFrom(parts.workDir),
     newId: () => randomBytes(6).toString('hex'),
     factoryVersion: version.trim(),

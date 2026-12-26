@@ -3,11 +3,12 @@ import type { Step } from '#contracts/handoff/step.ts';
 import type { TextFilter } from '#contracts/ports/text-filter.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 
-export function screenStep(deps: { requesters: readonly string[]; filter: TextFilter }): Step {
-  const listed = new Set(deps.requesters.map((email) => email.toLowerCase()));
-
+export function screenStep(deps: {
+  requesters: () => Promise<readonly string[]>;
+  filter: TextFilter;
+}): Step {
   return async ({ ticket, evidence }) => {
-    // `Run` holds no requester, so only the ticket's can be checked here.
+    const listed = new Set((await deps.requesters()).map((email) => email.toLowerCase()));
     if (!listed.has(ticket.requester.toLowerCase())) {
       return { kind: 'failed', reason: `${ticket.requester} may not start work` };
     }
