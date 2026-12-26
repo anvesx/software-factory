@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { start } from './test-server.ts';
+
+test('the console files are served, and TypeScript arrives as JavaScript', async (t) => {
+  const { send } = await start(t);
+  const page = await send('GET', '/');
+  assert.equal(page.text, '<h1>console</h1>');
+  assert.match(String(page.headers['content-type']), /^text\/html/);
+  const script = await send('GET', '/view.ts');
+  assert.match(String(script.headers['content-type']), /^text\/javascript/);
+  assert.doesNotMatch(script.text, /number/);
+  assert.match(script.text, /export const n\s+= 1;/);
+});
+
+test('nothing outside the console folder and no test file is served', async (t) => {
+  const { send } = await start(t);
+  const paths = [
+    '/../package.json',
+    '/%2e%2e/package.json',
+    '/..%2fpackage.json',
+    '/link.json',
+    '/view.test.ts',
+    '/VIEW.TEST.TS',
+    '/missing.js',
+    '/index.html/x',
+    '/%00',
+    '/%zz',
+    '/api/nothing',
+  ];
+  for (const url of paths) assert.equal((await send('GET', url)).status, 404, url);
+});
+
+test('every answer carries the security headers', async (t) => {
+  const { send, post } = await start(t);
+  const replies = [await send('GET', '/'), await send('GET', '/nope'), await post('/api/x')];
+  for (const { headers } of replies) {
+    assert.equal(
+      headers['content-security-policy'],
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+    );
+    assert.equal(headers['x-content-type-options'], 'nosniff');
+  }
+});
