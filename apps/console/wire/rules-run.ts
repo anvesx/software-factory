@@ -1,0 +1,54 @@
+import type { Facts } from './facts.ts';
+import { count, type Rule, safe } from './words.ts';
+
+const files = (facts: Facts) => count(facts.files.length, 'file');
+const steps = (facts: Facts) => count(facts.steps, 'step');
+
+/** The design lists five proofs. The factory shows the checks it really ran. */
+function checkList(facts: Facts): string {
+  const rows = facts.checks.map(
+    ({ name, passed }) => `<li class="${passed ? 'done' : ''}">${safe(name)}</li>`,
+  );
+  return `<ol class="steps">${rows.join('') || '<li>No check has run yet</li>'}</ol>`;
+}
+
+const passed = (facts: Facts) => facts.checks.filter((check) => check.passed).length;
+const inRow = (facts: Facts, row: string) =>
+  facts.failedIds.some((id) => row.includes(`data-do="sel:${id}"`));
+
+/** Sentences whose honest version depends on the run. They go first: they match whole blocks. */
+export const runRules: Rule[] = [
+  [
+    /(\S+): pull request #not opened is ready for a code owner in GitHub\./g,
+    (facts, _all, id = '') =>
+      facts.questionIds.includes(id) ? `${id} has a question for you.` : `${id} is waiting.`,
+  ],
+  [/6 steps, 3 files, about \$4\.10, low risk\./g, (facts) => `${steps(facts)}, ${files(facts)}.`],
+  [/The plan · 6 steps/g, (facts) => `The plan · ${steps(facts)}`],
+  [/\$4\.10 · low risk/g, files],
+  [
+    /All five proofs are on the pull request\..*?<\/p><ol class="steps">.*?<\/ol>/gs,
+    (facts) =>
+      `${passed(facts)} of ${count(facts.checks.length, 'check')} passed. ` +
+      `Approving here merges it.</p>${checkList(facts)}`,
+  ],
+  [
+    /Proofs · all five before review(.*?)<ol class="steps">.*?<\/ol>/gs,
+    (facts, _all, between = '') =>
+      `Checks · all must pass before review${between}${checkList(facts)}`,
+  ],
+  [/Planner wrote a plan of 6 steps/g, (facts) => `Planner wrote a plan of ${steps(facts)}`],
+  [/<small>3 files<\/small>/g, (facts) => `<small>${files(facts)}</small>`],
+  [/<small>5 proofs<\/small>/g, (facts) => `<small>${count(passed(facts), 'check')}</small>`],
+  [/>3<\/b><span>files on /g, (facts) => `>${facts.files.length}</b><span>files on `],
+  [/<small>Lines<\/small><b>48<\/b>/g, (facts) => `<small>Lines</small><b>${facts.lines}</b>`],
+  [
+    /<button type="button" class="lrow.*?<\/button>/gs,
+    (facts, row = '') => (inRow(facts, row) ? row.replaceAll('stopped', 'failed') : row),
+  ],
+  [
+    /<span class="pill ember">Stopped<\/span>/g,
+    (facts) => `<span class="pill ember">${facts.failed ? 'Failed' : 'Stopped'}</span>`,
+  ],
+  [/stopped by a person/g, (facts) => (facts.failed ? 'the run failed' : 'stopped by a person')],
+];

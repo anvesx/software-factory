@@ -1,9 +1,0 @@
-/* The design's script places the gate; here the sheet does. */
-body.r-sign-in:not(.compact) .sg-gate {
-  left: 50%;
-  top: calc(max(100vh, 640px) * 0.355 - 20px);
-}
-
-body.r-sign-in:not(.compact) .sg-body {
-  top: calc(max(100vh, 640px) * 0.355 + 170px);
-}

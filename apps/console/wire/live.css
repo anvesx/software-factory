@@ -1,0 +1,24 @@
+/* The few looks the design has no word for, because its demo data never needed them. */
+
+/* The speed switch fast-forwards demo time. Real runs cannot be sped up. */
+#speed {
+  display: none;
+}
+
+/* Tickets sit under the runs. Many of either scroll instead of covering the sphere. */
+body:not(.compact) #left {
+  max-height: 250px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#left .lrow + .lab {
+  margin-top: 16px;
+}
+
+/* A factory on one machine offers one sign-in button for each test person. */
+body.r-sign-in .sg-act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

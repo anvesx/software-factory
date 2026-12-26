@@ -1,5 +1,6 @@
 /** The browser is sent only the console's own files, so the import check refuses anything else. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkImports } from './imports.ts';
 
@@ -38,4 +39,11 @@ test('a console file may import types from anywhere and code from the console', 
 
 test('a console test file may import anything', () => {
   assert.deepEqual(problems("import x from 'node:test';", 'apps/console/a.test.ts'), []);
+});
+
+test('the words in an exact screen are not read as imports, but an edited one is checked', () => {
+  const path = 'apps/console/signin.js';
+  const screen = readFileSync(path, 'utf8');
+  assert.deepEqual(problems(screen, path), []);
+  assert.match(problems(`${screen}\nimport 'pg';`, path).join(), /may not import pg/);
 });

@@ -20,13 +20,16 @@ Every POST body is `{ "value"?: string, "text"?: string }`. `value` is a ticket 
 `text` is what the person typed. A refusal is `{ "error": "one plain sentence" }` with 400, 401, 403, 404 or 409.
 `StaleRun`, `RunExists` and `IllegalMove` become 409: someone else acted first.
 
-## Clicks in the console
+## How the console uses these calls
 
-A view is a function from the state to HTML. A button carries its meaning in attributes:
+The screens in `apps/console` are the designer's own files, byte for byte. `tools/gates/exact-files.ts`
+holds a fingerprint of each one, so an edit fails the gate. The files in `apps/console/wire` connect them
+to this API. Nothing else in that folder talks to the server.
 
-| Attribute | Meaning |
+| File in `apps/console/wire` | Job |
 |---|---|
-| `data-do` | An action (`start`, `approve-plan`, ...) or `open`, `go`, `sign-in`, `sign-out`, `close-problem` |
-| `data-run` | The run it acts on |
-| `data-value` | Sent as `value`. For `go` it is the screen, for `sign-in` the login hint |
-| `data-text` | The id of the text box whose content is sent as `text` |
+| `start.ts` | Reads the session, then starts the screens, then asks for news every 2 seconds |
+| `refresh.ts`, `runs.ts` | Turn tickets and runs from the server into the shape the screens draw |
+| `run-actions.ts`, `other-actions.ts` | Send one call for each button. Success is shown only after the server says so |
+| `refusal.ts` | Shows the server's own sentence when it says no |
+| `rules-*.ts`, `words.ts` | Say "no data" where version 1 has none |

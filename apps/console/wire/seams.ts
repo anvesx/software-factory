@@ -1,0 +1,43 @@
+import { factsOf } from './facts.ts';
+import type { App, Route } from './page.ts';
+import { honestChip } from './rules-blank.ts';
+import { signInPicker } from './sign-in.ts';
+import { honest, honestAll } from './words.ts';
+
+const BOXES = 'head right left chips orbcap panel palette menu banner'.split(' ');
+
+/** Rewrites what is about to be shown in one box. The design's script still decides when. */
+function filterWrites(box: HTMLElement, filter: (html: string) => string): void {
+  const own = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(box, 'innerHTML', {
+    configurable: true,
+    get: () => own?.get?.call(box),
+    set: (html: string) => own?.set?.call(box, filter(html)),
+  });
+}
+
+function wrapRoute(name: string, route: Route, say: <T>(value: T) => T): void {
+  const { tiles, chips } = route;
+  route.tiles = (...args) => say(tiles.apply(route, args));
+  if (chips) {
+    route.chips = (...args) => say(chips.apply(route, args)).map((chip) => honestChip(chip, name));
+  }
+}
+
+/** Puts the wording rules between the design's scripts and the screen, without touching either. */
+export function installSeams(app: App, signInAs: string[]): void {
+  const facts = () => factsOf(app.cur(), app.DB.runs);
+  const show = (html: string) =>
+    app.S.route === 'sign-in'
+      ? signInPicker(honest(html, facts()), signInAs)
+      : honest(html, facts(), app.S.route);
+  for (const id of BOXES) filterWrites(app.$(id), show);
+  for (const [name, route] of Object.entries(app.routes)) {
+    wrapRoute(name, route, (value) => honestAll(value, facts(), name));
+  }
+  const toasts = app.$('toasts');
+  toasts.appendChild = <T extends Node>(toast: T): T => {
+    if (toast instanceof HTMLElement) toast.innerHTML = honest(toast.innerHTML, facts());
+    return Node.prototype.appendChild.call(toasts, toast) as T;
+  };
+}
