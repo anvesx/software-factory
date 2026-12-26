@@ -16,6 +16,7 @@ export const rules: Rule[] = [
   },
   { name: 'google-api-key', pattern: /\bAIza[\w-]{35}/, secret: true },
   { name: 'slack-token', pattern: /\bxox[abprs]-[A-Za-z0-9-]{10,}/, secret: true },
+  { name: 'stripe-key', pattern: /\b(?:sk|rk)_live_[A-Za-z0-9]{24,}/, secret: true },
   {
     // The lookahead skips placeholders such as <token>, ${TOKEN}, {{token}}, **** and your-token.
     name: 'password-or-token',
