@@ -6,7 +6,7 @@ import type { Wire } from './page.ts';
 import { makeRefresh } from './refresh.ts';
 import { runActions } from './run-actions.ts';
 import { installSeams } from './seams.ts';
-import { askSession, sayOnPage } from './session.ts';
+import { askSession, sayOnPage, sayWhenSlow } from './session.ts';
 
 const EVERY_MS = 2000;
 
@@ -25,7 +25,7 @@ const pause = () => new Promise<void>((done) => setTimeout(done, EVERY_MS));
 async function start(): Promise<void> {
   const app = page.App;
   const api = makeApi((url, init) => fetch(url, init));
-  const { me, signInAs } = await askSession(api, sayOnPage, pause);
+  const { me, signInAs } = await sayWhenSlow(askSession(api, sayOnPage, pause), sayOnPage);
   const stages = page.Logic.STAGE;
   const wire: Wire = {
     ...{ app, api, stages, me, signInAs, tickets: [], busy: false },
@@ -45,7 +45,7 @@ async function start(): Promise<void> {
     },
   });
   app.GATED.start = 'start';
-  await wire.refresh();
+  await sayWhenSlow(wire.refresh(), sayOnPage);
   // The design's last script draws the page, so it runs once there is something true to draw.
   await addScript('panels.js');
   setInterval(() => {

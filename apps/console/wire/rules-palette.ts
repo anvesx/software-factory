@@ -10,11 +10,14 @@ export const paletteRules: Rule[] = [
   [/Planner answers here and on the ticket/g, 'factory keeps it with the run'],
 
   // Take over: nobody can in this version, whatever their role.
-  [/Agents pause and you work in the same sandbox/g, 'Nothing yet. Pause or stop the run instead'],
   [
-    /(Take over the sandbox<\/h2><div class="big"[^>]*><b[^>]*>)(?:Yes|No)<\/b><span>[^<]*/g,
-    after('No</b><span>this version cannot do this yet'),
+    /(Take over the sandbox<\/h2><div class="big"[^>]*><b[^>]*>).*?<\/ol><div class="foot4">.*?<\/div><\/div>/gs,
+    after(
+      'No</b><span>this version cannot do this yet</span></div><ol class="tl"><li class="ice">' +
+        '<small>Instead</small><span>Pause or stop the run</span></li></ol>',
+    ),
   ],
+  [/(<i class="kbd">Enter<\/i>)Take over the sandbox/g, after('close')],
 
   // Who can approve: the server knows the roles, not who holds them.
   [
@@ -35,6 +38,7 @@ export const paletteRules: Rule[] = [
     (_facts, _all, open = '', middle = '') =>
       `${open}–${middle}This version does not report connections`,
   ],
+  [/(<small>(?:Needed|Optional)<\/small><b>)\d+/g, after('not reported')],
   [
     /<li class="(?:ember)?">(<small>[^<]*<\/small><span>[^<]*<\/span><small>)off(?=<)/g,
     (_facts, _all, row = '') => `<li class="">${row}not reported`,

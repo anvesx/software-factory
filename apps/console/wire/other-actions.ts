@@ -8,6 +8,8 @@ const NOT_YET: Record<string, string> = {
   ask: 'Version 1 has no chat with the Planner. Send the plan back with a note instead.',
   chip: 'Version 1 cannot steer a running agent. Stop the run, or send its plan back with a note.',
 };
+const NOT_ASKED =
+  'The factory is not waiting for an answer, so nothing was sent. Your words are still in the bar.';
 const NO_CONNECTORS = 'Version 1 cannot change connected systems from this screen.';
 const NO_ACCESS = 'Version 1 cannot change access from this screen.';
 const CONNECTORS = ['cgo', 'csign', 'callow', 'csend', 'ctest', 'crenew', 'cdis', 'cdisyes'];
@@ -53,18 +55,23 @@ export function pageActions(
   };
 }
 
+/** The page empties the bar before it sends, so words that did not go out are put back. */
+function putBack({ app }: Wire, text: string): void {
+  const bar = app.$('cin') as HTMLInputElement;
+  if (bar.value) return;
+  bar.value = text;
+  app.S.draft = text;
+}
+
 /** What is typed in the bar below goes to the factory only when it has asked a question. */
 export async function answer(wire: Wire, text: string): Promise<void> {
   const run = wire.app.cur();
   if (run?.summary.waitingFor !== 'answer') {
-    wire.app.toast(NOT_YET.chip ?? '', 'amber', 'bot');
+    putBack(wire, text);
+    wire.app.toast(NOT_ASKED, 'amber', 'bot');
     return;
   }
   const path = `/api/runs/${run.serverId}/answer`;
-  if (await send(wire, { path, body: { text }, done: `${run.id} has your answer.` })) return;
-  // The page empties the bar before it sends, so a refused answer is put back to be sent again.
-  const bar = wire.app.$('cin') as HTMLInputElement;
-  if (bar.value) return;
-  bar.value = text;
-  wire.app.S.draft = text;
+  const sent = await send(wire, { path, body: { text }, done: `${run.id} has your answer.` });
+  if (!sent) putBack(wire, text);
 }

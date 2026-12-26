@@ -5,6 +5,7 @@ import { honest, honestAll } from './words.ts';
 
 const facts: Facts = {
   ...{ id: 'V1-900', failed: false, failedIds: [], steps: 1, files: ['a.ts', 'b.ts'], lines: 9 },
+  changed: [],
   checks: [
     { name: 'types', passed: true },
     { name: '<b>lint</b>', passed: false },

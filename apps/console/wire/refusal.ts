@@ -1,4 +1,5 @@
 import { Refusal } from './api.ts';
+import { guard } from './guard.ts';
 import type { Wire } from './page.ts';
 
 /** Back to the sign-in screen, saying why. Runs go on without anyone watching. */
@@ -11,5 +12,5 @@ export function signedOut({ app }: Pick<Wire, 'app'>, msg: string): void {
 export function showRefusal(wire: Pick<Wire, 'app'>, error: unknown): void {
   if (!(error instanceof Refusal)) throw error;
   if (error.status === 401) signedOut(wire, 'Your session ended. Sign in again.');
-  else wire.app.toast(error.message, 'ember', 'stop');
+  else wire.app.toast(guard(error.message), 'ember', 'stop');
 }

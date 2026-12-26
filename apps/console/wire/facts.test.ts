@@ -27,6 +27,7 @@ test('before there is a diff, the files are the ones the plan names', () => {
   const all = toConsoleRuns([run], run, stages);
   const facts = factsOf(all[0], all);
   assert.deepEqual([facts.steps, facts.files], [2, ['x.ts', 'y.ts']]);
+  assert.deepEqual(facts.changed, [], 'a plan has not changed anything');
 });
 
 test('with no run there is nothing to claim', () => {

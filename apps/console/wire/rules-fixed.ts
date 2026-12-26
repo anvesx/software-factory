@@ -15,6 +15,7 @@ export const fixedRules: Rule[] = [
   [/>\$\d+\.\d\d</g, '>not measured<'],
   [/ · 63% of the monthly cap is used/g, ' · the factory does not measure cost yet'],
   [/\$400 a month/g, 'none set'],
+  [/prompts, within the monthly cap/g, 'prompts'],
   [/>63%</g, '>not measured<'],
   [/(Models<\/small><b>)2</g, (_facts, _all, label = '') => `${label}not reported<`],
 

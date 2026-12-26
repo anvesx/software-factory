@@ -12,6 +12,11 @@ function checkList(facts: Facts): string {
   return `<ol class="steps">${rows.join('') || '<li>No check has run yet</li>'}</ol>`;
 }
 
+const editedFiles = (facts: Facts) =>
+  facts.changed
+    .map((file) => `<li class="ice"><small>Edited</small><span>${safe(file)}</span></li>`)
+    .join('');
+
 const passed = (facts: Facts) => facts.checks.filter((check) => check.passed).length;
 const inRow = (facts: Facts, row: string) =>
   facts.failedIds.some((id) => row.includes(`data-do="sel:${id}"`));
@@ -40,7 +45,12 @@ export const runRules: Rule[] = [
   [/Planner wrote a plan of 6 steps/g, (facts) => `Planner wrote a plan of ${steps(facts)}`],
   [/<small>3 files<\/small>/g, (facts) => `<small>${files(facts)}</small>`],
   [/<small>5 proofs<\/small>/g, (facts) => `<small>${count(passed(facts), 'check')}</small>`],
-  [/>3<\/b><span>files on /g, (facts) => `>${facts.files.length}</b><span>files on `],
+  [
+    />3<\/b><span>files on [^<]*(<\/span><\/div><ol class="tl">).*?<\/ol>/gs,
+    (facts, _all, list = '') =>
+      `>${facts.changed.length}</b><span>${facts.changed.length === 1 ? 'file' : 'files'} ` +
+      `changed so far${list}${editedFiles(facts)}</ol>`,
+  ],
   [/<small>Lines<\/small><b>48<\/b>/g, (facts) => `<small>Lines</small><b>${facts.lines}</b>`],
   [
     /<button type="button" class="lrow.*?<\/button>/gs,

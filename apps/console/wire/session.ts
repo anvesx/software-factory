@@ -1,7 +1,7 @@
 import type { Api } from './api.ts';
 import type { SessionAnswer } from './types.ts';
 
-export const OFFLINE = 'The factory is not answering. This page tries again every 2 seconds.';
+export const OFFLINE = 'The factory is not answering. This page keeps trying.';
 
 /** Nothing can be drawn before the server says who this is, so this asks until it does. */
 export async function askSession(
@@ -18,6 +18,21 @@ export async function askSession(
       say(OFFLINE);
       await wait();
     }
+  }
+}
+
+/** Says so while something the first page needs is taking too long. */
+export async function sayWhenSlow<T>(
+  work: Promise<T>,
+  say: (problem: string | null) => void,
+  afterMs = 2000,
+): Promise<T> {
+  const late = setTimeout(() => say(OFFLINE), afterMs);
+  try {
+    return await work;
+  } finally {
+    clearTimeout(late);
+    say(null);
   }
 }
 

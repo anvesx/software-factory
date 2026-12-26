@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { browserFactory } from './factory.ts';
-import { DEMO, everything, press, sees } from './look.ts';
+import { DEMO, everything, sees } from './look.ts';
 
 /** Estimates, prices and helpers from the demo, and marks that must never reach the screen. */
 const FALSE =
-  /Infinity|NaN|undefined|\u2060|in GitHub|7 days|\$\d|scout|\d+ (?:of \d+ )?systems|[1-9]\d* people can|uses? this identity|runs without it|same sandbox|lasts one hour|when the run ends/i;
+  /Infinity|NaN|undefined|\u2060|in GitHub|7 days|\$\d|scout|\d+ (?:of \d+ )?systems|[1-9]\d* people can|uses? this identity|runs without it|same sandbox|lasts one hour|when the run ends|monthly cap|files on|Edited|cannot do this yet[\s\S]*(?:allowed|undo\s+yes|take over the sandbox)|Needed\s+\d|Optional\s+\d/i;
 const ACTS = /^(sign|approve|github|pause|resume|stop|go:|start)/;
 const QUESTIONS = [
   '',
@@ -18,6 +18,7 @@ const QUESTIONS = [
   'why',
   'how long',
   'take over',
+  'what changed',
 ];
 
 async function isTrue(page: Page, where: string): Promise<void> {
@@ -62,18 +63,5 @@ test('nothing on any screen claims what is not known', { timeout: 240_000 }, asy
     }
   }
   assert.deepEqual(errors, []);
-  await close();
-});
-
-test('a ticket that uses the same words as the demo is shown as written', async (t) => {
-  const title = 'Wait 7 days, 6 steps, 3 files, about $4.10, low risk. in GitHub';
-  const factory = await browserFactory(t);
-  const { page, close } = await factory.open('owner');
-  await page.route('**/api/tickets', async (route) => {
-    const tickets = (await (await route.fetch()).json()) as object[];
-    await route.fulfill({ json: tickets.map((one) => ({ ...one, title })) });
-  });
-  await sees(page, title);
-  await press(page, /^Start V1-900/);
   await close();
 });

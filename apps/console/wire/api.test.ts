@@ -35,3 +35,24 @@ test('no network is a refusal the page can show', async () => {
   const api = makeApi(async () => Promise.reject(new TypeError('failed')));
   await assert.rejects(api.get('/x'), (e: unknown) => e instanceof Refusal && e.status === 0);
 });
+
+/** A server that takes the request and then goes quiet, before or in the middle of its answer. */
+const quiet = (inBody: boolean) => async (_url: string, init?: RequestInit) => {
+  const cut = new Promise<never>((_done, fail) => {
+    init?.signal?.addEventListener('abort', () => fail(init.signal?.reason));
+  });
+  if (!inBody) return cut;
+  return new Response(new ReadableStream({ pull: () => cut }), { status: 200 });
+};
+
+test('a server that goes quiet is given up on, before or during its answer', async (t) => {
+  const awake = setTimeout(() => undefined, 1000);
+  t.after(() => clearTimeout(awake));
+  for (const inBody of [false, true]) {
+    const { get } = makeApi(quiet(inBody), 20);
+    await assert.rejects(
+      get('/x'),
+      (e: unknown) => e instanceof Refusal && e.status === 0 && /did not answer/.test(e.message),
+    );
+  }
+});
