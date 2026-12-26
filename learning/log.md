@@ -28,3 +28,5 @@ Each line is a lesson and where it now lives. A lesson that is not a rule, a tes
 | A visible test can look right and still crash. Run the tests before approving a plan, do not only read them | Step 7 refuses a crash, in V1-066 |
 | A shared style can cover two kinds of element. Fixing one without naming it changes the other | V1-065 styles code blocks only |
 | Changing how often a worker may retry breaks every test that lists its fake answers | Not enforced. The ticket must name those test files |
+| A rule that no honest answer can meet teaches the writer to cheat. "Every new test must fail" produced a test with a wrong result | Step 7 asks for at least one failing test, in V1-067 |
+| The runner prints thrown messages inside its report, so an error text can look like a verdict | `packages/test-run/reports.ts` checks the indentation, in V1-066 |

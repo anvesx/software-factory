@@ -54,6 +54,15 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 3. Break the code on purpose, for example by returning early.
 4. Run the test again. It must fail. Then undo your change.
 
+## What was seen in a real run
+
+| Seen on this machine | How |
+|---|---|
+| The factory closed one of its own tickets, V1-045, with no manual change to the database | Its commit on main carries the labels Ticket, Requested-by, Approved-by, Run, Evidence and Model |
+| The person who asked cannot approve the plan | The console answered "You asked for this work." |
+| A person who sent the plan back cannot approve it | The console answered "You sent the plan back on this run." |
+| A run survives a restart | The factory was stopped during a run, and the run went on after the start |
+
 ## Not covered
 
 - The GitHub connector has only met a test server, never GitHub. Runs on this machine use a local remote.
