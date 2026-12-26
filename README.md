@@ -14,6 +14,21 @@ pnpm factory up
 
 The second command copies this repo into a local remote that the factory pushes to. The third starts everything and prints the address.
 
+## Take tickets from Pulse
+
+Tickets come from the files in `tickets/` until you connect a Pulse board. To connect one, make the file `.factory/tickets.env`. Git ignores that folder, and a locked room cannot read it.
+
+```bash
+PULSE_URL=https://uat.pulse.devxlabs.ai
+PULSE_TOKEN=<a Pulse access token>
+PULSE_PROJECT=<the project id>
+PULSE_PEOPLE=<a Pulse user id>=owner@factory.local
+```
+
+`PULSE_PEOPLE` lists who may ask for work, because Pulse does not send emails with its cards. Separate two people with a comma. A card made by anyone else is stopped at the first step.
+
+When a pull request merges, the factory marks the card as done on that board. So try it on the test site first. Each card needs a [Facts section](connectors/ticket-source/pulse/parse-card.ts), and one card without it stops the whole ticket list. The error in the terminal names that card.
+
 ## What happens to a ticket
 
 ```mermaid

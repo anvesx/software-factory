@@ -9,6 +9,7 @@ import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
 import { localSigner } from '#connectors/signer/local-key/local-key.ts';
 import { localRules } from '#connectors/text-filter/local-rules/local-rules.ts';
 import { fileTickets } from '#connectors/ticket-source/files/file-tickets.ts';
+import { pulseTickets } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
 import type { Agent, Worker } from '#contracts/ports/agent.ts';
 import type { RunStore } from '#contracts/ports/run-store.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
@@ -48,11 +49,13 @@ export async function makeParts(
     agent: choices.agent?.(sandbox) ?? agentCli({ sandbox, stateDirs, now: Date.now }),
     signer: await localSigner({ keyFile: path.join(dataDir, 'signer.key') }),
     filter: localRules(),
-    tickets: fileTickets({
-      ticketsDir: settings.ticketsDir,
-      notesDir: path.join(dataDir, 'notes'),
-      now,
-    }),
+    tickets: settings.pulse
+      ? pulseTickets({ ...settings.pulse, now: Date.now })
+      : fileTickets({
+          ticketsDir: settings.ticketsDir,
+          notesDir: path.join(dataDir, 'notes'),
+          now,
+        }),
     codeHost: localCodeHost({
       remotePath: fileURLToPath(repo.remoteUrl),
       pullsDir: path.join(dataDir, 'pulls'),

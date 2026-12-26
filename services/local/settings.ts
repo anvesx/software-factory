@@ -2,9 +2,12 @@
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { PulseOptions } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
 import type { Role } from '#contracts/api/console.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Worker } from '#contracts/ports/agent.ts';
+import { modelHosts } from './model-hosts.ts';
+import { pulseSettings } from './pulse-settings.ts';
 import { selfRepo } from './self-repo.ts';
 
 export type Person = { email: string; name: string; role: Role };
@@ -14,6 +17,8 @@ export type Settings = {
   /** Holds the bare remote, the pull requests, the rooms, the notes and the signing key. */
   dataDir: string;
   ticketsDir: string;
+  /** When this is set, tickets come from Pulse and `ticketsDir` is not read. */
+  pulse: PulseOptions | undefined;
   homeDir: string;
   repo: RepoProfile;
   people: Person[];
@@ -40,6 +45,7 @@ export function settings(): Settings {
     sourceDir,
     dataDir,
     ticketsDir: path.join(sourceDir, 'tickets'),
+    pulse: pulseSettings(process.env),
     homeDir,
     repo: selfRepo(sourceDir, path.join(dataDir, 'remote.git')),
     people: [
@@ -67,13 +73,6 @@ export function settings(): Settings {
       gemini: [],
     },
     privateDirs: [...at('.ssh', '.aws', '.config/gcloud', '.gnupg'), dataDir],
-    modelHosts: [
-      '*.us-east-1.kiro.dev',
-      'app.kiro.dev',
-      'chatgpt.com',
-      'ab.chatgpt.com',
-      // Kiro renews its sign-in here.
-      'oidc.ap-south-1.amazonaws.com',
-    ],
+    modelHosts,
   };
 }
