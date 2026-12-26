@@ -19,8 +19,12 @@ export function peopleActions({ wire, state, redraw }: Parts): Record<string, Ha
   };
   const emailBox = () => wire.app.$('invite-email') as HTMLInputElement | null;
 
+  let lastRead = 0;
   const readPeople = async () => {
-    state.view = await wire.api.get<PeopleView>('/api/people');
+    const thisRead = ++lastRead;
+    const view = await wire.api.get<PeopleView>('/api/people');
+    if (thisRead !== lastRead) return; // A newer list was asked for while this was on its way.
+    state.view = view;
     draw();
   };
   const readHistory = async (id: string) => {
