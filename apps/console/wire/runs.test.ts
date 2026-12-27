@@ -36,3 +36,11 @@ test('a failed or stopped run counts as stopped, a finished one does not', () =>
     toConsoleRuns([summary({ status })], null, stages)[0]?.stopped;
   assert.deepEqual([stopped('failed'), stopped('stopped'), stopped('done')], [true, true, false]);
 });
+
+test('a run that moved on after the list was read is shown as its newer detail says', () => {
+  const asked = detail({ status: 'waiting', waitingFor: 'answer', version: 5 });
+  const other = summary({ id: 'bbbb33334444', ticketId: 'V1-901' });
+  const [run, second] = toConsoleRuns([summary({ version: 4 }), other], asked, stages);
+  assert.deepEqual([run?.summary.waitingFor, run?.summary.version], ['answer', 5]);
+  assert.equal(second?.summary.waitingFor, null, 'other runs keep what the list said');
+});

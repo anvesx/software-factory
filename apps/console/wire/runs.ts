@@ -44,13 +44,17 @@ function toRun(run: RunSummary, id: string, detail: RunDetail | null, stages: St
   };
 }
 
-/** Server runs in the shape `app.js` draws. Only the selected run has a detail. */
+/**
+ * Server runs in the shape `app.js` draws. Only the selected run has a detail.
+ * The detail is read after the list, so it wins: a run may have asked something in between.
+ */
 export function toConsoleRuns(
   all: RunSummary[],
   detail: RunDetail | null,
   stages: Stages,
 ): ConsoleRun[] {
-  return all.map((run) =>
-    toRun(run, shownId(run, all), detail?.id === run.id ? detail : null, stages),
-  );
+  return all.map((run) => {
+    const newer = detail?.id === run.id ? detail : null;
+    return toRun(newer ?? run, shownId(run, all), newer, stages);
+  });
 }

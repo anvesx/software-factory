@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { Refusal } from './api.ts';
 import { fakeWire } from './fake-wire.ts';
 import { answer } from './other-actions.ts';
+import { makeRefresh } from './refresh.ts';
+import { detail, summary } from './sample.ts';
 
 test('typed words are an answer only when the factory asked', async () => {
   const { wire, sent, toasts, run, bar } = fakeWire();
@@ -23,4 +25,14 @@ test('a refused answer goes back in the bar, unless something new was typed ther
   bar.value = 'Use local time';
   await answer(wire, 'Use UTC');
   assert.equal(bar.value, 'Use local time');
+});
+
+test('a question that came between the list and the detail can be answered at once', async () => {
+  const { wire, sent, toasts } = fakeWire();
+  const asked = detail({ waitingFor: 'answer', questions: ['What should wave() say?'] });
+  const answers: Record<string, unknown> = { '/api/runs': [summary()], '/api/tickets': [] };
+  wire.api.get = async <T>(path: string) => (answers[path] ?? asked) as T;
+  await makeRefresh(wire)();
+  await answer(wire, 'Say hello');
+  assert.equal(sent.length, 1, toasts.join(' '));
 });

@@ -1,13 +1,14 @@
 import type { Refusal } from './api.ts';
 import type { App, Wire } from './page.ts';
 import { toConsoleRuns } from './runs.ts';
-import { detail, stages, summary } from './sample.ts';
+import { detail, stages } from './sample.ts';
 
 /** A page and a server for tests: it keeps what was sent and what the person was told. */
 export function fakeWire(refusal?: Refusal) {
   const sent: { path: string; body?: unknown }[] = [];
   const toasts: string[] = [];
-  const run = summary({});
+  // One run for the list and its detail, so a test that changes it changes both.
+  const run = detail({ planHash: 'plan-1', patchId: 'patch-1' });
   const S = {
     sel: '',
     auth: 'in',
@@ -17,7 +18,7 @@ export function fakeWire(refusal?: Refusal) {
     confirm: 'stop',
     draft: '',
   };
-  const runs = toConsoleRuns([run], detail({ planHash: 'plan-1', patchId: 'patch-1' }), stages);
+  const runs = toConsoleRuns([run], run, stages);
   const right = { _sig: 'drawn' };
   const bar = { value: '' };
   const app = {
