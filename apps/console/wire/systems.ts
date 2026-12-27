@@ -8,5 +8,13 @@ export function showSystem(
   connected: boolean,
 ): void {
   const status = connected ? 'ok' : 'off';
-  Object.assign(app.conn(id) ?? {}, { product, short: product, status, rate: 0, note: null });
+  // The Connectors page only counts systems marked core when it says whether the factory can take tickets.
+  Object.assign(app.conn(id) ?? {}, {
+    product,
+    short: product,
+    status,
+    rate: 0,
+    note: null,
+    core: true,
+  });
 }

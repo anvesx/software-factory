@@ -39,6 +39,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | Only a Google account that an admin let in gets a session | [login](../connectors/login/google), [sign-in](../services/api/sign-in.ts) | [sign-in test](../services/api/sign-in.machine.test.ts), [roles](../services/api/live-roles.machine.test.ts) |
 | An assigned card starts one run, for the right person | [watcher](../services/watcher/watcher.ts), [starter](../services/local/start-assigned.ts) | [the whole path](../services/local/joined.machine.test.ts) |
 | No agent holds a key | [model door](../services/model-door/model-door.ts) | [agents in the lock](../services/agents-check) |
+| Gemini cannot cost more than the daily limit | [the limit](../services/model-door/capped-forward.ts), [the record](../connectors/spending/postgres) | [at the door](../services/model-door/cap.machine.test.ts), [failed calls](../services/model-door/cap-failures.machine.test.ts), [real agents](../services/agents-check/cap.machine.test.ts) |
 | Main moves only with an approval for this change | [merge](../steps/14-merge/merge.ts) | [merge test](../steps/14-merge/merge.test.ts), [moved main](../steps/14-merge/moved-main.test.ts) |
 
 ## What each check proves, and what it misses
@@ -72,7 +73,8 @@ Pick a row in the rule table. Then let a script break its code in many small way
 
 ## Not covered
 
-- Google sign-in, Gemini and the GitHub App have only met stand-ins that answer like the real services. The tests that use the real Gemini run with `FACTORY_LIVE=1`.
+- Real Google sign-in, a real GitHub App and three small real Gemini calls worked by hand. No ticket has gone through all steps with them. The tests that use the real Gemini run with `FACTORY_LIVE=1`.
+- The daily limit has only met a stand-in for Google. Its prices were copied from Google's page by hand, so check them when Google changes a price.
 - Pulse was read for real. Assigning a card there has only been tried with a stand-in.
 - Nothing has run on Google Cloud. The Terraform files were never planned and the image was never built.
 - The sandbox does not limit memory or processor use. A process that leaves its group outlives the time limit, still locked in.

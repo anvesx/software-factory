@@ -1,5 +1,6 @@
 /** Starts everything in order: database, stores, doors, parts, runner, web server, watcher. */
 
+import { postgresSpending } from '#connectors/spending/postgres/postgres-spending.ts';
 import { git } from '#packages/git-room/git.ts';
 import { BadWorkers, checkWorkers } from './check-workers.ts';
 import type { Choices } from './choices.ts';
@@ -38,7 +39,12 @@ export async function up(settings: Settings, choices: Choices = {}) {
     closers.push(() => pool.end());
     const stores = await openStores(pool, settings.dataDir);
     const accounts = await factoryEnv(settings.envFile);
-    const doors = await openDoors(settings, accounts, choices);
+    const spending = postgresSpending({
+      pool,
+      now: () => new Date(),
+      dailyLimitMicros: accounts.dailyLimitMicros,
+    });
+    const doors = await openDoors(settings, { models: accounts.models, spending }, choices);
     closers.push(doors.close);
     const parts = await makeParts({ settings, stores, accounts, doors, choices });
     closers.push(startRunner(parts));

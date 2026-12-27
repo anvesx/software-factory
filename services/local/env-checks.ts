@@ -36,3 +36,15 @@ export function refuseSameModel(read: (name: string) => string): void {
     }
   }
 }
+
+/** Validate the daily Gemini limit in US dollars and return micros. */
+const DAILY_LIMIT_REGEX = /^\d{1,6}(\.\d{1,2})?$/;
+
+export function validateDailyLimit(text: string): number {
+  if (!DAILY_LIMIT_REGEX.test(text)) {
+    throw new BadFactoryEnv(
+      'GEMINI_DAILY_LIMIT_USD must be a number like 10 or 2.50 (max 6 digits, 2 decimals).',
+    );
+  }
+  return Math.round(Number(text) * 1_000_000);
+}

@@ -1,10 +1,12 @@
 /** Sends a checked model request to Vertex AI with the real Google token. */
+import type { Spending } from '#contracts/ports/spending.ts';
 import type { DoorLine } from './model-door.ts';
 import { reply } from './vertex-helpers.ts';
 
 export interface GoogleDoor {
   project: string;
   location: string;
+  spending: Spending;
   token: (fresh?: boolean) => Promise<string>;
   fetch?: (url: string | URL | Request, init?: RequestInit) => Promise<Response>;
 }
@@ -24,19 +26,34 @@ export async function forward(
   request: ModelRequest,
   google: GoogleDoor,
   log: (line: DoorLine) => void,
-): Promise<Response> {
+): Promise<{ answer: Response; free: boolean }> {
   const host = googleHost(google.location);
   log({ host, port: 443, allowed: true });
   const url = modelUrl(host, google, request);
   try {
     const answer = await send(url, request, google, await tokenFrom(google, false));
-    if (answer.status !== 401) return answer;
+    if (answer.status !== 401) return { answer, free: freeCall(answer) };
     await answer.body?.cancel();
-    return await send(url, request, google, await tokenFrom(google, true));
+    const retry = await send(url, request, google, await tokenFrom(google, true));
+    return { answer: retry, free: freeCall(retry) };
   } catch (error) {
-    if (error instanceof NoToken) return reply(502, 'Run gcloud auth login, then try again.');
-    return reply(502, 'Google could not be reached.');
+    if (error instanceof NoToken)
+      return { answer: reply(502, 'Run gcloud auth login, then try again.'), free: true };
+    const free = isFreeError(error);
+    return { answer: reply(502, 'Google could not be reached.'), free };
   }
+}
+
+function freeCall(response: Response): boolean {
+  return response.status < 200 || response.status >= 300;
+}
+
+function isFreeError(error: unknown): boolean {
+  if (error instanceof TypeError && error.message === 'fetch failed') {
+    const code = (error.cause as { code?: string })?.code;
+    return code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'EAI_AGAIN';
+  }
+  return false;
 }
 
 function googleHost(location: string): string {

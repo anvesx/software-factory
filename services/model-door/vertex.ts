@@ -1,7 +1,8 @@
 /** Checks a model request that reached the door, then lets it go on to Google. */
 import type { IncomingMessage } from 'node:http';
+import { cappedForward } from './capped-forward.ts';
 import type { DoorLine } from './model-door.ts';
-import { forward, type GoogleDoor } from './vertex-forward.ts';
+import type { GoogleDoor } from './vertex-forward.ts';
 import {
   filterQuery,
   MAX_BODY,
@@ -29,5 +30,5 @@ export async function vertexProxy(
   }
   const body = await readBody(request);
   if (body.length > MAX_BODY) return reply(413, 'body too large');
-  return forward({ ...parsed, query: filterQuery(query), body, signal }, google, log);
+  return cappedForward({ ...parsed, query: filterQuery(query), body, signal }, google, log);
 }

@@ -1,4 +1,5 @@
 /** Opens the two doors out of the sandbox: one to Gemini for the agents, one to npm for installs. */
+import type { Spending } from '#contracts/ports/spending.ts';
 import { gcloudToken } from '#services/model-door/gcloud-token.ts';
 import { startModelDoor } from '#services/model-door/model-door.ts';
 import type { Choices } from './choices.ts';
@@ -10,7 +11,7 @@ export type Doors = { modelPort: number; registryPort: number; close(): Promise<
 
 export async function openDoors(
   settings: Settings,
-  accounts: Pick<FactoryEnv, 'models'>,
+  accounts: Pick<FactoryEnv, 'models'> & { spending: Spending },
   choices: Choices,
 ): Promise<Doors> {
   const model = await openModelDoor(settings, accounts, choices);
@@ -32,7 +33,7 @@ export async function openDoors(
 
 async function openModelDoor(
   { doorPort }: Settings,
-  { models }: Pick<FactoryEnv, 'models'>,
+  { models, spending }: Pick<FactoryEnv, 'models'> & { spending: Spending },
   choices: Choices,
 ) {
   try {
@@ -43,6 +44,7 @@ async function openModelDoor(
       google: {
         project: models.project,
         location: models.location,
+        spending,
         token: choices.googleToken ?? gcloudToken({}),
         ...(choices.fetch && { fetch: choices.fetch }),
       },

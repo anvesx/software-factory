@@ -1,7 +1,13 @@
 /** Reads the settings file `.factory/factory.env` and says exactly what is missing from it. */
 import { readFile } from 'node:fs/promises';
 import { parseEnv } from 'node:util';
-import { BadFactoryEnv, plainAddress, refuseSameModel, refuseUnsafeFile } from './env-checks.ts';
+import {
+  BadFactoryEnv,
+  plainAddress,
+  refuseSameModel,
+  refuseUnsafeFile,
+  validateDailyLimit,
+} from './env-checks.ts';
 
 export { BadFactoryEnv };
 
@@ -10,6 +16,7 @@ export type FactoryEnv = {
   models: { project: string; location: string; flash: string; pro: string; check: string };
   pulseUrls: string[];
   gitHubOrg?: string;
+  dailyLimitMicros: number;
 };
 
 const GOOGLE_CLIENT = 'Find it at console.cloud.google.com, Google Auth platform, Clients.';
@@ -27,6 +34,13 @@ const WHERE_TO_GET = {
 
 type Needed = keyof typeof WHERE_TO_GET;
 
+export function readDailyLimit(text: string): number {
+  if (text === '') {
+    return 10_000_000;
+  }
+  return validateDailyLimit(text);
+}
+
 export async function factoryEnv(file: string): Promise<FactoryEnv> {
   await refuseUnsafeFile(file);
   // Never process.env: a locked worker on this machine could read that.
@@ -41,6 +55,7 @@ export async function factoryEnv(file: string): Promise<FactoryEnv> {
   refuseSameModel(read);
   const domain = read('GOOGLE_DOMAIN');
   const gitHubOrg = read('GITHUB_ORG');
+  const dailyLimitMicros = readDailyLimit(read('GEMINI_DAILY_LIMIT_USD'));
   return {
     google: {
       clientId: read('GOOGLE_CLIENT_ID'),
@@ -56,5 +71,6 @@ export async function factoryEnv(file: string): Promise<FactoryEnv> {
     },
     pulseUrls: read('PULSE_URLS').split(',').map(plainAddress),
     ...(gitHubOrg && { gitHubOrg }),
+    dailyLimitMicros,
   };
 }

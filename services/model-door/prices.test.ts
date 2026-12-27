@@ -42,10 +42,10 @@ test('the worst case is one token for each byte, plus the longest answer allowed
   const worst = (value: unknown) => worstCaseMicros('gemini-3.5-flash', 'global', body(value));
   // {} is 2 bytes: 2 x 1.5, plus 65,536 x 9.
   assert.equal(worst({}), 589_827);
-  // 42 bytes: 42 x 1.5 = 63, plus 100 x 9.
-  assert.equal(worst({ generationConfig: { maxOutputTokens: 100 } }), 963);
-  // 61 bytes: 91.5, plus 3 answers of 100 tokens.
-  assert.equal(worst({ generationConfig: { maxOutputTokens: 100, candidateCount: 3 } }), 2792);
+  // 44 bytes: 44 x 1.5 = 66, plus 100 x 9.
+  assert.equal(worst({ generationConfig: { maxOutputTokens: 100 } }), 966);
+  // 63 bytes: 94.5, plus 3 answers of 100 tokens.
+  assert.equal(worst({ generationConfig: { maxOutputTokens: 100, candidateCount: 3 } }), 2795);
 });
 
 test('a nonsense answer length counts as the longest answer', () => {
