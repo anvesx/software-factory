@@ -9,7 +9,8 @@ const body = (over = {}) => pullRequestText(sampleFacts(over)).body;
 const plan = sampleFacts().plan;
 
 test('writes the sample word for word', () => {
-  const wanted = readFileSync(new URL('./sample-pull-request.md', import.meta.url), 'utf8');
+  const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+  const wanted = read('./sample-pull-request.md') + read('./sample-pull-request-proof.md');
   assert.equal(body(), wanted);
   assert.equal(pullRequestText(sampleFacts()).title, 'V1-900 Fix the rounding in the total');
 });

@@ -1,4 +1,4 @@
-/** The records behind `sample-pull-request.md`. Used only by tests. */
+/** The records behind `sample-pull-request*.md`. Used only by tests. */
 import { sampleRepo, sampleTicket } from '#packages/test-kit/samples.ts';
 import { sampleStudy } from '#packages/test-kit/study.ts';
 import type { Facts } from './facts.ts';

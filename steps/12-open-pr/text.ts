@@ -1,4 +1,4 @@
-/** The pull request's title and text, and the commit message. `sample-pull-request.md` shows one. */
+/** The pull request's title and text, and the commit message. See `sample-pull-request*.md`. */
 import type { Facts } from './facts.ts';
 import { safe } from './safe.ts';
 import { planSection } from './text-plan.ts';
