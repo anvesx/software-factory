@@ -48,3 +48,16 @@ test('an open question is marked for the card, in the stage that asked it', () =
   const [line] = lines({ questions: ['Which greeting?'] });
   assert.deepEqual([line?.stage, line?.x, line?.text], ['plan', 1, 'Question: Which greeting?']);
 });
+
+test('a note to the builder is a line that says whether it was read', () => {
+  const note = { author: 'eve@example.com', text: 'Keep it small' };
+  const [read, waiting] = lines({
+    notes: [
+      { ...note, at: at(3), read: true },
+      { ...note, at: at(4), read: false },
+    ],
+  });
+  assert.equal(read?.text, 'eve@example.com to the builder: Keep it small (read)');
+  assert.equal(waiting?.text, 'eve@example.com to the builder: Keep it small (not read yet)');
+  assert.deepEqual([read?.kind, read?.t], ['note', 180]);
+});

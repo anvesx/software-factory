@@ -7,6 +7,7 @@ import type { TestContext } from 'node:test';
 import { antigravityAgent } from '#connectors/builder/antigravity/antigravity-agent.ts';
 import { type Part, startFakeGemini } from '#connectors/builder/antigravity/fake-gemini.ts';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
+import type { LiveNotes } from '#contracts/ports/agent.ts';
 
 const python = path.resolve(import.meta.dirname, '../../.venv-antigravity/bin/python');
 export const skip = existsSync(python)
@@ -33,13 +34,14 @@ export async function start(
   const doorPort = otherDoor ?? port;
   const sandbox = localLock({ doorPort, homeDir: outside, privateDirs: [] });
   const agent = antigravityAgent({ sandbox, doorPort, models, python, now: Date.now });
-  const ask = () =>
+  const ask = (notes?: LiveNotes) =>
     agent.ask({
       worker: 'gemini-pro',
       prompt: 'Say hello in a file',
       cwd,
       mode: 'edit',
       timeoutMs: 60_000,
+      ...(notes && { notes }),
     });
   return { ask, asked, cwd, outside };
 }

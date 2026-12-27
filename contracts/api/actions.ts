@@ -7,6 +7,7 @@ export const ACTIONS = [
   'send-back',
   'pause',
   'stop',
+  'steer',
   'approve-plan',
   'approve-merge',
   /** Connect one's own Pulse project and GitHub repo. */

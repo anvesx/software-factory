@@ -13,6 +13,7 @@ test('each action starts at its stated lowest role', () => {
     { action: 'send-back', role: 'approver', below: 'requester' },
     { action: 'pause', role: 'approver', below: 'requester' },
     { action: 'stop', role: 'approver', below: 'requester' },
+    { action: 'steer', role: 'approver', below: 'requester' },
     { action: 'approve-plan', role: 'approver', below: 'requester' },
     { action: 'approve-merge', role: 'owner', below: 'approver' },
   ];

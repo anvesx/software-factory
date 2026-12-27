@@ -9,6 +9,7 @@ const minimumRole: Record<Action, Role> = {
   'send-back': 'approver',
   pause: 'approver',
   stop: 'approver',
+  steer: 'approver',
   'approve-plan': 'approver',
   'approve-merge': 'owner',
   connect: 'requester',

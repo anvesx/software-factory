@@ -62,6 +62,7 @@ export type RunDetail = RunSummary & {
   tests: { path: string; content: string; set: 'visible' | 'hidden' }[];
   checks: CheckResult[];
   findings: string[];
+  notes: { at: string; author: string; text: string; read: boolean }[];
   pullRequest: { number: number; url: string } | null;
   diff: string;
 };

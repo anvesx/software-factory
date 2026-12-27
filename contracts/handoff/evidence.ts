@@ -64,6 +64,9 @@ export type EvidenceMap = {
   merge: { commit: string };
   /** The plan with this hash is in the ticket's comments, as a file. */
   'plan-posted': { planHash: string };
+  /** What a person told the builder, and which notes a builder has read. */
+  'steer-note': { id: string; author: string; text: string; at: string };
+  'steer-read': { ids: string[]; worker: string };
 };
 
 export type EvidenceKind = keyof EvidenceMap;

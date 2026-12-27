@@ -21,6 +21,15 @@ export const isGemini = (worker: string): worker is GeminiWorker =>
   GEMINI_WORKERS.some((name) => name === worker);
 export type Worker = (typeof WORKERS)[number];
 
+/** A note a person wrote to an agent. */
+export type Note = { id: string; text: string };
+
+/** Notes people write while the agent works. An agent that cannot take them leaves them waiting. */
+export type LiveNotes = {
+  waiting(): Promise<Note[]>;
+  wereRead(ids: string[]): Promise<void>;
+};
+
 export type AgentTask = {
   worker: Worker;
   prompt: string;
@@ -28,6 +37,7 @@ export type AgentTask = {
   /** `read` gives the agent no writable folder, so an edit fails. */
   mode: 'read' | 'edit';
   timeoutMs: number;
+  notes?: LiveNotes;
 };
 
 export type AgentAnswer = { text: string; worker: Worker; tookMs: number };

@@ -32,7 +32,14 @@ test('nobody who asked for the work or shaped it may approve the merge', async (
   const { call, evidence } = await merging();
   await evidence.add('answer', { author: 'Cara@example.com', text: 'yes' });
   await evidence.add('plan-note', { author: 'dev@example.com', text: 'no', planHash: 'old' });
-  for (const email of ['ASHA@example.com', 'cara@example.com', 'DEV@example.com']) {
+  const at = '2026-01-01T09:00:00.000Z';
+  await evidence.add('steer-note', { id: 'n1', author: 'eve@example.com', text: 'Smaller', at });
+  for (const email of [
+    'ASHA@example.com',
+    'cara@example.com',
+    'DEV@example.com',
+    'EVE@example.com',
+  ]) {
     await assert.rejects(call('approve-merge', email, { value: 'p1' }), NotAllowed);
   }
   assert.equal(await evidence.latest('merge-approval'), null);

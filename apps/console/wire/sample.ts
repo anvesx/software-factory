@@ -48,6 +48,7 @@ export function detail(over: Partial<RunDetail> = {}): RunDetail {
       tests: [],
       checks: [],
       findings: [],
+      notes: [],
       pullRequest: null,
       diff: '',
     },

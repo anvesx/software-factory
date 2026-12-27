@@ -55,7 +55,13 @@ test('the bar offers to answer a question, and never to steer an agent', () => {
   Object.assign(wire.app.routes, { live: { left: () => '', cmd } });
   installLive(wire);
   const bar = () => wire.app.routes.live?.cmd?.();
-  assert.deepEqual([bar()?.big, bar()?.quick], ['Nobody', []]);
+  assert.deepEqual(
+    [bar()?.big, bar()?.quick],
+    [
+      'Builder',
+      ['Keep the change smaller', 'Explain what you are doing', 'Add a test for the empty case'],
+    ],
+  );
   run.waitingFor = 'answer';
   assert.deepEqual([bar()?.big, bar()?.ph], ['Factory', 'Type your answer']);
 });
