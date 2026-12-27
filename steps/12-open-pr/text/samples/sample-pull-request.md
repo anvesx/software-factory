@@ -49,4 +49,3 @@ Code checked that each quote below is really in the repository.
 
 **Other places this touches**
 - `src/page.ts`: Shows the rounded total
-

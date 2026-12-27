@@ -1,3 +1,4 @@
+
 ## The plan
 
 A person approved this plan and its tests in the factory before any code was written.

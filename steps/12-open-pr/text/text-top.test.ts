@@ -1,7 +1,7 @@
 /** The "Why" a reviewer reads first: the ticket's own words when it has them. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sampleFacts } from './sample-facts.ts';
+import { sampleFacts } from './samples/sample-facts.ts';
 import { topTable } from './text-top.ts';
 
 const withBody = (body: string) => {

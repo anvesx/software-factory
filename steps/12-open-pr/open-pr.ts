@@ -11,30 +11,11 @@ import { cleanCommit } from './commit.ts';
 import { readFacts } from './text/facts.ts';
 import { commitMessage, pullRequestText } from './text/text.ts';
 
-export class MissingEvidence extends Error {
+class MissingEvidence extends Error {
   override name = 'MissingEvidence';
 }
-export class UnsafePatch extends Error {
+class UnsafePatch extends Error {
   override name = 'UnsafePatch';
-}
-
-/** The build room's own commits stay behind; only the tree is used. */
-async function takeChecked(context: StepContext, room: GitRoom, build: GitRoom, patch: Patch) {
-  await room.take(build, patch.commit);
-  if ((await room.treeOf(patch.commit)) !== patch.tree) {
-    throw new UnsafePatch(`Commit ${patch.commit} is not the verified tree ${patch.tree}`);
-  }
-  const plan = await context.evidence.latest('plan');
-  const tests = await context.evidence.latest('visible-tests');
-  const approvedTests = tests?.files.map((file) => file.path) ?? [];
-  const changes = await room.changes(patch.base, patch.commit);
-  const broken = brokenRules(changes, {
-    allowedPaths: [...(plan?.paths ?? []), ...approvedTests],
-    protectedPaths: context.repo.protectedPaths,
-    approvedTests,
-  });
-  if (broken.length > 0) throw new UnsafePatch(broken.join('; '));
-  return changes;
 }
 
 export function openPrStep(deps: {
@@ -75,4 +56,23 @@ export function openPrStep(deps: {
     await evidence.add('pull-request', record);
     return { kind: 'done', note: `Pull request ${number} holds the change` };
   };
+}
+
+/** The build room's own commits stay behind; only the tree is used. */
+async function takeChecked(context: StepContext, room: GitRoom, build: GitRoom, patch: Patch) {
+  await room.take(build, patch.commit);
+  if ((await room.treeOf(patch.commit)) !== patch.tree) {
+    throw new UnsafePatch(`Commit ${patch.commit} is not the verified tree ${patch.tree}`);
+  }
+  const plan = await context.evidence.latest('plan');
+  const tests = await context.evidence.latest('visible-tests');
+  const approvedTests = tests?.files.map((file) => file.path) ?? [];
+  const changes = await room.changes(patch.base, patch.commit);
+  const broken = brokenRules(changes, {
+    allowedPaths: [...(plan?.paths ?? []), ...approvedTests],
+    protectedPaths: context.repo.protectedPaths,
+    approvedTests,
+  });
+  if (broken.length > 0) throw new UnsafePatch(broken.join('; '));
+  return changes;
 }
