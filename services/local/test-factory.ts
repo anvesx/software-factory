@@ -26,7 +26,7 @@ PULSE_URLS=https://pulse.test
 export async function testFactory() {
   const remote = await makeRemote({
     // These two make a connected repo count as the factory's own, so nothing is installed.
-    'package.json': '{ "name": "factory", "type": "module" }\n',
+    'package.json': '{ "name": "devx-factory", "type": "module" }\n',
     'tools/gate.ts': 'export {};\n',
     'greet.mjs': "export const greet = () => 'hello';\n",
     'test/base.test.mjs': "import test from 'node:test';\ntest('base', () => {});\n",

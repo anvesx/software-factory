@@ -1,7 +1,7 @@
 /** What the factory learns about a connected repo from the files on its main branch. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { files, selfRepo, settings, start } from './prep-rig.ts';
+import { files, ownPackage, selfRepo, settings, start } from './prep-rig.ts';
 import { RepoNotReady } from './repo-prep.ts';
 
 const refused =
@@ -33,7 +33,7 @@ test('the repo gives its commands, and the factory adds the name, address and se
 
 test("the factory's own repo keeps its built-in profile with the new address", async (t) => {
   const { profileFor, ran } = await start(t);
-  const own = { 'package.json': '{"name":"factory"}', 'tools/gate.ts': '// gate' };
+  const own = { 'package.json': ownPackage, 'tools/gate.ts': '// gate' };
   const address = { remoteUrl: 'https://github.com/ana/shop.git' };
   assert.deepEqual(await profileFor(own), { ...selfRepo, ...address });
   assert.equal(ran.length, 0);
@@ -41,7 +41,7 @@ test("the factory's own repo keeps its built-in profile with the new address", a
 
 test('a repo that only looks a little like the factory needs its own settings', async (t) => {
   const { profileFor } = await start(t);
-  await assert.rejects(profileFor({ 'package.json': '{"name":"factory"}' }), RepoNotReady);
+  await assert.rejects(profileFor({ 'package.json': ownPackage }), RepoNotReady);
   const other = { 'package.json': '{"name":"shop"}', 'tools/gate.ts': '' };
   await assert.rejects(profileFor(other), refused('factory.json'));
 });

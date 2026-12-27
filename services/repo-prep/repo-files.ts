@@ -23,5 +23,5 @@ export async function readRepoFiles(readFile: ReadFile): Promise<RepoFiles> {
 /** Any repo may hold a `tools/gate.ts`; only the factory's own also carries its name. */
 export function isFactoryItself(files: RepoFiles): boolean {
   if (files['tools/gate.ts'] === null) return false;
-  return readJson('package.json', files['package.json']).name === 'factory';
+  return readJson('package.json', files['package.json']).name === 'devx-factory';
 }

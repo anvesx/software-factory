@@ -1,4 +1,5 @@
 /** Test set-up: a connected repo held in memory, and an install that only writes one file. */
+import { readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -27,6 +28,9 @@ export const files: Record<string, string> = {
   'package.json': '{"name":"shop"}',
   'package-lock.json': '{"lockfileVersion":3}',
 };
+
+/** The real file, so a wrong name in the check cannot hide behind a made-up one. */
+export const ownPackage = readFileSync(new URL('../../package.json', import.meta.url), 'utf8');
 
 export const selfRepo: RepoProfile = {
   ...settings,
