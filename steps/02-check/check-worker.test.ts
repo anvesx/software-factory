@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import type { Worker } from '#contracts/ports/agent.ts';
+import type { Worker } from '#contracts/ports/work/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { sampleContext, sampleTicket } from '#packages/test-kit/samples.ts';
 import { checkStep } from './check.ts';

@@ -1,6 +1,8 @@
 /** Checks a Google id token and says who it names. */
-import { createPublicKey, verify, type webcrypto } from 'node:crypto';
-import { LoginRefused, type Person } from '#contracts/ports/login.ts';
+import type { webcrypto } from 'node:crypto';
+import { createPublicKey, verify } from 'node:crypto';
+import type { Person } from '#contracts/ports/accounts/login.ts';
+import { LoginRefused } from '#contracts/ports/accounts/login.ts';
 
 const KEYS = 'https://www.googleapis.com/oauth2/v3/certs';
 const ISSUERS: unknown[] = ['https://accounts.google.com', 'accounts.google.com'];

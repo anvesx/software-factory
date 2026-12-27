@@ -2,8 +2,8 @@
 import { BadRequest } from '#contracts/api/http.ts';
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run, WaitingFor } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { moveRun } from '#packages/run-moves/move.ts';
 import { mayApproveMerge } from './people.ts';

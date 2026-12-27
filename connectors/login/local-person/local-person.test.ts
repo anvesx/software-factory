@@ -1,7 +1,7 @@
 /** Local sign-in: the good path with subject and state check. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { SignInTry } from '#contracts/ports/login.ts';
+import type { SignInTry } from '#contracts/ports/accounts/login.ts';
 import { localPerson } from './local-person.ts';
 
 const people = [{ subject: 'local:asha@factory.local', email: 'Asha@Factory.local', name: 'Asha' }];

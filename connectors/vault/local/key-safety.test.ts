@@ -5,7 +5,7 @@ import { chmod, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { VaultFailed } from '#contracts/ports/vault.ts';
+import { VaultFailed } from '#contracts/ports/accounts/vault.ts';
 import { localVault } from './local-vault.ts';
 
 let dir: string;

@@ -1,5 +1,5 @@
 /** A GitHub App and connected people for the tests of this folder. */
-import type { FullConnection, GitHubApp } from '#contracts/ports/connections.ts';
+import type { FullConnection, GitHubApp } from '#contracts/ports/accounts/connections.ts';
 
 export const PULSE = 'https://pulse.example';
 export const app: GitHubApp = {

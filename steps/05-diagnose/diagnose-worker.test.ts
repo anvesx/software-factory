@@ -1,7 +1,7 @@
 /** Tests that diagnoseStep uses the worker from its deps, not a hardcoded name. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Worker } from '#contracts/ports/agent.ts';
+import type { Worker } from '#contracts/ports/work/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { openSandbox } from '#packages/test-kit/open-sandbox.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EVENT, person } from './fixtures.ts';
 import { peoplePanel } from './panel.ts';
-import { noPeopleYet, type PeopleState } from './state.ts';
+import type { PeopleState } from './state.ts';
+import { noPeopleYet } from './state.ts';
 
 const draw = (people: ReturnType<typeof person>[], changes: Partial<PeopleState> = {}) =>
   peoplePanel({ ...noPeopleYet(), view: { people }, ...changes });

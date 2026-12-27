@@ -5,7 +5,7 @@ import type {
   FullConnection,
   GitHubLink,
   PulseLink,
-} from '#contracts/ports/connections.ts';
+} from '#contracts/ports/accounts/connections.ts';
 
 export async function of(pool: Pool, userId: string): Promise<Connection> {
   const { rows } = await pool.query(

@@ -1,7 +1,7 @@
 /** People for the panel's tests, and a page that remembers what was sent. */
 import type { PeopleView } from '#contracts/api/people.ts';
-import type { PersonEvent } from '#contracts/ports/people.ts';
-import type { Refusal } from '../api.ts';
+import type { PersonEvent } from '#contracts/ports/accounts/people.ts';
+import type { Refusal } from '../accounts/api.ts';
 import { fakeWire } from '../fake-wire.ts';
 import { peopleActions } from './people-actions.ts';
 import { noPeopleYet } from './state.ts';

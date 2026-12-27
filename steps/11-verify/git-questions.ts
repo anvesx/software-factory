@@ -1,6 +1,7 @@
 /** The questions git alone can answer: what changed, and whether the room still holds it. */
 import { brokenRules } from '#packages/change-rules/rules.ts';
-import { type Answer, answer, type Subject } from './answers.ts';
+import type { Answer, Subject } from './answers.ts';
+import { answer } from './answers.ts';
 
 export async function rules({ repo, room, patch, plan, visible }: Subject): Promise<Answer[]> {
   const tests = visible.files.map((file) => file.path);

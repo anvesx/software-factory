@@ -2,9 +2,9 @@
 import type { TestSet } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Step } from '#contracts/handoff/step.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { freshRunRoom, setUpRoom } from '#packages/run-rooms/run-rooms.ts';
 import { runInRoom, runTests } from '#packages/test-run/run-tests.ts';
 

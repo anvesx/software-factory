@@ -1,6 +1,6 @@
 /** The pulse-account port: projects and people from Pulse's REST API. */
-import type { PulseAccount } from '#contracts/ports/pulse-account.ts';
-import { PulseRefused } from '#contracts/ports/pulse-account.ts';
+import type { PulseAccount } from '#contracts/ports/accounts/pulse-account.ts';
+import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
 import { normalizeMember } from './members.ts';
 
 type Login = { url: string; token: string };

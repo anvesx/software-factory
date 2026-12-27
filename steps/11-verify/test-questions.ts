@@ -1,6 +1,7 @@
 /** The questions only running code can answer. Test output is read by `runTests` and never kept. */
 import { runInRoom, runTests } from '#packages/test-run/run-tests.ts';
-import { type Answer, answer, type Subject } from './answers.ts';
+import type { Answer, Subject } from './answers.ts';
+import { answer } from './answers.ts';
 import { withFiles } from './with-files.ts';
 
 export async function traps({ sandbox, repo, room }: Subject): Promise<Answer[]> {

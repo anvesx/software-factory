@@ -1,8 +1,8 @@
 // People stored in Postgres: signIn logic.
 import type { Pool } from 'pg';
-import type { Person } from '#contracts/ports/login.ts';
-import type { User } from '#contracts/ports/people.ts';
-import { PersonExists } from '#contracts/ports/people.ts';
+import type { Person } from '#contracts/ports/accounts/login.ts';
+import type { User } from '#contracts/ports/accounts/people.ts';
+import { PersonExists } from '#contracts/ports/accounts/people.ts';
 import { transaction } from '#packages/database/transaction.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 

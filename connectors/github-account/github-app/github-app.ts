@@ -1,9 +1,9 @@
 /** The factory's GitHub App: create it, connect a person's repo, get tokens for that repo. */
-import type { GitHubAccount } from '#contracts/ports/github-account.ts';
-import { repoTokens } from './repo-token.ts';
-import { repos } from './repos.ts';
-import { createApp, finishSignIn, signInUrl } from './sign-in.ts';
-import { whoIs } from './who-is.ts';
+import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
+import { repoTokens } from './repos/repo-token.ts';
+import { repos } from './repos/repos.ts';
+import { createApp, finishSignIn, signInUrl } from './sign-in/sign-in.ts';
+import { whoIs } from './sign-in/who-is.ts';
 
 export type GitHubAccountOptions = {
   now: () => Date;

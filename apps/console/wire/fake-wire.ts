@@ -1,7 +1,7 @@
-import type { Refusal } from './api.ts';
+import type { Refusal } from './accounts/api.ts';
 import type { App, Wire } from './page.ts';
-import { toConsoleRuns } from './runs.ts';
-import { detail, stages } from './sample.ts';
+import { toConsoleRuns } from './runs/runs.ts';
+import { detail, stages } from './runs/sample.ts';
 
 /** A page and a server for tests: it keeps what was sent and what the person was told. */
 export function fakeWire(refusal?: Refusal) {

@@ -1,6 +1,7 @@
 /** What happens to a card's outcome from one look at the board to the next. */
 import assert from 'node:assert/strict';
-import { type TestContext, test } from 'node:test';
+import type { TestContext } from 'node:test';
+import { test } from 'node:test';
 import { card, database, ids } from './fixtures.ts';
 
 async function onePending(t: TestContext) {

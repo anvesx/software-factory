@@ -1,6 +1,6 @@
 /** A small real repo with a rounding bug, and the answers a test writer would give for it. */
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { openSandbox } from '#packages/test-kit/open-sandbox.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';

@@ -1,8 +1,8 @@
 /** A sandbox that runs nothing: it records the command and gives back a set result. */
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import type { AgentTask } from '#contracts/ports/agent.ts';
-import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
+import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { adkAgent } from './adk-agent.ts';
 
 const models = {

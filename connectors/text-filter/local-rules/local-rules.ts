@@ -1,6 +1,7 @@
 /** A text filter that runs on this machine and refuses only the plain cases. */
-import type { TextFilter, TextFinding } from '#contracts/ports/text-filter.ts';
-import { type Rule, rules } from './rules.ts';
+import type { TextFilter, TextFinding } from '#contracts/ports/guards/text-filter.ts';
+import type { Rule } from './rules.ts';
+import { rules } from './rules.ts';
 
 // An invisible character shown as itself would tell the reader nothing.
 const visible = (text: string) =>

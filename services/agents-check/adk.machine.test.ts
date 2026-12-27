@@ -1,7 +1,7 @@
 /** The reading agent for real: its own locked process, the real door, a stand-in for Google. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AgentFailed } from '#contracts/ports/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
 import { call, say, start } from './adk-rig.ts';
 
 test('the answer comes back, and only the door knows the real token', async (t) => {

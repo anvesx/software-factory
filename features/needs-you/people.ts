@@ -2,7 +2,7 @@
 import { NotAllowed } from '#contracts/api/http.ts';
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 

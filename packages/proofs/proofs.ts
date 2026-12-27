@@ -5,7 +5,7 @@ import type {
   Patch,
   PlanApproval,
 } from '#contracts/handoff/evidence.ts';
-import type { SignedRecord, Signer } from '#contracts/ports/signer.ts';
+import type { SignedRecord, Signer } from '#contracts/ports/guards/signer.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 
 type Case = { runId: string; evidence: EvidenceLog; signer: Signer };

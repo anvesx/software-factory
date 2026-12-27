@@ -1,7 +1,7 @@
 /** Google login: the good path and the PKCE parameters. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { SignInTry } from '#contracts/ports/login.ts';
+import type { SignInTry } from '#contracts/ports/accounts/login.ts';
 import { fakeGoogle, idToken, SECRET } from './fake-google.ts';
 
 const ATTEMPT: SignInTry = { state: 's', nonce: 'n', verifier: 'v' };

@@ -1,9 +1,13 @@
 /** The two ways a run changes. Each writes its event in the same transaction. */
-import pg, { type Pool } from 'pg';
+
+import type { Pool } from 'pg';
+import pg from 'pg';
 import type { Run } from '#contracts/handoff/run.ts';
-import { type RunChange, RunExists, StaleRun } from '#contracts/ports/run-store.ts';
+import type { RunChange } from '#contracts/ports/work/run-store.ts';
+import { RunExists, StaleRun } from '#contracts/ports/work/run-store.ts';
 import { transaction } from '#packages/database/transaction.ts';
-import { addEvent, RUN_COLUMNS, type RunRow, toRun } from './rows.ts';
+import type { RunRow } from './rows.ts';
+import { addEvent, RUN_COLUMNS, toRun } from './rows.ts';
 
 const isSecondLiveRun = (error: unknown) =>
   error instanceof pg.DatabaseError && error.constraint === 'one_live_run_per_ticket';

@@ -1,7 +1,7 @@
 /** What a repo's own `factory.json` may say: its commands, and which files stay protected. */
 import { z } from 'zod';
+import { readJson } from './files/read-json.ts';
 import { RepoNotReady } from './not-ready.ts';
-import { readJson } from './read-json.ts';
 
 const TEST_SET = z.strictObject({
   worker: z.string(),

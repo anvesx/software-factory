@@ -2,8 +2,8 @@
 import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { StepContext } from '#contracts/handoff/step.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
-import type { PlanFacts } from './facts.ts';
-import { studyInstructions } from './study-words.ts';
+import type { PlanFacts } from './study/facts.ts';
+import { studyInstructions } from './study/study-words.ts';
 
 type Known = {
   intent: EvidenceMap['intent'];

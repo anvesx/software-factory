@@ -1,7 +1,8 @@
 /** Which approvals on GitHub count as the merge approval. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type rig as Rig, rig } from './rig.ts';
+import type { rig as Rig } from './rig.ts';
+import { rig } from './rig.ts';
 import { review } from './rig-people.ts';
 
 const approvals = async (it: Awaited<ReturnType<typeof Rig>>) =>

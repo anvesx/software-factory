@@ -1,6 +1,6 @@
 // People stored in Postgres: list, get, signIn, invite, change, history.
 import type { Pool } from 'pg';
-import type { People, PersonEvent } from '#contracts/ports/people.ts';
+import type { People, PersonEvent } from '#contracts/ports/accounts/people.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 import { doChange } from './change.ts';
 import { doInvite } from './invite.ts';

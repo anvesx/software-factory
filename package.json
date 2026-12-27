@@ -19,13 +19,15 @@
     "gate": "node tools/gate.ts",
     "test": "node --test --test-reporter=dot \"**/*.test.ts\"",
     "test:room": "node --test --test-reporter=dot \"**/!(*.machine).test.ts\"",
+    "shape": "node tools/shape.ts",
     "types": "tsc",
     "lint": "biome check .",
+    "imports": "depcruise --config config/dependency-cruiser.js apps connectors contracts evals features packages services steps tools",
     "format": "biome check --write .",
     "unused": "knip --no-progress",
-    "gate:files": "node tools/gate-files.ts",
+    "copies": "jscpd --config config/jscpd.json .",
     "test:integration": "node --test --test-reporter=dot \"**/*.machine.test.ts\"",
-    "test:smoke": "node --test services/local/up.machine.test.ts",
+    "test:smoke": "node --test services/local/server/up.machine.test.ts",
     "mutate": "stryker run config/stryker.config.js"
   },
   "devDependencies": {
@@ -34,14 +36,17 @@
     "@stryker-mutator/tap-runner": "^10.2.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "dependency-cruiser": "^18.9.1",
+    "jscpd": "^5.4.4",
     "knip": "^6.59.0",
+    "lefthook": "^2.3.3",
     "oxc-parser": "^0.164.0",
     "playwright-core": "^1.66.1",
+    "squawk-cli": "^2.77.0",
     "typescript": "^7.1.2"
   },
   "dependencies": {
     "@google/adk": "2.7.0",
-    "@google/genai": "2.29.1",
     "dompurify": "3.5.2",
     "marked": "18.4.4",
     "pg": "^8.23.1",
@@ -62,9 +67,6 @@
     ],
     "ignoreBinaries": [
       "terraform"
-    ],
-    "ignoreDependencies": [
-      "@google/genai"
     ]
   }
 }

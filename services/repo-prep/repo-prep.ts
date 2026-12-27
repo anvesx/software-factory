@@ -1,10 +1,11 @@
 /** Turns a connected GitHub repo into the profile that the steps need to work in it. */
 import path from 'node:path';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
-import { cachedInstall } from './install-cache.ts';
-import { findInstallFiles } from './install-files.ts';
-import { isFactoryItself, type ReadFile, readRepoFiles } from './repo-files.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
+import type { ReadFile } from './files/repo-files.ts';
+import { isFactoryItself, readRepoFiles } from './files/repo-files.ts';
+import { cachedInstall } from './install/install-cache.ts';
+import { findInstallFiles } from './install/install-files.ts';
 import { readSettings } from './settings.ts';
 
 export { RepoNotReady } from './not-ready.ts';

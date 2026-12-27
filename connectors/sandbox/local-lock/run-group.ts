@@ -1,6 +1,6 @@
 /** Runs one program as its own process group, so the program and its children stop together. */
 import { spawn } from 'node:child_process';
-import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 
 const KEPT_CHARACTERS = 200_000;
 

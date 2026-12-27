@@ -2,11 +2,13 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Agent, AgentTask, Worker } from '#contracts/ports/agent.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
-import { askJson, type Check } from '#packages/agent-kit/ask-json.ts';
+import type { Agent, AgentTask, Worker } from '#contracts/ports/work/agent.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
+import type { Check } from '#packages/agent-kit/ask-json.ts';
+import { askJson } from '#packages/agent-kit/ask-json.ts';
 import { judgePrompt, scopePrompt } from './prompt.ts';
-import { type Intent, readIntent, readVerdict } from './verdict.ts';
+import type { Intent } from './verdict.ts';
+import { readIntent, readVerdict } from './verdict.ts';
 
 const TIMEOUT_MS = 5 * 60_000;
 

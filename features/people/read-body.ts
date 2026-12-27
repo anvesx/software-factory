@@ -1,5 +1,6 @@
 // Validates email and change body for invite and change routes.
-import { ROLES, type Role } from '#contracts/api/console.ts';
+import type { Role } from '#contracts/api/console.ts';
+import { ROLES } from '#contracts/api/console.ts';
 import { BadRequest } from '#contracts/api/http.ts';
 
 export function validateInviteBody(body: unknown): { email: string; role: Role } {

@@ -1,7 +1,7 @@
 /** Every way a worker can give no answer. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Worker } from '#contracts/ports/agent.ts';
+import type { Worker } from '#contracts/ports/work/agent.ts';
 import { ask, footer, noise, printing, running } from './fixtures.ts';
 
 const failsWith = (name: Worker, reason: RegExp) => ({

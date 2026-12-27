@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { AgentFailed } from '#contracts/ports/agent.ts';
-import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
+import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { agentWith, good, task } from './fake-sandbox.ts';
 
 test('the last line is the answer, whatever came before it', async () => {

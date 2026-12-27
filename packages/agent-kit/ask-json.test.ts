@@ -1,7 +1,7 @@
 /** How askJson picks the JSON answer out of text that holds other braces. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { AgentTask } from '#contracts/ports/agent.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { askJson } from './ask-json.ts';
 import { asObject, textField } from './read-fields.ts';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ChangeBody, HistoryView, PeopleView } from '#contracts/api/people.ts';
-import { LastAdmin, NoSuchPerson } from '#contracts/ports/people.ts';
+import { LastAdmin, NoSuchPerson } from '#contracts/ports/accounts/people.ts';
 import { setup, user } from './fixtures.ts';
 
 const people = () => [user('root', 'admin'), user('bob', 'viewer'), user('last', 'admin')];

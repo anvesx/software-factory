@@ -1,10 +1,10 @@
 /** The buttons in the people panel, and what each one asks of the server. */
 import type { Role } from '#contracts/api/console.ts';
 import type { HistoryView, PeopleView } from '#contracts/api/people.ts';
-import type { UserChange } from '#contracts/ports/people.ts';
+import type { UserChange } from '#contracts/ports/accounts/people.ts';
+import { showRefusal } from '../accounts/refusal.ts';
 import type { Handler, Wire } from '../page.ts';
-import { showRefusal } from '../refusal.ts';
-import { send } from '../run-actions.ts';
+import { send } from '../runs/run-actions.ts';
 import type { PeopleState } from './state.ts';
 
 type Parts = { wire: Wire; state: PeopleState; redraw: () => void };

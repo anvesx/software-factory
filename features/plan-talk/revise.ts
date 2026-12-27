@@ -1,6 +1,7 @@
 /** Turns the comments and the talk into the one note the planner reads when it plans again. */
 import { BadRequest } from '#contracts/api/http.ts';
-import { type FoundPlan, remarksOn } from './open-plan.ts';
+import type { FoundPlan } from './open-plan.ts';
+import { remarksOn } from './open-plan.ts';
 
 /** Sets later lines in, so no text can look like the start of another person's remark. */
 const setIn = (text: string) => text.replace(/\r?\n|\r/g, '\n   ');

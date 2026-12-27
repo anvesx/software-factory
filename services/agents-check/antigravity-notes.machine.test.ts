@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFile } from '#connectors/builder/antigravity/fake-gemini.ts';
-import type { LiveNotes, Note } from '#contracts/ports/agent.ts';
+import type { LiveNotes, Note } from '#contracts/ports/work/agent.ts';
 import { skip, start } from './antigravity-rig.ts';
 
 /** Offers one note as soon as the model has been asked `after` times. */

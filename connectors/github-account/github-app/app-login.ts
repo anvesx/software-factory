@@ -1,7 +1,7 @@
 /** Signs the short-lived login that proves a request comes from the GitHub App itself. */
 import { createSign } from 'node:crypto';
-import type { GitHubApp } from '#contracts/ports/connections.ts';
-import { GitHubRefused } from '#contracts/ports/github-account.ts';
+import type { GitHubApp } from '#contracts/ports/accounts/connections.ts';
+import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
 
 // GitHub allows ten minutes at most. Starting a minute early forgives a clock that runs fast.
 const EARLY_SECONDS = 60;

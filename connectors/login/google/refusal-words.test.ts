@@ -1,7 +1,7 @@
 /** Google login: each thing that can be wrong is refused with its own reason. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { SignInTry } from '#contracts/ports/login.ts';
+import type { SignInTry } from '#contracts/ports/accounts/login.ts';
 import { CALLBACK, fakeGoogle, idToken, NOW } from './fake-google.ts';
 import { googleLogin } from './google.ts';
 

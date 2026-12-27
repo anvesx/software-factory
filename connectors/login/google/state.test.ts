@@ -1,7 +1,8 @@
 /** Google login: refusals for state, nonce, subject. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LoginRefused, type SignInTry } from '#contracts/ports/login.ts';
+import type { SignInTry } from '#contracts/ports/accounts/login.ts';
+import { LoginRefused } from '#contracts/ports/accounts/login.ts';
 import { fakeGoogle, idToken, SECRET } from './fake-google.ts';
 
 const A: SignInTry = { state: 's', nonce: 'n', verifier: 'v' };

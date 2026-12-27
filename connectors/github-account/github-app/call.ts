@@ -1,6 +1,6 @@
 /** The one place that talks HTTP to GitHub. Every answer is checked before it is used. */
 import type { z } from 'zod';
-import { GitHubRefused } from '#contracts/ports/github-account.ts';
+import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
 
 const TIMEOUT_MS = 15_000;
 

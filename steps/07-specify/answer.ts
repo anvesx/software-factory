@@ -3,7 +3,7 @@ import { lstat } from 'node:fs/promises';
 import path from 'node:path';
 import type { TestFile } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { asObject, textField, textList } from '#packages/agent-kit/read-fields.ts';
 import { brokenRules } from '#packages/change-rules/rules.ts';
 

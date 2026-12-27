@@ -1,7 +1,7 @@
 /** GitHub link operations: save, drop, grant. */
 import type { Pool } from 'pg';
-import type { GitHubGrant, GitHubLink } from '#contracts/ports/connections.ts';
-import type { Vault } from '#contracts/ports/vault.ts';
+import type { GitHubGrant, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
 
 export async function saveGitHub(pool: Pool, userId: string, link: GitHubLink): Promise<void> {
   await pool.query(

@@ -4,12 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { type Agent, AgentFailed, isGemini } from '#contracts/ports/agent.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
-import { checked } from './answer.ts';
-import { startMail } from './note-mail.ts';
-import { Ports } from './ports.ts';
-import { type ModelMap, runWorkerInSandbox } from './run-worker.ts';
+import type { Agent } from '#contracts/ports/work/agent.ts';
+import { AgentFailed, isGemini } from '#contracts/ports/work/agent.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
+import { startMail } from './notes/note-mail.ts';
+import { checked } from './worker/answer.ts';
+import { Ports } from './worker/ports.ts';
+import type { ModelMap } from './worker/run-worker.ts';
+import { runWorkerInSandbox } from './worker/run-worker.ts';
 
 type Options = {
   sandbox: Sandbox;

@@ -1,7 +1,8 @@
 /** A run store in memory, for tests of steps, features and services. Keeps the port's two promises. */
 import type { RunEvent } from '#contracts/events/run-event.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import { type RunChange, RunExists, type RunStore, StaleRun } from '#contracts/ports/run-store.ts';
+import type { RunChange, RunStore } from '#contracts/ports/work/run-store.ts';
+import { RunExists, StaleRun } from '#contracts/ports/work/run-store.ts';
 import { isFinal } from '#contracts/run-states/states.ts';
 import { MemoryEvidence } from './fakes.ts';
 

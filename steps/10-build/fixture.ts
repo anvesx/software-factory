@@ -1,7 +1,7 @@
 /** A real git room with the approved test in it. Only the agent is a stand-in that edits files. */
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { AgentTask } from '#contracts/ports/agent.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
 import { openRunRoom, startBuild } from '#packages/run-rooms/run-rooms.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { openSandbox } from '#packages/test-kit/open-sandbox.ts';

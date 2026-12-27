@@ -3,7 +3,8 @@ import type { Action } from '#contracts/api/actions.ts';
 import type { Me, Role } from '#contracts/api/console.ts';
 import type { PlanTalk } from '#contracts/api/plan-talk.ts';
 import { planFile } from '#packages/plan-text/plan-file.ts';
-import { type FoundPlan, remarksOn } from './open-plan.ts';
+import type { FoundPlan } from './open-plan.ts';
+import { remarksOn } from './open-plan.ts';
 
 export type Rules = {
   can(role: Role, action: Action): boolean;

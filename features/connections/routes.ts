@@ -1,13 +1,13 @@
 /** Main route registry for connections, joining all parts. */
 import type { ApiRoute } from '#contracts/api/http.ts';
-import type { Assignments } from '#contracts/ports/assignments.ts';
-import type { ConnectionStore } from '#contracts/ports/connections.ts';
-import type { GitHubAccount } from '#contracts/ports/github-account.ts';
-import type { PulseAccount } from '#contracts/ports/pulse-account.ts';
-import type { Vault } from '#contracts/ports/vault.ts';
-import { appFormRoutes } from './app-form.ts';
-import { gitHubRoutes } from './github.ts';
-import { pulseRoutes } from './pulse.ts';
+import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
+import type { PulseAccount } from '#contracts/ports/accounts/pulse-account.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
+import type { Assignments } from '#contracts/ports/work/assignments.ts';
+import { appFormRoutes } from './github/app-form.ts';
+import { gitHubRoutes } from './github/github.ts';
+import { pulseRoutes } from './pulse/pulse.ts';
 
 export type ConnectionsDeps = {
   store: ConnectionStore;

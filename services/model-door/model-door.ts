@@ -1,12 +1,13 @@
 /** A proxy on this machine that opens tunnels to the listed model hosts and nothing else. */
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { type AddressInfo, connect, type Socket } from 'node:net';
-import { isAllowedHost } from './allow.ts';
-import { sendGoogleResponse } from './google-answer.ts';
-import { openTunnel, reply } from './tunnel.ts';
-import { vertexProxy } from './vertex.ts';
-import type { GoogleDoor } from './vertex-forward.ts';
+import type { AddressInfo, Socket } from 'node:net';
+import { connect } from 'node:net';
+import { isAllowedHost } from './door/allow.ts';
+import { openTunnel, reply } from './door/tunnel.ts';
+import { sendGoogleResponse } from './vertex/google-answer.ts';
+import { vertexProxy } from './vertex/vertex.ts';
+import type { GoogleDoor } from './vertex/vertex-forward.ts';
 
 export interface DoorLine {
   host: string;

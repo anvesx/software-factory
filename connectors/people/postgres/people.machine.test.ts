@@ -1,7 +1,7 @@
 /** People in Postgres: tests for change, LastAdmin protection, and session cleanup. */
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { LastAdmin, NoSuchPerson } from '#contracts/ports/people.ts';
+import { LastAdmin, NoSuchPerson } from '#contracts/ports/accounts/people.ts';
 import { testDatabase } from '#packages/database/test-database.ts';
 import { postgresPeople } from './postgres-people.ts';
 

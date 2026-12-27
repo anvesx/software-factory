@@ -1,7 +1,7 @@
 /** Main moved after the checks. The change moves onto it and is checked again, never merged here. */
 import type { Patch } from '#contracts/handoff/evidence.ts';
 import type { StepContext, StepResult } from '#contracts/handoff/step.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { replay } from '#packages/git-room/patch.ts';
 import { BASE_REF, openRunRoom, startBuild } from '#packages/run-rooms/run-rooms.ts';
 

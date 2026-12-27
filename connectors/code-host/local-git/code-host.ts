@@ -1,9 +1,11 @@
 /** A code host on this machine: a bare git repo and a folder of pull request records. */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { type CodeHost, HeadMoved, type PullRequest } from '#contracts/ports/code-host.ts';
+import type { CodeHost, PullRequest } from '#contracts/ports/work/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { PullRequestClosed } from './errors.ts';
-import { recordsIn, type Stored } from './records.ts';
+import type { Stored } from './records.ts';
+import { recordsIn } from './records.ts';
 import { refsOf } from './refs.ts';
 
 export function localCodeHost(options: { remotePath: string; pullsDir: string }): CodeHost {

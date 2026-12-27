@@ -1,6 +1,6 @@
 /** A real build room holding one change, ready for review. */
 import path from 'node:path';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { FakeAgent, FakeSigner, MemoryEvidence } from '#packages/test-kit/fakes.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';

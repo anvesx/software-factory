@@ -1,12 +1,14 @@
 /** The console's routes for reading tickets and runs, and for starting a run. */
 import type { RunSummary } from '#contracts/api/console.ts';
-import { type ApiRoute, NotFound } from '#contracts/api/http.ts';
+import type { ApiRoute } from '#contracts/api/http.ts';
+import { NotFound } from '#contracts/api/http.ts';
 import type { Patch } from '#contracts/handoff/evidence.ts';
-import { NotConnected } from '#contracts/ports/connections.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
-import { detail } from './detail.ts';
-import { type StartDeps, startRun } from './start.ts';
-import { summarize } from './summary.ts';
+import { NotConnected } from '#contracts/ports/accounts/connections.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import type { StartDeps } from './start/start.ts';
+import { startRun } from './start/start.ts';
+import { detail } from './view/detail.ts';
+import { summarize } from './view/summary.ts';
 
 export function runRoutes(
   deps: StartDeps & { diffOf: (patch: Patch) => Promise<string> },

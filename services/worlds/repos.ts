@@ -1,11 +1,11 @@
 /** Each person's GitHub repo, ready for a run: where to push, and how to install and check it. */
 import { gitHub } from '#connectors/code-host/github/github.ts';
-import { repoFileReader } from '#connectors/code-host/github/read-file.ts';
+import { repoFileReader } from '#connectors/code-host/github/read-file/read-file.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
-import type { GitHubApp, GitHubLink } from '#contracts/ports/connections.ts';
-import type { GitHubAccount } from '#contracts/ports/github-account.ts';
-import type { ReadFile } from '../repo-prep/repo-files.ts';
+import type { GitHubApp, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
+import type { ReadFile } from '../repo-prep/files/repo-files.ts';
 import { remember } from './remember.ts';
 
 /** A run that waits for a free place asks for its repo every second. GitHub need not hear it. */

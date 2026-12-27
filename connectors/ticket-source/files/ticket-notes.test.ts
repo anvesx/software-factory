@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { TicketNotFound } from '#contracts/ports/ticket-source.ts';
+import { TicketNotFound } from '#contracts/ports/work/ticket-source.ts';
 import { fileTickets } from './file-tickets.ts';
 import { setup, text } from './temp-tickets.ts';
 

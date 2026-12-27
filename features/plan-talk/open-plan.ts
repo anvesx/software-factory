@@ -2,7 +2,7 @@
 import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 
 type Place = { store: RunStore; customerId: string };

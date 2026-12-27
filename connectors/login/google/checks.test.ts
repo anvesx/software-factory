@@ -1,7 +1,8 @@
 /** Google login: refusals for audience, issuer, expiry, email, signature, key. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LoginRefused, type SignInTry } from '#contracts/ports/login.ts';
+import type { SignInTry } from '#contracts/ports/accounts/login.ts';
+import { LoginRefused } from '#contracts/ports/accounts/login.ts';
 import { fakeGoogle, idToken, NOW, SECRET, strangerKey } from './fake-google.ts';
 
 const A: SignInTry = { state: 's', nonce: 'n', verifier: 'v' };

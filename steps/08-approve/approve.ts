@@ -1,6 +1,6 @@
 /** Holds the run until a person has approved this exact plan and its tests. Nothing is built before. */
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { approvedPlan } from '#packages/proofs/proofs.ts';
 

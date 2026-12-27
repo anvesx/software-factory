@@ -1,8 +1,8 @@
 /** The watch step, run on real git rooms and a real test runner. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { FakeSandbox, MemoryEvidence } from '#packages/test-kit/fakes.ts';
 import { openSandbox } from '#packages/test-kit/open-sandbox.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';

@@ -1,7 +1,8 @@
 /** Counts an owner's approving review on GitHub as the merge approval. GitHub is asked, it never calls us. */
 import type { Run } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
-import { type LookParts, lookAtPull } from './look-at-pull.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
+import type { LookParts } from './look-at-pull.ts';
+import { lookAtPull } from './look-at-pull.ts';
 
 type Parts = LookParts & {
   store: RunStore;

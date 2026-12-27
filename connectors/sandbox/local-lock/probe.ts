@@ -1,7 +1,8 @@
 /** Shared by the machine tests: one lock, one run, and small programs that try to get out. */
 import { once } from 'node:events';
-import { createServer, type ListenOptions } from 'node:net';
-import type { SandboxCommand } from '#contracts/ports/sandbox.ts';
+import type { ListenOptions } from 'node:net';
+import { createServer } from 'node:net';
+import type { SandboxCommand } from '#contracts/ports/work/sandbox.ts';
 import { localLock } from './lock.ts';
 
 type Run = Partial<SandboxCommand & { doorPort: number; privateDirs: string[] }> & { cwd: string };

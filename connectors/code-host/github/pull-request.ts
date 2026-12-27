@@ -1,5 +1,5 @@
 /** Turns GitHub's pull request JSON into the factory's `PullRequest`. */
-import type { PullRequest } from '#contracts/ports/code-host.ts';
+import type { PullRequest } from '#contracts/ports/work/code-host.ts';
 
 export type GitHubPull = {
   number: number;

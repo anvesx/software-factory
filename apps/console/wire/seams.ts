@@ -1,9 +1,10 @@
-import { factsOf } from './facts.ts';
+import { wrapStreams } from './live/streams.ts';
 import type { App, Route } from './page.ts';
-import { honestChip } from './rules-blank.ts';
-import { type SignInFacts, signInPicker } from './sign-in.ts';
-import { wrapStreams } from './streams.ts';
-import { honest, honestAll } from './words.ts';
+import { honestChip } from './rules/rules-blank.ts';
+import { factsOf } from './runs/facts.ts';
+import type { SignInFacts } from './sign-in/sign-in.ts';
+import { signInPicker } from './sign-in/sign-in.ts';
+import { honest, honestAll } from './words/words.ts';
 
 const BOXES = 'head right left chips orbcap panel palette menu banner'.split(' ');
 

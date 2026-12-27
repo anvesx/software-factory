@@ -1,5 +1,5 @@
 /** The shape of one saved assignment in Postgres, and how it becomes an Assignment. */
-import type { Assignment } from '#contracts/ports/assignments.ts';
+import type { Assignment } from '#contracts/ports/work/assignments.ts';
 
 export type AssignmentRow = {
   user_id: string;

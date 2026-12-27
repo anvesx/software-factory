@@ -1,6 +1,6 @@
 /** Runs one step: not on a ticket text nobody screened, and once more when the agent fails. */
 import type { Step, StepContext, StepResult } from '#contracts/handoff/step.ts';
-import { AgentFailed } from '#contracts/ports/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 
 export async function runStep(step: Step, context: StepContext): Promise<StepResult> {

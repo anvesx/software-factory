@@ -1,6 +1,6 @@
 /** Picks the answer out of what each command line tool prints around it. */
 import { stripVTControlCharacters } from 'node:util';
-import type { Worker } from '#contracts/ports/agent.ts';
+import type { Worker } from '#contracts/ports/work/agent.ts';
 
 /** Codex echoes the prompt, logs its tools and repeats the answer on stdout, so only the
  * last block headed `codex` is safe in whatever order the two streams were joined. */

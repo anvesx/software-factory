@@ -1,7 +1,7 @@
 /** What every question in the clean room is asked about, and the shape of its answer. */
 import type { CheckResult, Patch, Plan, TestSet } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
 
 /** `problem` is what the builder is told when the check fails. */

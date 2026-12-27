@@ -1,6 +1,6 @@
 /** What each test writer is told. The hidden writer never sees the plan or the diagnosis. */
 import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
 import { MOST_COPIES, MOST_TEST_FILES } from './answer.ts';
 

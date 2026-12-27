@@ -1,6 +1,8 @@
 /** Which GitHub account belongs to which person here. One account has one person. */
-import { DatabaseError, type Pool } from 'pg';
-import { GitHubAccountTaken, type GitHubPerson } from '#contracts/ports/connections.ts';
+import type { Pool } from 'pg';
+import { DatabaseError } from 'pg';
+import type { GitHubPerson } from '#contracts/ports/accounts/connections.ts';
+import { GitHubAccountTaken } from '#contracts/ports/accounts/connections.ts';
 
 const ALREADY_THERE = '23505';
 

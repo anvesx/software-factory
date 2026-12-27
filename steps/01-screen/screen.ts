@@ -1,6 +1,6 @@
 /** Stops a run started by someone who may not, or with dangerous text, before any agent reads it. */
 import type { Step } from '#contracts/handoff/step.ts';
-import type { TextFilter } from '#contracts/ports/text-filter.ts';
+import type { TextFilter } from '#contracts/ports/guards/text-filter.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 
 export function screenStep(deps: {

@@ -1,7 +1,7 @@
 /** A run that has been diagnosed, with a real repo behind it, for the plan step's tests. */
 import type { Plan } from '#contracts/handoff/evidence.ts';
 import type { PlanStudy } from '#contracts/handoff/plan-study.ts';
-import type { Worker } from '#contracts/ports/agent.ts';
+import type { Worker } from '#contracts/ports/work/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { sampleContext, sampleRepo } from '#packages/test-kit/samples.ts';

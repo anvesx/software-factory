@@ -1,6 +1,7 @@
 /** Two people with boards held in memory, and a memory `Assignments` that follows the port's rules. */
-import type { Assignment, Assignments } from '#contracts/ports/assignments.ts';
-import type { FullConnection } from '#contracts/ports/connections.ts';
+
+import type { FullConnection } from '#contracts/ports/accounts/connections.ts';
+import type { Assignment, Assignments } from '#contracts/ports/work/assignments.ts';
 import { watchOnce } from './watcher.ts';
 
 type Card = { ticketId: string; title: string; problem: string | null };

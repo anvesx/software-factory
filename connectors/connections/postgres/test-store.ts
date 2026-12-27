@@ -1,6 +1,7 @@
 /** A real test database and a stand-in vault for the connection store tests. */
-import type { GitHubLink, PulseLink } from '#contracts/ports/connections.ts';
-import { type Vault, VaultFailed } from '#contracts/ports/vault.ts';
+import type { GitHubLink, PulseLink } from '#contracts/ports/accounts/connections.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
+import { VaultFailed } from '#contracts/ports/accounts/vault.ts';
 import { testDatabase } from '#packages/database/test-database.ts';
 import { postgresConnections } from './postgres-connections.ts';
 

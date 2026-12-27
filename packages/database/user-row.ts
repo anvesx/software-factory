@@ -1,5 +1,5 @@
 // Shared row type and conversion for people stored in Postgres.
-import type { User } from '#contracts/ports/people.ts';
+import type { User } from '#contracts/ports/accounts/people.ts';
 
 export const USER_COLUMNS = 'id, email, name, role, active, created_at, last_sign_in_at';
 

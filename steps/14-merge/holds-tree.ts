@@ -1,6 +1,6 @@
 /** Asks the remote what files a commit holds, so only the verified ones can reach main. */
 import type { StepContext } from '#contracts/handoff/step.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 
 export async function holdsTree(

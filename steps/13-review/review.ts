@@ -1,9 +1,9 @@
 /** A second model looks for what tests miss. It can stop a change. Only a person lets one through. */
 import type { EvidenceLog, EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
-import type { Agent, Worker } from '#contracts/ports/agent.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
+import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { approvedMerge } from '#packages/proofs/proofs.ts';
 import { judge } from './judge.ts';
 

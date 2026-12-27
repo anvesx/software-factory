@@ -1,6 +1,7 @@
 /** Sign-in with Google: the OpenID Connect web server flow with PKCE. */
 import { createHash } from 'node:crypto';
-import { type Login, LoginRefused, type Person, type SignInTry } from '#contracts/ports/login.ts';
+import type { Login, Person, SignInTry } from '#contracts/ports/accounts/login.ts';
+import { LoginRefused } from '#contracts/ports/accounts/login.ts';
 import { readIdToken } from './id-token.ts';
 
 const AUTHORIZE = 'https://accounts.google.com/o/oauth2/v2/auth';

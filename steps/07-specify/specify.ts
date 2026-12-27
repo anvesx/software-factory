@@ -1,12 +1,14 @@
 /** Writes the tests before the code: one worker writes what the builder sees, another what it never sees. */
 
 import type { Step } from '#contracts/handoff/step.ts';
-import { type Agent, AgentFailed, type Worker } from '#contracts/ports/agent.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
-import { askJson, type Check } from '#packages/agent-kit/ask-json.ts';
+import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
+import type { Check } from '#packages/agent-kit/ask-json.ts';
+import { askJson } from '#packages/agent-kit/ask-json.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
-import { brokenCopies, newTests } from './checks.ts';
-import { cleanRoom } from './clean-room.ts';
+import { brokenCopies, newTests } from './checks/checks.ts';
+import { cleanRoom } from './checks/clean-room.ts';
 import { copiesPrompt, hiddenPrompt, visiblePrompt } from './prompts.ts';
 
 type Deps = {

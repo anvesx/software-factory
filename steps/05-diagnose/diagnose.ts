@@ -1,7 +1,7 @@
 /** Step 05: an agent reads the real code and names the cause and the files. Code checks the names. */
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
-import type { Agent, AgentTask, Worker } from '#contracts/ports/agent.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Agent, AgentTask, Worker } from '#contracts/ports/work/agent.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { askJson } from '#packages/agent-kit/ask-json.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
 import { openRunRoom, setUpRoom } from '#packages/run-rooms/run-rooms.ts';

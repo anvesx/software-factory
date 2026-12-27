@@ -1,6 +1,6 @@
 /** Signs records with a local ed25519 key, so a record anyone else wrote does not verify. */
 import { createHash, createPublicKey, sign, verify } from 'node:crypto';
-import type { SignedRecord, Signer } from '#contracts/ports/signer.ts';
+import type { SignedRecord, Signer } from '#contracts/ports/guards/signer.ts';
 import { stableJson } from '#packages/fingerprint/fingerprint.ts';
 import { loadOrCreateKey } from './key-file.ts';
 

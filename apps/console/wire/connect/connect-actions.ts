@@ -1,9 +1,10 @@
 /** Every button of the two connection panels, by the name the page calls it with. */
 import type { AppForm, TestView } from '#contracts/api/connections.ts';
-import { type Connecting, oneAtATime, readConnections, readUnlessPressed } from './connecting.ts';
-import { githubActions } from './github-actions.ts';
-import { pulseActions } from './pulse-actions.ts';
-import type { Service } from './state.ts';
+import { githubActions } from './github/github-actions.ts';
+import { pulseActions } from './pulse/pulse-actions.ts';
+import type { Connecting } from './shared/connecting.ts';
+import { oneAtATime, readConnections, readUnlessPressed } from './shared/connecting.ts';
+import type { Service } from './shared/state.ts';
 
 type Parts = Connecting & { postForm: (form: AppForm) => void };
 

@@ -2,11 +2,12 @@
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { type Agent, AgentFailed, type AgentTask, isGemini } from '#contracts/ports/agent.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Agent, AgentTask } from '#contracts/ports/work/agent.ts';
+import { AgentFailed, isGemini } from '#contracts/ports/work/agent.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { readAnswer } from './read-answer.ts';
 
-const WORKER_FILE = path.join(import.meta.dirname, 'worker.ts');
+const WORKER_FILE = path.join(import.meta.dirname, './worker.ts');
 
 export function adkAgent(options: {
   sandbox: Sandbox;

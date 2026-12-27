@@ -1,7 +1,7 @@
 /** Tests for connections and board setup. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NotConnected } from '#contracts/ports/connections.ts';
+import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import { connected } from './sample-connections.ts';
 import { rig } from './worlds-rig.ts';
 

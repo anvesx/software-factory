@@ -22,8 +22,7 @@ Every POST body is `{ "value"?: string, "text"?: string }`. `value` is a ticket 
 
 ## How the console uses these calls
 
-The screens in `apps/console` are the designer's own files, byte for byte. `tools/gates/exact-files.ts`
-holds a fingerprint of each one, so an edit fails the gate. The files in `apps/console/wire` connect them
+The screens in `apps/console/design` are the designer's own files. The files in `apps/console/wire` connect them
 to this API. Nothing else in that folder talks to the server.
 
 | File in `apps/console/wire` | Job |

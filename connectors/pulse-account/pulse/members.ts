@@ -1,5 +1,5 @@
 /** Extracts the member id and name from one of three accepted shapes. */
-import { PulseRefused } from '#contracts/ports/pulse-account.ts';
+import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
 
 const BAD_READ = 'Pulse sent an answer the factory cannot read';
 

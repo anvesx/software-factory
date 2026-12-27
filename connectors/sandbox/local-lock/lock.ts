@@ -2,7 +2,7 @@
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { Sandbox, SandboxCommand } from '#contracts/ports/sandbox.ts';
+import type { Sandbox, SandboxCommand } from '#contracts/ports/work/sandbox.ts';
 import { lockProfile } from './profile.ts';
 import { runGroup } from './run-group.ts';
 

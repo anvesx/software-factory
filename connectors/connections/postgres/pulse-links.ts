@@ -1,8 +1,8 @@
 /** Pulse link operations: save, get token, drop. */
 import type { Pool } from 'pg';
-import type { PulseLink } from '#contracts/ports/connections.ts';
-import { NotConnected } from '#contracts/ports/connections.ts';
-import type { Vault } from '#contracts/ports/vault.ts';
+import type { PulseLink } from '#contracts/ports/accounts/connections.ts';
+import { NotConnected } from '#contracts/ports/accounts/connections.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
 
 export async function savePulse(
   pool: Pool,

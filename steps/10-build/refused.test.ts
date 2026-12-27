@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { rm, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import type { AgentTask } from '#contracts/ports/agent.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
 import { edit, setUp, VISIBLE } from './fixture.ts';
 
 async function refused(act: (task: AgentTask) => Promise<void>, problem: RegExp) {

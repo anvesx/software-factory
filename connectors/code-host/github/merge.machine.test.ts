@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HeadMoved } from '#contracts/ports/code-host.ts';
-import { type Answers, connect, PULLS, pull } from './fake-github.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
+import type { Answers } from './fake-github.ts';
+import { connect, PULLS, pull } from './fake-github.ts';
 
 test('a merge squashes the expected commit, and a 409 says the head moved', async (t) => {
   const answers: Answers = {

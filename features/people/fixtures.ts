@@ -1,6 +1,7 @@
 /** A small in-memory people list, and one way to call a route as a given person. */
 import type { ApiRequest, ApiRoute } from '#contracts/api/http.ts';
-import { LastAdmin, NoSuchPerson, type PersonEvent, type User } from '#contracts/ports/people.ts';
+import type { PersonEvent, User } from '#contracts/ports/accounts/people.ts';
+import { LastAdmin, NoSuchPerson } from '#contracts/ports/accounts/people.ts';
 import { peopleRoutes } from './routes.ts';
 
 export const user = (id: string, role: User['role'], changes: Partial<User> = {}): User => ({

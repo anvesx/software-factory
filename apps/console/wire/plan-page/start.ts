@@ -1,8 +1,9 @@
 // The plan page: reads one plan, takes comments and questions about it, and approves it.
 import type { PlanTalk } from '#contracts/api/plan-talk.ts';
-import { makeApi, Refusal } from '../api.ts';
-import { askSession, OFFLINE, sayOnPage } from '../session.ts';
-import { connectActs, type Send } from './acts.ts';
+import { makeApi, Refusal } from '../accounts/api.ts';
+import { askSession, OFFLINE, sayOnPage } from '../sign-in/session.ts';
+import type { Send } from './acts.ts';
+import { connectActs } from './acts.ts';
 import { byId } from './elements.ts';
 import { makeCommentForm, offerQuotes } from './forms.ts';
 import { loadLibrary } from './library.ts';

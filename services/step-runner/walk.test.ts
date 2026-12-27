@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Step } from '#contracts/handoff/step.ts';
-import { AgentFailed } from '#contracts/ports/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
 import { RUN_STATES } from '#contracts/run-states/states.ts';
 import { world } from './world.ts';
 

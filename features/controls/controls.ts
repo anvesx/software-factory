@@ -1,9 +1,10 @@
 /** Lets a person pause, resume or stop a run. */
 
 import type { Me } from '#contracts/api/console.ts';
-import { type ApiRoute, BadRequest, NotFound } from '#contracts/api/http.ts';
+import type { ApiRoute } from '#contracts/api/http.ts';
+import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import type { AnyState } from '#contracts/run-states/states.ts';
 import { IllegalMove, moveRun } from '#packages/run-moves/move.ts';
 

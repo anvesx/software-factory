@@ -1,15 +1,15 @@
 /** Step 12: the only step that pushes. It sends one clean commit made from the proven tree. */
 import type { Patch } from '#contracts/handoff/evidence.ts';
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { brokenRules } from '#packages/change-rules/rules.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
 import { approvedPlan, verifiedPatch } from '#packages/proofs/proofs.ts';
 import { freshRunRoom, openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { cleanCommit } from './commit.ts';
-import { readFacts } from './facts.ts';
-import { commitMessage, pullRequestText } from './text.ts';
+import { readFacts } from './text/facts.ts';
+import { commitMessage, pullRequestText } from './text/text.ts';
 
 export class MissingEvidence extends Error {
   override name = 'MissingEvidence';

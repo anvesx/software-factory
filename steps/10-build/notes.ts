@@ -1,6 +1,6 @@
 /** Notes people write while the builder works. An agent that cannot take them leaves them waiting. */
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
-import type { LiveNotes, Note, Worker } from '#contracts/ports/agent.ts';
+import type { LiveNotes, Note, Worker } from '#contracts/ports/work/agent.ts';
 
 /** Returns notes that are neither in the prompt nor already read. */
 export function liveNotes(evidence: EvidenceLog, promptIds: string[], worker: Worker): LiveNotes {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { Step } from '#contracts/handoff/step.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRepo, sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
 import { stepRunner } from './step-runner.ts';

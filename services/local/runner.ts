@@ -3,9 +3,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { githubApprovals } from '#services/github-approvals/github-approvals.ts';
 import { planPoster } from '#services/plan-post/plan-post.ts';
 import { stepRunner } from '#services/step-runner/step-runner.ts';
-import type { Parts } from './parts.ts';
-import { startAnswerer, worldOf } from './plan-talk.ts';
-import { steps } from './steps.ts';
+import { startAnswerer, worldOf } from './workers/plan-talk.ts';
+import type { Parts } from './worlds/parts.ts';
+import { steps } from './worlds/steps.ts';
 
 const TICK = 1000;
 const LONGEST_WAIT = 10_000;

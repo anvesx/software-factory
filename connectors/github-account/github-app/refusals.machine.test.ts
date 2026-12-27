@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inspect } from 'node:util';
-import { type GitHubAccount, GitHubRefused } from '#contracts/ports/github-account.ts';
-import { app, clock, connected, link } from './fixtures.ts';
+import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
+import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
 import { gitHubAccount } from './github-app.ts';
+import { app, clock, connected, link } from './test-rig/fixtures.ts';
 
 const grant = { token: 'ghu_PERSON', expiresAt: '2026-05-01T18:00:00.000Z' };
 const attempt = { code: 'CODE-ONCE', verifier: 'VERIFIER-ONLY', callback: 'http://localhost/cb' };

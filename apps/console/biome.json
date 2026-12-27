@@ -2,21 +2,6 @@
   "root": false,
   "extends": "//",
   "files": {
-    "includes": [
-      "**",
-      "!index.html",
-      "!styles.css",
-      "!connectors.css",
-      "!access.css",
-      "!signin.css",
-      "!logic.js",
-      "!atlas.js",
-      "!app.js",
-      "!screens.js",
-      "!connectors.js",
-      "!access.js",
-      "!signin.js",
-      "!panels.js"
-    ]
+    "includes": ["**", "!design", "!index.html"]
   }
 }

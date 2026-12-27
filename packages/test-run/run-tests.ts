@@ -1,7 +1,7 @@
 /** Runs a set of tests in a locked room and reports each one by name, from the runner's own output. */
 import type { TestSet } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { Sandbox, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { crashed, resultOf } from './reports.ts';
 
 export type Outcome = { name: string; result: 'passed' | 'failed' | 'not-run' };

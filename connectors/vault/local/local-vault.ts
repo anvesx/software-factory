@@ -1,7 +1,8 @@
 /** A local vault using AES-256-GCM encryption with a key file. */
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto';
 import { link, readFile, stat, unlink, writeFile } from 'node:fs/promises';
-import { type Vault, VaultFailed } from '#contracts/ports/vault.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
+import { VaultFailed } from '#contracts/ports/accounts/vault.ts';
 
 const KEY_BYTES = 32;
 

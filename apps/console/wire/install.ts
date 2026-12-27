@@ -1,7 +1,7 @@
+import { stageRows, stateOf } from './live/state.ts';
 import type { App, Wire } from './page.ts';
-import { correctStages } from './stage-words.ts';
-import { stageRows, stateOf } from './state.ts';
-import type { ConsoleRun, RunState, Stages } from './types.ts';
+import { correctStages } from './words/stage-words.ts';
+import type { ConsoleRun, RunState, Stages } from './words/types.ts';
 
 type Logic = Record<string, unknown> & { STAGE: Stages };
 type Atlas = { seeded(key: string, n: number, low: number, high: number): number[] };

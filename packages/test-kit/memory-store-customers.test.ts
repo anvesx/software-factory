@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RunExists } from '#contracts/ports/run-store.ts';
+import { RunExists } from '#contracts/ports/work/run-store.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
 

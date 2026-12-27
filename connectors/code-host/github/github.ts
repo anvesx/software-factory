@@ -1,8 +1,10 @@
 /** The code host on GitHub: pull requests are opened, read and merged over its REST API. */
-import { type CodeHost, HeadMoved, type NewPullRequest } from '#contracts/ports/code-host.ts';
+import type { CodeHost, NewPullRequest } from '#contracts/ports/work/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { GitHubFailed, restApi } from './api.ts';
-import { type GitHubPull, toPullRequest } from './pull-request.ts';
-import { readReviews } from './reviews.ts';
+import type { GitHubPull } from './pull-request.ts';
+import { toPullRequest } from './pull-request.ts';
+import { readReviews } from './reviews/reviews.ts';
 
 export async function gitHub(options: {
   owner: string;

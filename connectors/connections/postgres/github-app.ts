@@ -1,7 +1,7 @@
 /** GitHub app operations: get, save. */
 import type { Pool } from 'pg';
-import type { GitHubApp } from '#contracts/ports/connections.ts';
-import type { Vault } from '#contracts/ports/vault.ts';
+import type { GitHubApp } from '#contracts/ports/accounts/connections.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
 
 export async function getGitHubApp(pool: Pool, vault: Vault): Promise<GitHubApp | null> {
   const { rows } = await pool.query(`select * from github_app where only_one = true`);

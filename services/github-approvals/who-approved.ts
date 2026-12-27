@@ -1,6 +1,7 @@
 /** Finds the person here behind an approving review, or why the review does not count. */
-import type { Review } from '#contracts/ports/code-host.ts';
-import type { User } from '#contracts/ports/people.ts';
+
+import type { User } from '#contracts/ports/accounts/people.ts';
+import type { Review } from '#contracts/ports/work/code-host.ts';
 import { can } from '#features/access/access.ts';
 
 export type People = {

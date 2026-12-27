@@ -1,8 +1,8 @@
 // People stored in Postgres: invite logic.
 import type { Pool } from 'pg';
 import type { Role } from '#contracts/api/console.ts';
-import type { User } from '#contracts/ports/people.ts';
-import { PersonExists } from '#contracts/ports/people.ts';
+import type { User } from '#contracts/ports/accounts/people.ts';
+import { PersonExists } from '#contracts/ports/accounts/people.ts';
 import { transaction } from '#packages/database/transaction.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 

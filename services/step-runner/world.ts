@@ -2,8 +2,9 @@
 
 import type { Run } from '#contracts/handoff/run.ts';
 import type { Step, StepResult } from '#contracts/handoff/step.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
-import { RUN_STATES, type RunState } from '#contracts/run-states/states.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import type { RunState } from '#contracts/run-states/states.ts';
+import { RUN_STATES } from '#contracts/run-states/states.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRepo, sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';

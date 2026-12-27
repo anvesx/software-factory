@@ -1,6 +1,8 @@
 /** The four routes of `docs/api.md` for what a person decides about a run. */
-import { type ApiRoute, NotFound } from '#contracts/api/http.ts';
-import { answer, approveMerge, approvePlan, type Deps, sendBack } from './decisions.ts';
+import type { ApiRoute } from '#contracts/api/http.ts';
+import { NotFound } from '#contracts/api/http.ts';
+import type { Deps } from './decisions.ts';
+import { answer, approveMerge, approvePlan, sendBack } from './decisions.ts';
 
 const DECISIONS = {
   answer,

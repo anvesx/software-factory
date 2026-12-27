@@ -1,10 +1,12 @@
 /** The one web server: sign-in, the features' API routes and the console's files. */
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { createServer } from 'node:http';
 import { NotFound, Redirect } from '#contracts/api/http.ts';
-import { sendError, sendJson } from './errors.ts';
-import { sendFile } from './files.ts';
-import { type ApiDeps, apiRoute } from './router.ts';
-import { signInRoute } from './sign-in.ts';
+import { sendError, sendJson } from './errors/errors.ts';
+import { sendFile } from './files/files.ts';
+import type { ApiDeps } from './routing/router.ts';
+import { apiRoute } from './routing/router.ts';
+import { signInRoute } from './sign-in/sign-in.ts';
 
 const HEADERS = {
   'content-security-policy':

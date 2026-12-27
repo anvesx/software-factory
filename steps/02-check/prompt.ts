@@ -1,6 +1,6 @@
 /** Builds what the agent is told. Everything written by people goes in as outside text. */
 import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
 import { VERDICTS } from './verdict.ts';
 

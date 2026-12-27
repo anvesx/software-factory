@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { HeadMoved } from '#contracts/ports/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { git } from '#packages/git-room/git.ts';
 import { request, setup } from './test-setup.ts';
 

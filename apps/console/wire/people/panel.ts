@@ -1,10 +1,11 @@
 /** What an admin sees in the people panel. */
-import type { PersonEvent } from '#contracts/ports/people.ts';
-import { htmlEscape } from '../escape.ts';
-import { eventWords } from './event-words.ts';
-import { type Person, personRow, showDate } from './person-row.ts';
+import type { PersonEvent } from '#contracts/ports/accounts/people.ts';
+import { htmlEscape } from '../words/escape.ts';
+import type { Person } from './person-row.ts';
+import { personRow, showDate } from './person-row.ts';
 import { rolePicker } from './role-picker.ts';
 import type { PeopleState } from './state.ts';
+import { eventWords } from './words/event-words.ts';
 
 export function peoplePanel(state: PeopleState): string {
   if (state.view === null) return '<p class="txt">Reading people…</p>';

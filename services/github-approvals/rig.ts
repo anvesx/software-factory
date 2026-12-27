@@ -1,5 +1,5 @@
 /** A run that waits for its merge approval, the people here, and a pull request with reviews. */
-import type { CodeHost, PullRequest, Review } from '#contracts/ports/code-host.ts';
+import type { CodeHost, PullRequest, Review } from '#contracts/ports/work/code-host.ts';
 import { FakeSigner } from '#packages/test-kit/fakes.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';

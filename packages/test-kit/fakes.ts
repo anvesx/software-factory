@@ -1,8 +1,8 @@
 /** Small stand-ins for the ports, so a step can be tested alone. They keep what they were asked. */
 import type { EvidenceKind, EvidenceLog, EvidenceMap } from '#contracts/handoff/evidence.ts';
-import type { Agent, AgentTask } from '#contracts/ports/agent.ts';
-import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/sandbox.ts';
-import type { SignedRecord, Signer } from '#contracts/ports/signer.ts';
+import type { SignedRecord, Signer } from '#contracts/ports/guards/signer.ts';
+import type { Agent, AgentTask } from '#contracts/ports/work/agent.ts';
+import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { fingerprint } from '#packages/fingerprint/fingerprint.ts';
 
 export class MemoryEvidence implements EvidenceLog {

@@ -1,8 +1,9 @@
 /** Remembers in Postgres which cards each person was assigned, and what became of each one. */
 import type { Pool, PoolClient } from 'pg';
-import type { AssignedCard, Assignments } from '#contracts/ports/assignments.ts';
+import type { AssignedCard, Assignments } from '#contracts/ports/work/assignments.ts';
 import { transaction } from '#packages/database/transaction.ts';
-import { type AssignmentRow, toAssignment } from './rows.ts';
+import type { AssignmentRow } from './rows.ts';
+import { toAssignment } from './rows.ts';
 
 // A card that stays assigned keeps its outcome. A new or re-assigned card starts afresh.
 const SAVE_CARD = `

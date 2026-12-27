@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NotAllowed, type Redirect } from '#contracts/api/http.ts';
-import { ann, bob, setup } from './fixtures.ts';
-import { APP } from './test-services.ts';
+import type { Redirect } from '#contracts/api/http.ts';
+import { NotAllowed } from '#contracts/api/http.ts';
+import { ann, bob, setup } from './test-rig/fixtures.ts';
+import { APP } from './test-rig/test-services.ts';
 
 const MINUTES = 60_000;
 

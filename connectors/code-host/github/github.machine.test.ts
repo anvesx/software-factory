@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type Answers, connect, PULLS, pull, TOKEN } from './fake-github.ts';
+import type { Answers } from './fake-github.ts';
+import { connect, PULLS, pull, TOKEN } from './fake-github.ts';
 
 const OPEN_FOR_BRANCH = `GET ${PULLS}?head=acme:factory/totals&state=open`;
 const REQUEST = { branch: 'factory/totals', title: 'Add totals', body: 'Adds the totals row.' };

@@ -1,6 +1,6 @@
 /** Tells the agent its one job: read the code and say where the change belongs. */
 import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
 
 export function diagnosePrompt(

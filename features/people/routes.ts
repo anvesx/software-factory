@@ -2,9 +2,9 @@
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { BadRequest, NotAllowed } from '#contracts/api/http.ts';
 import type { PeopleView } from '#contracts/api/people.ts';
-import type { People } from '#contracts/ports/people.ts';
-import { NoSuchPerson } from '#contracts/ports/people.ts';
-import type { Sessions } from '#contracts/ports/sessions.ts';
+import type { People } from '#contracts/ports/accounts/people.ts';
+import { NoSuchPerson } from '#contracts/ports/accounts/people.ts';
+import type { Sessions } from '#contracts/ports/accounts/sessions.ts';
 import { validateChangeBody, validateInviteBody } from './read-body.ts';
 
 export function peopleRoutes(deps: { people: People; sessions: Sessions }): ApiRoute[] {

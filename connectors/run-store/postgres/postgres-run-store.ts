@@ -1,8 +1,9 @@
 /** The run store in Postgres. The tables come from `packages/database`. */
 import type { Pool } from 'pg';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { evidenceLog } from './evidence.ts';
-import { EVENT_COLUMNS, type EventRow, RUN_COLUMNS, type RunRow, toEvent, toRun } from './rows.ts';
+import type { EventRow, RunRow } from './rows.ts';
+import { EVENT_COLUMNS, RUN_COLUMNS, toEvent, toRun } from './rows.ts';
 import { createRun, saveRun } from './writes.ts';
 
 export function postgresRunStore({ pool, now }: { pool: Pool; now: () => Date }): RunStore {

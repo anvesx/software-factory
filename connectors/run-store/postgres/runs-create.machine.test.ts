@@ -1,7 +1,7 @@
 /** Runs and their events, against a real Postgres. */
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { StaleRun } from '#contracts/ports/run-store.ts';
+import { StaleRun } from '#contracts/ports/work/run-store.ts';
 import { testDatabase } from '#packages/database/test-database.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
 import { postgresRunStore } from './postgres-run-store.ts';

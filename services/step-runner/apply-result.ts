@@ -1,11 +1,12 @@
 /** The one place that turns a step's answer into a move. */
 import type { Run } from '#contracts/handoff/run.ts';
 import type { StepResult } from '#contracts/handoff/step.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { nextState } from '#contracts/run-states/moves.ts';
 import type { RunState } from '#contracts/run-states/states.ts';
-import { type Move, moveRun } from '#packages/run-moves/move.ts';
+import type { Move } from '#packages/run-moves/move.ts';
+import { moveRun } from '#packages/run-moves/move.ts';
 
 type Deps = { store: RunStore; tickets: TicketSource; maxAttempts: number };
 

@@ -28,7 +28,9 @@ export function changedSince(base: string): string[] {
 
 /** Reads the `paths:` line of a ticket, such as `paths: steps/06-plan, docs/plan.md`. */
 export function ticketPaths(ticketId: string): string[] {
-  const text = readFileSync(`tickets/${ticketId}.md`, 'utf8');
+  const [file] = globSync(`tickets/**/${ticketId}.md`);
+  if (!file) throw new Error(`There is no ticket ${ticketId}`);
+  const text = readFileSync(file, 'utf8');
   const line = /^paths:\s*(.+)$/m.exec(text)?.[1];
   if (!line) throw new Error(`Ticket ${ticketId} has no paths line`);
   return line.split(',').map((path) => path.trim());

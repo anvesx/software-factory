@@ -1,5 +1,6 @@
 /** Parses the strict markdown ticket format into the shared ticket shape. */
-import { type Ticket, WORK_TYPES } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
+import { WORK_TYPES } from '#contracts/ports/work/ticket-source.ts';
 
 const keys = ['type', 'requester', 'status', 'blockedBy', 'paths'] as const;
 type Key = (typeof keys)[number];

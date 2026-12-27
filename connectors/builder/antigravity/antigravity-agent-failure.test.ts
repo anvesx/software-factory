@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { AgentFailed, type AgentTask } from '#contracts/ports/agent.ts';
-import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
+import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { antigravityAgent } from './antigravity-agent.ts';
 
 const models = {

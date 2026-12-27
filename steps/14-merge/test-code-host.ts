@@ -1,5 +1,6 @@
 /** A code host over a real bare repo, for this step's tests. It squashes, as GitHub does. */
-import { type CodeHost, HeadMoved, type PullRequest } from '#contracts/ports/code-host.ts';
+import type { CodeHost, PullRequest } from '#contracts/ports/work/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { git } from '#packages/git-room/git.ts';
 
 export const BRANCH = 'factory/run-1';

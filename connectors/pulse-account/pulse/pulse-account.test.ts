@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { test } from 'node:test';
-import { PulseRefused } from '#contracts/ports/pulse-account.ts';
+import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
 import { pulseAccount } from './pulse-account.ts';
 
 async function mockPulse(

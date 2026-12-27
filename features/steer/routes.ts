@@ -1,6 +1,7 @@
 /** The steering page's route: write a note for the builder. */
-import { type ApiRoute, BadRequest, NotFound } from '#contracts/api/http.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { ApiRoute } from '#contracts/api/http.ts';
+import { BadRequest, NotFound } from '#contracts/api/http.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { isFinal } from '#contracts/run-states/states.ts';
 
 export type SteerDeps = {

@@ -1,7 +1,8 @@
 /** The hidden tests, and the proof that the built code left their assertions switched on. */
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { runTests } from '#packages/test-run/run-tests.ts';
-import { type Answer, answer, type Subject } from './answers.ts';
+import type { Answer, Subject } from './answers.ts';
+import { answer } from './answers.ts';
 import { withFiles } from './with-files.ts';
 
 const HIDDEN_PROBLEM = 'a hidden test about the ticket failed';

@@ -1,5 +1,5 @@
 /** What steps leave for later steps. Records are added, never changed; the latest of a kind counts. */
-import type { SignedRecord } from '../ports/signer.ts';
+import type { SignedRecord } from '../ports/guards/signer.ts';
 import type { PlanStudy } from './plan-study.ts';
 
 export type TestFile = { path: string; content: string };

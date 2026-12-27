@@ -1,6 +1,6 @@
 /** Builds the prompt for the agent that talks with a person about a waiting plan. */
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
 import { planFile } from '#packages/plan-text/plan-file.ts';
 

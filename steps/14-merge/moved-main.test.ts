@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { HeadMoved } from '#contracts/ports/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { patchId } from '#packages/git-room/patch.ts';
 import { BASE_REF } from '#packages/run-rooms/run-rooms.ts';
 import { mergeStep } from './merge.ts';

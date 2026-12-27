@@ -1,8 +1,8 @@
 /** One Pulse ticket source per person, kept for as long as their link and token stay the same. */
 import { pulseTickets } from '#connectors/ticket-source/pulse/pulse-tickets.ts';
-import type { AssignmentFeed } from '#contracts/ports/assignments.ts';
-import type { ConnectionStore, PulseLink } from '#contracts/ports/connections.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { ConnectionStore, PulseLink } from '#contracts/ports/accounts/connections.ts';
+import type { AssignmentFeed } from '#contracts/ports/work/assignments.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 
 export type Board = TicketSource & AssignmentFeed;
 export type PeopleList = { list(): Promise<{ id: string; email: string }[]> };

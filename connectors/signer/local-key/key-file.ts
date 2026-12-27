@@ -1,5 +1,6 @@
 /** Keeps the private key in a file that only its owner can read, and makes it only once. */
-import { createPrivateKey, generateKeyPairSync, type KeyObject, randomUUID } from 'node:crypto';
+import type { KeyObject } from 'node:crypto';
+import { createPrivateKey, generateKeyPairSync, randomUUID } from 'node:crypto';
 import {
   existsSync,
   linkSync,

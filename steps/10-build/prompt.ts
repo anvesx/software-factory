@@ -1,6 +1,6 @@
 /** What the builder is told. Hidden tests are never passed in here, so they cannot leak. */
 import type { EvidenceMap, Plan, TestFile } from '#contracts/handoff/evidence.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
 
 type Parts = {

@@ -1,8 +1,10 @@
 // Tests the role-to-action access contract.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACTIONS, type Action } from '#contracts/api/actions.ts';
-import { ROLES, type Role } from '#contracts/api/console.ts';
+import type { Action } from '#contracts/api/actions.ts';
+import { ACTIONS } from '#contracts/api/actions.ts';
+import type { Role } from '#contracts/api/console.ts';
+import { ROLES } from '#contracts/api/console.ts';
 import { allowedActions, can, roleOf } from './access.ts';
 
 test('each action starts at its stated lowest role', () => {

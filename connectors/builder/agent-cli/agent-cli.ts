@@ -1,6 +1,7 @@
 /** One `Agent` over six workers: each is a command line tool run inside the sandbox. */
-import { type Agent, AgentFailed, type CliWorker, type Worker } from '#contracts/ports/agent.ts';
-import type { Sandbox, SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { Agent, CliWorker, Worker } from '#contracts/ports/work/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
+import type { Sandbox, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { crashText } from '#packages/agent-kit/crash-text.ts';
 import { answerIn } from './answer.ts';
 

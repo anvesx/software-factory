@@ -1,5 +1,5 @@
 /** A real remote, a real workDir and a fake agent, ready for one diagnose run. */
-import type { AgentTask, Worker } from '#contracts/ports/agent.ts';
+import type { AgentTask, Worker } from '#contracts/ports/work/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { openSandbox } from '#packages/test-kit/open-sandbox.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';

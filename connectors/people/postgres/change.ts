@@ -1,7 +1,7 @@
 // People stored in Postgres: change logic.
 import type { Pool } from 'pg';
-import type { User, UserChange } from '#contracts/ports/people.ts';
-import { LastAdmin, NoSuchPerson } from '#contracts/ports/people.ts';
+import type { User, UserChange } from '#contracts/ports/accounts/people.ts';
+import { LastAdmin, NoSuchPerson } from '#contracts/ports/accounts/people.ts';
 import { transaction } from '#packages/database/transaction.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 

@@ -1,6 +1,8 @@
 // Decides which console actions each factory role may perform.
-import { ACTIONS, type Action } from '#contracts/api/actions.ts';
-import { ROLES, type Role } from '#contracts/api/console.ts';
+import type { Action } from '#contracts/api/actions.ts';
+import { ACTIONS } from '#contracts/api/actions.ts';
+import type { Role } from '#contracts/api/console.ts';
+import { ROLES } from '#contracts/api/console.ts';
 
 const minimumRole: Record<Action, Role> = {
   view: 'viewer',

@@ -1,8 +1,9 @@
 /** The only way a run changes state. It refuses a move the map does not allow, then saves it. */
 import type { Run, WaitingFor } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { canMove } from '#contracts/run-states/moves.ts';
-import { type AnyState, isRunState } from '#contracts/run-states/states.ts';
+import type { AnyState } from '#contracts/run-states/states.ts';
+import { isRunState } from '#contracts/run-states/states.ts';
 
 export type Move = {
   to: AnyState;

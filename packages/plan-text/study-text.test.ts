@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { sampleStudy } from '#packages/test-kit/study.ts';
-import { type PlanParts, planText } from './plan-text.ts';
+import type { PlanParts } from './plan-text.ts';
+import { planText } from './plan-text.ts';
 
 const study = sampleStudy('src/a.ts', 3, 'return a + b;');
 const parts: PlanParts = {

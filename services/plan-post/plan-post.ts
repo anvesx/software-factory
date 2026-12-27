@@ -1,8 +1,8 @@
 /** Posts a waiting plan to its ticket once, as a Markdown file. */
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { planFile } from '#packages/plan-text/plan-file.ts';
 

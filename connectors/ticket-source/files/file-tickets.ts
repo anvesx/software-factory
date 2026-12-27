@@ -1,12 +1,8 @@
 /** Reads tickets and keeps mutable notes outside their source folder. */
 import { access, appendFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  type NoteFile,
-  type Ticket,
-  TicketNotFound,
-  type TicketSource,
-} from '#contracts/ports/ticket-source.ts';
+import type { NoteFile, Ticket, TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import { TicketNotFound } from '#contracts/ports/work/ticket-source.ts';
 import { writeNoteFile } from './note-file.ts';
 import { BadTicket, parseTicket } from './parse-ticket.ts';
 
@@ -26,10 +22,12 @@ async function exists(file: string) {
 }
 
 export function fileTickets(options: Options): TicketSource {
-  const names = () => readdir(options.ticketsDir);
+  // Tickets may sit in sub-folders, so a folder never grows too long to read.
+  const names = () => readdir(options.ticketsDir, { recursive: true });
   const fileFor = async (id: string) => {
-    if (!validId(id) || !(await names()).includes(`${id}.md`)) throw new TicketNotFound(id);
-    return path.join(options.ticketsDir, `${id}.md`);
+    const found = (await names()).find((name) => path.basename(name) === `${id}.md`);
+    if (!validId(id) || !found) throw new TicketNotFound(id);
+    return path.join(options.ticketsDir, found);
   };
   const load = async (file: string): Promise<Ticket> => {
     const ticket = parseTicket(file, await readFile(file, 'utf8'));

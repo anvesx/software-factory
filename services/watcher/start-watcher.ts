@@ -1,6 +1,7 @@
 /** Looks at every board again and again, one look at a time, until it is stopped. */
 import { setTimeout as sleep } from 'node:timers/promises';
-import { type WatcherDeps, watchOnce } from './watcher.ts';
+import type { WatcherDeps } from './watcher.ts';
+import { watchOnce } from './watcher.ts';
 
 /** Returns the function that stops it: a look in progress finishes, a wait is cut short. */
 export function startWatcher(deps: WatcherDeps, { everyMs }: { everyMs: number }) {

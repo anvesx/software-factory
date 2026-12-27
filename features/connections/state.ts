@@ -1,7 +1,7 @@
 /** Sealed state for GitHub OAuth: kind, userId, verifier, expires. Valid for 15 minutes. */
 
 import { NotAllowed } from '#contracts/api/http.ts';
-import type { Vault } from '#contracts/ports/vault.ts';
+import type { Vault } from '#contracts/ports/accounts/vault.ts';
 
 type StateKind = 'sign-in' | 'create-app';
 type SealedState = { kind: StateKind; userId: string; verifier: string; expires: number };

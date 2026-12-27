@@ -1,5 +1,6 @@
 /** Which moves between states are legal. The step runner asks here before it saves any move. */
-import { type AnyState, isFinal, isRunState, RUN_STATES, type RunState } from './states.ts';
+import type { AnyState, RunState } from './states.ts';
+import { isFinal, isRunState, RUN_STATES } from './states.ts';
 
 /** Work that fails a check goes back to the state whose work caused it, never to the start. */
 const SEND_BACK: Partial<Record<RunState, readonly RunState[]>> = {

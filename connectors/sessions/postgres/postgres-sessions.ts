@@ -1,7 +1,8 @@
 /** Sessions stored in Postgres: start, find, end, endAll. */
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
-import { SESSION_SECONDS, type Sessions } from '#contracts/ports/sessions.ts';
+import type { Sessions } from '#contracts/ports/accounts/sessions.ts';
+import { SESSION_SECONDS } from '#contracts/ports/accounts/sessions.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 
 export function postgresSessions({

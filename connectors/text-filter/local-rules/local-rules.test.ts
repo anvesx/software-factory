@@ -64,7 +64,9 @@ for (const text of [
 
 test('every other ticket in tickets/ gives nothing', async () => {
   const folder = join(import.meta.dirname, '../../../tickets');
-  const names = readdirSync(folder).filter((name) => name !== 'V1-011.md');
+  const names = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(
+    (name) => name.endsWith('.md') && !name.endsWith('V1-011.md'),
+  );
   assert.ok(names.length > 0);
   for (const name of names) {
     assert.deepEqual(await check(readFileSync(join(folder, name), 'utf8')), [], name);

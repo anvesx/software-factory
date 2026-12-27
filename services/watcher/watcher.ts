@@ -1,6 +1,7 @@
 /** Watches each board for newly assigned cards and starts one run per card. */
-import type { Assignment, AssignmentFeed, Assignments } from '#contracts/ports/assignments.ts';
-import type { FullConnection } from '#contracts/ports/connections.ts';
+
+import type { FullConnection } from '#contracts/ports/accounts/connections.ts';
+import type { Assignment, AssignmentFeed, Assignments } from '#contracts/ports/work/assignments.ts';
 
 /** The factory will not take this card. The message is what the person reads. */
 export class StartRefused extends Error {}

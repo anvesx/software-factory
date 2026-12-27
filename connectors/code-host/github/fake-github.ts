@@ -1,5 +1,6 @@
 /** A local stand-in for GitHub's REST API: answers from a table and keeps what it was asked. */
-import { createServer, type IncomingHttpHeaders } from 'node:http';
+import type { IncomingHttpHeaders } from 'node:http';
+import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { gitHub } from './github.ts';

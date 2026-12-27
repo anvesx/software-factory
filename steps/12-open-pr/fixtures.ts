@@ -1,6 +1,6 @@
 /** A real remote, a build room with the agent's commits, and the signed records that prove them. */
 import type { Plan } from '#contracts/handoff/evidence.ts';
-import type { CodeHost } from '#contracts/ports/code-host.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { git } from '#packages/git-room/git.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';

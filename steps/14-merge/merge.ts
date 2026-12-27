@@ -1,8 +1,9 @@
 /** The last gate: merges the exact change a person approved, on the main commit it was tested on. */
 import type { Step, StepContext, StepResult } from '#contracts/handoff/step.ts';
-import { type CodeHost, HeadMoved } from '#contracts/ports/code-host.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
+import type { CodeHost } from '#contracts/ports/work/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { approvedMerge, approvedPlan, verifiedPatch } from '#packages/proofs/proofs.ts';
 import { holdsTree } from './holds-tree.ts';
 import { moveOntoMain } from './move-onto-main.ts';

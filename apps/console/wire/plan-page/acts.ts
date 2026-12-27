@@ -1,5 +1,5 @@
 // Connects the page's buttons and forms to what the server is asked to do.
-import type { Body } from '../api.ts';
+import type { Body } from '../accounts/api.ts';
 import { byId } from './elements.ts';
 import type { CommentForm } from './forms.ts';
 

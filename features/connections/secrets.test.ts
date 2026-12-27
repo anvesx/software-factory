@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ConnectionsView, TestView } from '#contracts/api/connections.ts';
-import { GitHubRefused } from '#contracts/ports/github-account.ts';
-import { PulseRefused } from '#contracts/ports/pulse-account.ts';
-import { bob, setup } from './fixtures.ts';
-import { APP, GRANT, link, TOKEN, URL_ONE } from './test-services.ts';
+import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
+import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
+import { bob, setup } from './test-rig/fixtures.ts';
+import { APP, GRANT, link, TOKEN, URL_ONE } from './test-rig/test-services.ts';
 
 const choice = { url: URL_ONE, token: TOKEN, projectId: 'p1', personId: 'u1' };
 

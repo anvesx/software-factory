@@ -1,7 +1,8 @@
 /** The plan as one Markdown file that a person can read from start to end. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type PlanParts, planText } from './plan-text.ts';
+import type { PlanParts } from './plan-text.ts';
+import { planText } from './plan-text.ts';
 
 const PARTS: PlanParts = {
   ticketId: 'V1-900',

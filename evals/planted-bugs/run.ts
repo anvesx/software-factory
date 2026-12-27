@@ -1,5 +1,6 @@
 /** `node evals/planted-bugs/run.ts` prints one line per case and exits 1 when any got through. */
-import { attempt, type Result } from './attempt.ts';
+import type { Result } from './attempt.ts';
+import { attempt } from './attempt.ts';
 import { RIGHT_CASE, WRONG_CASES } from './cases.ts';
 
 /** A wrong case passes only when the named check stopped it: a crash elsewhere proves nothing. */

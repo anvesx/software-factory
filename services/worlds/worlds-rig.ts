@@ -1,12 +1,12 @@
 /** Worlds over a stand-in Pulse and GitHub, which note what they were asked. */
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import {
-  type Connection,
-  type FullConnection,
-  type GitHubApp,
-  type GitHubLink,
-  NotConnected,
-} from '#contracts/ports/connections.ts';
+import type {
+  Connection,
+  FullConnection,
+  GitHubApp,
+  GitHubLink,
+} from '#contracts/ports/accounts/connections.ts';
+import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import { app } from './sample-connections.ts';
 import { ownerWorlds } from './worlds.ts';
 

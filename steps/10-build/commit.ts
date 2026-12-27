@@ -1,7 +1,7 @@
 /** Turns the agent's edits into one commit and says which rules that commit breaks. */
 import type { TestFile } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { brokenRules } from '#packages/change-rules/rules.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
 import { BASE_REF } from '#packages/run-rooms/run-rooms.ts';

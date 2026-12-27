@@ -1,16 +1,17 @@
-import { installAccounts } from './accounts.ts';
-import { makeApi } from './api.ts';
-import type { AccountsApp } from './design-panels.ts';
-import { installLogic, type Page, signIn } from './install.ts';
-import { installLive } from './live-screen.ts';
-import { honestActions, pageActions } from './other-actions.ts';
+import { installAccounts } from './accounts/accounts.ts';
+import { makeApi } from './accounts/api.ts';
+import type { Page } from './install.ts';
+import { installLogic, signIn } from './install.ts';
+import { installLive } from './live/live-screen.ts';
+import { makeRefresh } from './live/refresh.ts';
 import type { Wire } from './page.ts';
-import { installPlanPanel } from './plan-panel.ts';
-import { makeRefresh } from './refresh.ts';
-import { planToReturnTo } from './return-to.ts';
-import { runActions } from './run-actions.ts';
+import type { AccountsApp } from './panels/design-panels.ts';
+import { honestActions, pageActions } from './panels/other-actions.ts';
+import { installPlanPanel } from './plan-panel/plan-panel.ts';
+import { runActions } from './runs/run-actions.ts';
 import { installSeams } from './seams.ts';
-import { askSession, firstAnswer, sayOnPage, sayWhenSlow } from './session.ts';
+import { planToReturnTo } from './sign-in/return-to.ts';
+import { askSession, firstAnswer, sayOnPage, sayWhenSlow } from './sign-in/session.ts';
 
 const EVERY_MS = 2000;
 
@@ -54,7 +55,7 @@ async function start(): Promise<void> {
   const first = firstAnswer(wire.refresh, () => app.S.feed === 'lost', pause);
   await sayWhenSlow(first, sayOnPage);
   // The design's last script draws the page, so it runs once there is something true to draw.
-  await addScript('panels.js');
+  await addScript('design/scripts/panels.js');
   installPlanPanel(app as AccountsApp);
   const lookAgain = me ? installAccounts(wire) : null;
   setInterval(() => {

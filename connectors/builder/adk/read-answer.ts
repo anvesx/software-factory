@@ -1,7 +1,8 @@
 /** Reads the worker's result: its last line is one JSON object with the answer or the error. */
 import { z } from 'zod';
-import { AgentFailed, type Worker } from '#contracts/ports/agent.ts';
-import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { Worker } from '#contracts/ports/work/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
+import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { crashText } from '#packages/agent-kit/crash-text.ts';
 
 const Answer = z.object({ text: z.string().min(1) }).or(z.object({ error: z.string().min(1) }));

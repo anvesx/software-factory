@@ -1,5 +1,5 @@
 /** Marks text that came from outside, so an agent reads it as information and not as orders. */
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 
 export function outsideText(label: string, text: string): string {
   const safe = text.replaceAll('<', '&lt;');

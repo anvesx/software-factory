@@ -1,6 +1,6 @@
 /** What the reviewer is told. Everything from outside this file is marked as information. */
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { outsideText, ticketText } from '#packages/agent-kit/outside-text.ts';
 
 const JOB = `Review one code change for faults that its tests would miss.

@@ -1,5 +1,5 @@
 /** What a step receives and what it may answer. Plain code in the step runner picks the next state from the answer. */
-import type { Ticket } from '../ports/ticket-source.ts';
+import type { Ticket } from '../ports/work/ticket-source.ts';
 import type { RunState } from '../run-states/states.ts';
 import type { EvidenceLog } from './evidence.ts';
 import type { RepoProfile } from './repo.ts';

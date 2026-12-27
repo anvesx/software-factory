@@ -1,8 +1,8 @@
 /** The connection store against a real database: Pulse tokens and who is fully connected. */
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { NotConnected } from '#contracts/ports/connections.ts';
-import { VaultFailed } from '#contracts/ports/vault.ts';
+import { NotConnected } from '#contracts/ports/accounts/connections.ts';
+import { VaultFailed } from '#contracts/ports/accounts/vault.ts';
 import { GITHUB, PULSE, testStore } from './test-store.ts';
 
 let t: Awaited<ReturnType<typeof testStore>>;

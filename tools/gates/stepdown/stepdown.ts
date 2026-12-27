@@ -1,12 +1,13 @@
 /** The Stepdown Rule: a function names its steps, and each step sits directly below it.
  * Read from top to bottom, a file goes from the whole story to its details. */
 import { parseSync } from 'oxc-parser';
-import { isExactCopy } from '../exact/exact-files.ts';
+import { isBorrowed } from '../borrowed.ts';
 import type { GateReport, SourceFile } from '../types.ts';
-import { storiesIn, type Unit } from './units.ts';
+import type { Unit } from './units.ts';
+import { storiesIn } from './units.ts';
 
 export function checkStepdown(files: SourceFile[]): GateReport {
-  const sources = files.filter((file) => /\.[jt]s$/.test(file.path) && !isExactCopy(file));
+  const sources = files.filter((file) => /\.[jt]s$/.test(file.path) && !isBorrowed(file.path));
   return { name: 'stepdown', checked: sources.length, problems: sources.flatMap(problemsIn) };
 }
 

@@ -1,11 +1,10 @@
 /** Each person's runs use that person's own Pulse board and GitHub repo. */
-import {
-  type ConnectionStore,
-  type FullConnection,
-  NotConnected,
-} from '#contracts/ports/connections.ts';
-import { type Board, boards, type PeopleList } from './boards.ts';
-import { type RepoOptions, type RepoWorld, repoName, repos } from './repos.ts';
+import type { ConnectionStore, FullConnection } from '#contracts/ports/accounts/connections.ts';
+import { NotConnected } from '#contracts/ports/accounts/connections.ts';
+import type { Board, PeopleList } from './boards.ts';
+import { boards } from './boards.ts';
+import type { RepoOptions, RepoWorld } from './repos.ts';
+import { repoName, repos } from './repos.ts';
 
 export type Worlds = {
   /** The person's cards. Needs only Pulse, so it works before GitHub is connected. */

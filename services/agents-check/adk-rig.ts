@@ -4,8 +4,9 @@ import path from 'node:path';
 import type { TestContext } from 'node:test';
 import { adkAgent } from '#connectors/builder/adk/adk-agent.ts';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
-import { memorySpending } from '#services/model-door/spending-rig.ts';
-import { type Part, startGoogle } from './adk-google.ts';
+import { memorySpending } from '#services/model-door/cap/spending-rig.ts';
+import type { Part } from './adk-google.ts';
+import { startGoogle } from './adk-google.ts';
 
 const models = {
   'gemini-flash': 'gemini-3.5-flash',

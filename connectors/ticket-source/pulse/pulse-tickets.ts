@@ -1,19 +1,20 @@
 /** Reads tickets from one Pulse project. Writes a comment, with or without a file, and the done status. */
 
-import type { AssignmentFeed } from '#contracts/ports/assignments.ts';
-import type { Ticket, TicketSource } from '#contracts/ports/ticket-source.ts';
-import { pulseApi } from './api.ts';
-import { assignedTo } from './assigned.ts';
-import { board } from './board.ts';
-import { idOf } from './card-id.ts';
-import { BadCard, type People } from './card-parts.ts';
-import type { Card } from './cards.ts';
-import { sendComment } from './comment-file.ts';
-import { findCard } from './find-card.ts';
-import { parseCard } from './parse-card.ts';
+import type { AssignmentFeed } from '#contracts/ports/work/assignments.ts';
+import type { Ticket, TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import { assignedTo } from './assigned/assigned.ts';
+import { board } from './cards/board.ts';
+import { idOf } from './cards/card-id.ts';
+import type { People } from './cards/card-parts.ts';
+import { BadCard } from './cards/card-parts.ts';
+import type { Card } from './cards/cards.ts';
+import { findCard } from './cards/find-card.ts';
+import { parseCard } from './cards/parse-card.ts';
+import { pulseApi } from './client/api.ts';
+import { sendComment } from './comments/comment-file.ts';
 
-export { PulseFailed } from './api.ts';
-export { BadCard } from './card-parts.ts';
+export { BadCard } from './cards/card-parts.ts';
+export { PulseFailed } from './client/api.ts';
 
 export type PulseOptions = { url: string; token: string; projectId: string; people: People };
 

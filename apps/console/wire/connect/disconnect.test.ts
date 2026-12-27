@@ -1,9 +1,9 @@
 /** Disconnecting asks first. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refusal } from '../api.ts';
+import { Refusal } from '../accounts/api.ts';
 import { settled } from '../fake-wire.ts';
-import { connections, connectPage, GITHUB, PULSE } from './fixtures.ts';
+import { connections, connectPage, GITHUB, PULSE } from './shared/fixtures.ts';
 
 test('disconnecting asks first, then drops the connection and reads again', async () => {
   const page = connectPage(connections({ pulse: PULSE, github: GITHUB }));

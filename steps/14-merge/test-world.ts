@@ -1,6 +1,6 @@
 /** A run that is ready to merge: a real remote, a real build room and signed approvals. */
 import type { EvidenceKind, Patch, TestSet } from '#contracts/handoff/evidence.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { patchId } from '#packages/git-room/patch.ts';
 import { GitRoom } from '#packages/git-room/room.ts';

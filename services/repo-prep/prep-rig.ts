@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { SandboxCommand, SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { SandboxCommand, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { traps } from '#packages/test-kit/traps.ts';
 import { repoPrep } from './repo-prep.ts';
 

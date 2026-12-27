@@ -1,6 +1,6 @@
 /** Runs real commands with no lock, so step tests see real test runners. Never used outside tests. */
 import { execFile } from 'node:child_process';
-import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { FakeSandbox } from './fakes.ts';
 
 /** A test runner started inside another one stays silent unless this variable is gone. */

@@ -2,9 +2,11 @@
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { Step } from '#contracts/handoff/step.ts';
-import { type RunStore, StaleRun } from '#contracts/ports/run-store.ts';
-import type { TicketSource } from '#contracts/ports/ticket-source.ts';
-import { isFinal, isRunState, type RunState } from '#contracts/run-states/states.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
+import { StaleRun } from '#contracts/ports/work/run-store.ts';
+import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import type { RunState } from '#contracts/run-states/states.ts';
+import { isFinal, isRunState } from '#contracts/run-states/states.ts';
 import { moveRun } from '#packages/run-moves/move.ts';
 import { applyResult } from './apply-result.ts';
 import { runStep } from './run-step.ts';

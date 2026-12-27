@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { TextFilter } from '#contracts/ports/text-filter.ts';
+import type { TextFilter } from '#contracts/ports/guards/text-filter.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 import { sampleContext, sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
 import { screenStep } from './screen.ts';

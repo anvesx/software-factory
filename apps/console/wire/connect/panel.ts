@@ -1,8 +1,9 @@
 /** The side panel of one connection: Pulse or GitHub. */
-import { githubPart } from './github-part.ts';
-import { button, buttons, type Part, words } from './pieces.ts';
-import { pulsePart } from './pulse-part.ts';
-import type { ConnectState, Service } from './state.ts';
+import { githubPart } from './github/github-part.ts';
+import { pulsePart } from './pulse/pulse-part.ts';
+import type { Part } from './shared/pieces.ts';
+import { button, buttons, words } from './shared/pieces.ts';
+import type { ConnectState, Service } from './shared/state.ts';
 
 type Panel = Part & { icon: string; title: string; tag: string };
 

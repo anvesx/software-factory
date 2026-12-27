@@ -1,7 +1,7 @@
 // Shows how the builder hears what people say: in its prompt, and while it works.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { AgentTask } from '#contracts/ports/agent.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
 import { edit, setUp } from './fixture.ts';
 

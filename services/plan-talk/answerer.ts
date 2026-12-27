@@ -1,8 +1,8 @@
 /** Answers questions about waiting plans. A failed answer is told to the person, never tried again by itself. */
 import type { Run } from '#contracts/handoff/run.ts';
-import type { Agent, AgentTask } from '#contracts/ports/agent.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Agent, AgentTask } from '#contracts/ports/work/agent.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { talkPrompt } from './talk-prompt.ts';
 

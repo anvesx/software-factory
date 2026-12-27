@@ -1,11 +1,13 @@
 /** The plan page's routes: read the plan, comment on it, ask the agent, ask for a new plan. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { findOpenPlan, findPlan } from './open-plan.ts';
-import { addComment, addQuestion, type Fields } from './remarks.ts';
+import type { Fields } from './remarks.ts';
+import { addComment, addQuestion } from './remarks.ts';
 import { revisionNote } from './revise.ts';
-import { planTalk, type Rules } from './talk.ts';
+import type { Rules } from './talk.ts';
+import { planTalk } from './talk.ts';
 
 export type PlanTalkDeps = Rules & {
   store: RunStore;

@@ -1,6 +1,7 @@
 /** What the Connectors page receives and sends. No answer ever holds a token. */
-import type { Assignment } from '../ports/assignments.ts';
-import type { GitHubLink, PulseLink } from '../ports/connections.ts';
+
+import type { GitHubLink, PulseLink } from '../ports/accounts/connections.ts';
+import type { Assignment } from '../ports/work/assignments.ts';
 
 /** GET /api/connections */
 export type ConnectionsView = {

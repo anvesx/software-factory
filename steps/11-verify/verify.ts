@@ -1,8 +1,8 @@
 /** Takes only the commit into a new room, asks every question there and signs the answer. */
 import type { EvidenceKind, EvidenceLog, EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { freshRunRoom, openRunRoom, setUpRoom } from '#packages/run-rooms/run-rooms.ts';
 import type { Answer, Subject } from './answers.ts';
 import { rules, unchanged } from './git-questions.ts';

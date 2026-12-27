@@ -1,7 +1,7 @@
 /** What the real workers do when the day's Gemini limit is reached: stop at once and say why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { memorySpending } from '#services/model-door/spending-rig.ts';
+import { memorySpending } from '#services/model-door/cap/spending-rig.ts';
 import { startGoogle } from './adk-google.ts';
 import { start as startAdk } from './adk-rig.ts';
 import { skip, start as startAntigravity } from './antigravity-rig.ts';

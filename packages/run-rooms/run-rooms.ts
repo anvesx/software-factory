@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { TestFile } from '#contracts/handoff/evidence.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { GitRoom } from '#packages/git-room/room.ts';
 import { runInRoom } from '#packages/test-run/run-tests.ts';
 

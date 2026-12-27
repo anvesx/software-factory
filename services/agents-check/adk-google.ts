@@ -3,8 +3,8 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
+import { memorySpending } from '#services/model-door/cap/spending-rig.ts';
 import { startModelDoor } from '#services/model-door/model-door.ts';
-import { memorySpending } from '#services/model-door/spending-rig.ts';
 
 export type Part = Record<string, unknown>;
 export type Asked = { url: string; headers: Record<string, unknown>; body: string };

@@ -1,6 +1,7 @@
 /** The people in the approval tests, the GitHub accounts they connected, and their reviews. */
-import type { Review } from '#contracts/ports/code-host.ts';
-import type { User } from '#contracts/ports/people.ts';
+
+import type { User } from '#contracts/ports/accounts/people.ts';
+import type { Review } from '#contracts/ports/work/code-host.ts';
 
 export const HEAD = 'abc1234def';
 export const ACCOUNTS: Record<number, string> = {

@@ -1,0 +1,16 @@
+# Fast checks before a commit, the whole room gate before a push. `npx lefthook install` turns them on.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: lint
+      glob: '*.{ts,js,css,json}'
+      run: npx biome check --no-errors-on-unmatched {staged_files}
+    - name: types
+      glob: '*.ts'
+      run: pnpm types
+    - name: secrets
+      run: gitleaks git --staged --redact --config config/gitleaks.toml
+pre-push:
+  jobs:
+    - name: gate
+      run: pnpm gate --room

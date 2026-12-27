@@ -1,7 +1,7 @@
 /** What the people panel knows between two drawings. */
 import type { Role } from '#contracts/api/console.ts';
 import type { PeopleView } from '#contracts/api/people.ts';
-import type { PersonEvent } from '#contracts/ports/people.ts';
+import type { PersonEvent } from '#contracts/ports/accounts/people.ts';
 
 export type PeopleState = {
   /** null until the server has answered. */

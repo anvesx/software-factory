@@ -1,7 +1,8 @@
 /** Keeps what Gemini calls cost in Postgres, and refuses a call that could pass the daily limit. */
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { DailyLimitReached, type Spending } from '#contracts/ports/spending.ts';
+import type { Spending } from '#contracts/ports/guards/spending.ts';
+import { DailyLimitReached } from '#contracts/ports/guards/spending.ts';
 import { transaction } from '#packages/database/transaction.ts';
 
 /** One lock for all calls, so that two calls at the same moment cannot both take the last dollar. */

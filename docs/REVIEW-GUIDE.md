@@ -34,7 +34,6 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | Comments and chat on a plan reach the planner | [plan talk](../features/plan-talk), [the page](../apps/console/wire/plan-page) | [the page in a browser](../services/local/browser/plan-page.machine.test.ts) |
 | A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [ordinary cards](../connectors/ticket-source/pulse/ordinary-errors.test.ts) |
 | A wrong fix never becomes a pull request | [verify](../steps/11-verify/verify.ts) | [planted wrong fixes](../evals/planted-bugs/cases.ts) |
-| The console keeps the designer's exact files | [exact files](../tools/gates/exact-files.ts) | [exact files test](../tools/gates/exact-files.test.ts) |
 | A refusal is shown and nothing moves | [refusal](../apps/console/wire/refusal.ts) | [refusal in a browser](../services/local/browser/refusal.machine.test.ts) |
 | No screen claims what the factory does not know | [wording rules](../apps/console/wire/words.ts) | [claims in a browser](../services/local/browser/claims.machine.test.ts) |
 | A lost or silent server gives a message, not a blank page | [session](../apps/console/wire/session.ts) | [offline in a browser](../services/local/browser/offline.machine.test.ts) |

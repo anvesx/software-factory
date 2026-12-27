@@ -1,6 +1,7 @@
 /** `pnpm factory up` starts everything. */
-import { type Settings, settings } from './settings.ts';
-import { up } from './up.ts';
+import type { Settings } from './env/settings.ts';
+import { settings } from './env/settings.ts';
+import { up } from './server/up.ts';
 
 export async function command(argv: string[], chosen: Settings): Promise<void> {
   try {

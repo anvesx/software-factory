@@ -1,7 +1,7 @@
 /** Stands in for the sandbox, so tests say only what a worker printed or did. */
 import { execFile } from 'node:child_process';
-import type { AgentTask } from '#contracts/ports/agent.ts';
-import type { SandboxResult } from '#contracts/ports/sandbox.ts';
+import type { AgentTask } from '#contracts/ports/work/agent.ts';
+import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { FakeSandbox } from '#packages/test-kit/fakes.ts';
 import { agentCli } from './agent-cli.ts';
 

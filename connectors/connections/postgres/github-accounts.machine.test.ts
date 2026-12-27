@@ -1,7 +1,7 @@
 /** Which person here a GitHub account belongs to. */
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { GitHubAccountTaken } from '#contracts/ports/connections.ts';
+import { GitHubAccountTaken } from '#contracts/ports/accounts/connections.ts';
 import { testStore } from './test-store.ts';
 
 let t: Awaited<ReturnType<typeof testStore>>;

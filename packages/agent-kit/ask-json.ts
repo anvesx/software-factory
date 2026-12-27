@@ -1,5 +1,6 @@
 /** Asks an agent for JSON and refuses any answer that does not fit. Two retries, each shown what was refused and why. */
-import { type Agent, AgentFailed, type AgentTask } from '#contracts/ports/agent.ts';
+import type { Agent, AgentTask } from '#contracts/ports/work/agent.ts';
+import { AgentFailed } from '#contracts/ports/work/agent.ts';
 import { outsideText } from './outside-text.ts';
 
 const TRIES = 3;

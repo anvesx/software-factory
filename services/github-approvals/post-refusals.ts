@@ -1,6 +1,6 @@
 /** Tells a reviewer once, on the pull request, why their approval did not count. */
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
-import type { CodeHost, Review } from '#contracts/ports/code-host.ts';
+import type { CodeHost, Review } from '#contracts/ports/work/code-host.ts';
 
 export type Refusal = { review: Review; why: string };
 

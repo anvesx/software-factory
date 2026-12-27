@@ -1,5 +1,6 @@
 /** Google's token and key answers for the tests, signed with a key made here. */
-import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
+import type { KeyObject } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { googleLogin } from './google.ts';
 
 export const NOW = new Date('2026-01-15T10:00:00Z');

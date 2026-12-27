@@ -2,7 +2,7 @@
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { StepContext } from '#contracts/handoff/step.ts';
-import type { Ticket } from '#contracts/ports/ticket-source.ts';
+import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { MemoryEvidence } from './fakes.ts';
 import { traps } from './traps.ts';
 

@@ -1,6 +1,6 @@
 /** A real Postgres with people and runs in it, for the tests in this folder. */
 import type { TestContext } from 'node:test';
-import type { AssignedCard } from '#contracts/ports/assignments.ts';
+import type { AssignedCard } from '#contracts/ports/work/assignments.ts';
 import { testDatabase } from '#packages/database/test-database.ts';
 import { postgresAssignments } from './postgres-assignments.ts';
 

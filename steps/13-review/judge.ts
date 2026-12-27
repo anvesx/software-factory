@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises';
 import path from 'node:path';
 import type { EvidenceMap, Patch, Plan } from '#contracts/handoff/evidence.ts';
 import type { StepContext } from '#contracts/handoff/step.ts';
-import type { Agent, Worker } from '#contracts/ports/agent.ts';
+import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
 import { askJson } from '#packages/agent-kit/ask-json.ts';
 import { asObject, textList } from '#packages/agent-kit/read-fields.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';

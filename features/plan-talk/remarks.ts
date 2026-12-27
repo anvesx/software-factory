@@ -1,6 +1,7 @@
 /** Stores what a person says about a plan: a comment on one part, or a question to the agent. */
 import { BadRequest } from '#contracts/api/http.ts';
-import { type FoundPlan, remarksOn } from './open-plan.ts';
+import type { FoundPlan } from './open-plan.ts';
+import { remarksOn } from './open-plan.ts';
 
 const MAX_TEXT = 4000;
 const MAX_SECTION = 200;

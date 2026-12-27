@@ -1,7 +1,7 @@
 /** Proves the start is healthy, then opens the build room: the base commit plus the visible tests. */
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
-import type { Signer } from '#contracts/ports/signer.ts';
+import type { Signer } from '#contracts/ports/guards/signer.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { approvedPlan } from '#packages/proofs/proofs.ts';
 import { freshRunRoom, openRunRoom, setUpRoom, startBuild } from '#packages/run-rooms/run-rooms.ts';
 import { runInRoom } from '#packages/test-run/run-tests.ts';

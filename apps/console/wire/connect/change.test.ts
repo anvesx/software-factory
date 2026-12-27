@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { settled } from '../fake-wire.ts';
-import { connections, connectPage, GITHUB, PULSE, REPOS } from './fixtures.ts';
 import { connectPanel } from './panel.ts';
-import { notConnectedYet } from './state.ts';
+import { connections, connectPage, GITHUB, PULSE, REPOS } from './shared/fixtures.ts';
+import { notConnectedYet } from './shared/state.ts';
 
 const OTHER_URL = 'https://uat.example.com';
 

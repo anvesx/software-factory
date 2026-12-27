@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
 import { antigravityAgent } from '#connectors/builder/antigravity/antigravity-agent.ts';
-import { type Part, startFakeGemini } from '#connectors/builder/antigravity/fake-gemini.ts';
+import type { Part } from '#connectors/builder/antigravity/fake-gemini.ts';
+import { startFakeGemini } from '#connectors/builder/antigravity/fake-gemini.ts';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
-import type { LiveNotes } from '#contracts/ports/agent.ts';
+import type { LiveNotes } from '#contracts/ports/work/agent.ts';
 
 const python = path.resolve(import.meta.dirname, '../../.venv-antigravity/bin/python');
 export const skip = existsSync(python)

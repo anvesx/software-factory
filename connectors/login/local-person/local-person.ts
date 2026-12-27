@@ -1,5 +1,6 @@
 /** Sign-in for a laptop: pick a listed person. It proves nothing, so it only works on this machine. */
-import { type Login, LoginRefused, type Person } from '#contracts/ports/login.ts';
+import type { Login, Person } from '#contracts/ports/accounts/login.ts';
+import { LoginRefused } from '#contracts/ports/accounts/login.ts';
 
 const THIS_MACHINE = ['localhost', '127.0.0.1'];
 

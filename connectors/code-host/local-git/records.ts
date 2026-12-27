@@ -1,7 +1,7 @@
 /** Pull request records: one JSON file each, named by its number. */
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { PullRequest } from '#contracts/ports/code-host.ts';
+import type { PullRequest } from '#contracts/ports/work/code-host.ts';
 import { MissingPullRequest } from './errors.ts';
 
 export type Stored = PullRequest & { comments: { text: string }[] };

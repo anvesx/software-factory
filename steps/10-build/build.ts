@@ -1,7 +1,7 @@
 /** Step 10: an agent edits the build room. Only a change that keeps the rules becomes HEAD. */
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Agent, Worker } from '#contracts/ports/agent.ts';
-import type { Sandbox } from '#contracts/ports/sandbox.ts';
+import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { commitAside, problemsIn } from './commit.ts';
 import { liveNotes } from './notes.ts';

@@ -1,5 +1,5 @@
 /** The git side of the local code host: reading branch heads and moving `main` forward. */
-import { HeadMoved } from '#contracts/ports/code-host.ts';
+import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { git } from '#packages/git-room/git.ts';
 import { MissingBranch } from './errors.ts';
 

@@ -1,15 +1,15 @@
 /** Asks one agent for the plan a person will approve, and keeps only a plan that passes the checks. */
 import type { Step } from '#contracts/handoff/step.ts';
-import type { Agent, AgentTask, Worker } from '#contracts/ports/agent.ts';
+import type { Agent, AgentTask, Worker } from '#contracts/ports/work/agent.ts';
 import { askJson } from '#packages/agent-kit/ask-json.ts';
 import { fingerprint } from '#packages/fingerprint/fingerprint.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
-import { checkPlan } from './check-plan.ts';
-import { checkStudy } from './check-study.ts';
-import { planFacts } from './facts.ts';
+import { checkPlan } from './checks/check-plan.ts';
 import { planPrompt } from './prompt.ts';
-import { readStudy } from './read-study.ts';
+import { checkStudy } from './study/check-study.ts';
+import { planFacts } from './study/facts.ts';
+import { readStudy } from './study/read-study.ts';
 
 const TIMEOUT_MS = 10 * 60_000;
 

@@ -1,5 +1,5 @@
 /** A code host in memory. One pull request per branch, as the port promises. */
-import type { CodeHost, NewPullRequest, PullRequest } from '#contracts/ports/code-host.ts';
+import type { CodeHost, NewPullRequest, PullRequest } from '#contracts/ports/work/code-host.ts';
 
 export class TestHost implements Pick<CodeHost, 'remoteUrl' | 'openPullRequest'> {
   readonly opened: PullRequest[] = [];

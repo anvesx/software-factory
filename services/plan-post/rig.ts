@@ -1,6 +1,6 @@
 /** A run that waits for its plan's approval, and a ticket system that keeps its comments. */
 import type { Run } from '#contracts/handoff/run.ts';
-import type { NoteFile, TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { NoteFile, TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
 import { planPoster } from './plan-post.ts';

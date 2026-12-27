@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { LastAdmin, PersonExists } from '#contracts/ports/people.ts';
+import { LastAdmin, PersonExists } from '#contracts/ports/accounts/people.ts';
 import { testDatabase } from '#packages/database/test-database.ts';
 import { postgresPeople } from './postgres-people.ts';
 
