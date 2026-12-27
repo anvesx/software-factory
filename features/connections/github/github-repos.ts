@@ -1,4 +1,4 @@
-/** GitHub repo listing and saving routes. */
+/** Offers the repos a person's sign-in can reach, and saves or drops the one they pick. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { ConnectionBusy } from '#contracts/api/http.ts';
 import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
@@ -19,50 +19,61 @@ type Deps = {
 };
 
 export function repoRoutes(d: Deps): ApiRoute[] {
-  return [
-    {
-      method: 'GET',
-      path: '/api/connections/github/repos',
-      needs: 'connect',
-      handle: async ({ me }) => {
-        const app = await d.store.gitHubApp();
-        if (!app) throw new NotConnected('GitHub');
-        const grant = await d.store.grant(me.id);
-        if (!grant) throw new NotConnected('GitHub');
-        const repos = await d.github.repos(grant);
-        const state = await sealState(d.vault, 'sign-in', me.id, d.newSecret(), d.now());
-        return { repos, installUrl: d.github.installUrl(app, state) };
-      },
+  return [offerRoute(d), saveRoute(d), dropRoute(d)];
+}
+
+function offerRoute(d: Deps): ApiRoute {
+  return {
+    method: 'GET',
+    path: '/api/connections/github/repos',
+    needs: 'connect',
+    handle: async ({ me }) => {
+      const app = await d.store.gitHubApp();
+      if (!app) throw new NotConnected('GitHub');
+      const repos = await d.github.repos(await grantOf(d.store, me.id));
+      const visit = { kind: 'sign-in', userId: me.id, verifier: d.newSecret() } as const;
+      const state = await sealState(d.vault, visit, d.now());
+      return { repos, installUrl: d.github.installUrl(app, state) };
     },
-    {
-      method: 'POST',
-      path: '/api/connections/github',
-      needs: 'connect',
-      handle: async ({ me, body }) => {
-        const grant = await d.store.grant(me.id);
-        if (!grant) throw new NotConnected('GitHub');
-        const link = findRepo(
-          await d.github.repos(grant),
-          readInt(body, 'installationId'),
-          readInt(body, 'repositoryId'),
-        );
-        const prev = (await d.store.of(me.id)).github;
-        const same =
-          prev?.installationId === link.installationId && prev?.repositoryId === link.repositoryId;
-        if (!same && (await d.hasLiveRuns(me.id))) throw new ConnectionBusy();
-        await d.store.saveGitHub(me.id, link);
-        await d.store.dropGrant(me.id);
-      },
+  };
+}
+
+async function grantOf(store: ConnectionStore, userId: string) {
+  const grant = await store.grant(userId);
+  if (!grant) throw new NotConnected('GitHub');
+  return grant;
+}
+
+function saveRoute(d: Deps): ApiRoute {
+  return {
+    method: 'POST',
+    path: '/api/connections/github',
+    needs: 'connect',
+    handle: async ({ me, body }) => {
+      const link = findRepo(
+        await d.github.repos(await grantOf(d.store, me.id)),
+        readInt(body, 'installationId'),
+        readInt(body, 'repositoryId'),
+      );
+      const prev = (await d.store.of(me.id)).github;
+      const same =
+        prev?.installationId === link.installationId && prev?.repositoryId === link.repositoryId;
+      if (!same && (await d.hasLiveRuns(me.id))) throw new ConnectionBusy();
+      await d.store.saveGitHub(me.id, link);
+      await d.store.dropGrant(me.id);
     },
-    {
-      method: 'POST',
-      path: '/api/connections/github/drop',
-      needs: 'connect',
-      handle: async ({ me }) => {
-        if (await d.hasLiveRuns(me.id)) throw new ConnectionBusy();
-        await d.store.dropGitHub(me.id);
-        await d.store.dropGrant(me.id);
-      },
+  };
+}
+
+function dropRoute(d: Deps): ApiRoute {
+  return {
+    method: 'POST',
+    path: '/api/connections/github/drop',
+    needs: 'connect',
+    handle: async ({ me }) => {
+      if (await d.hasLiveRuns(me.id)) throw new ConnectionBusy();
+      await d.store.dropGitHub(me.id);
+      await d.store.dropGrant(me.id);
     },
-  ];
+  };
 }

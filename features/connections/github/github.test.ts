@@ -11,9 +11,9 @@ const CALLBACK = 'http://factory.test/api/connections/github/callback';
 const good = { installationId: 1, repositoryId: 11 };
 
 test('sign-in goes to GitHub and back, and keeps the grant for this person', async () => {
-  const { call, calls, data } = setup();
+  const { call, calls, saved } = setup();
   await assert.rejects(call('GET /github/start'), NotConnected);
-  data.app = APP;
+  saved.app = APP;
   const there = new URL(((await call('GET /github/start')) as Redirect).url);
   assert.equal(there.searchParams.get('callback'), CALLBACK);
   assert.equal(there.searchParams.get('verifier'), 'verifier1');
@@ -26,28 +26,28 @@ test('sign-in goes to GitHub and back, and keeps the grant for this person', asy
     ['whoIs', GRANT.token],
   ];
   assert.deepEqual(calls, asked);
-  assert.deepEqual([...data.grants], [['ann', GRANT]]);
-  assert.deepEqual([...data.accounts], [['ann', { id: 501, login: 'ann-gh' }]]);
+  assert.deepEqual([...saved.grants], [['ann', GRANT]]);
+  assert.deepEqual([...saved.accounts], [['ann', { id: 501, login: 'ann-gh' }]]);
   assert.equal(((await call('GET ')) as ConnectionsView).pickRepo, true);
 });
 
 test('a person who said no at GitHub gets a refusal and no grant', async () => {
-  const { call, calls, data } = setup();
-  data.app = APP;
+  const { call, calls, saved } = setup();
+  saved.app = APP;
   const there = new URL(((await call('GET /github/start')) as Redirect).url);
   const state = there.searchParams.get('state') ?? '';
   const query = { error: 'access_denied', state };
   await assert.rejects(call('GET /github/callback', { query }), BadRequest);
-  assert.deepEqual([calls, data.grants.size], [[], 0]);
+  assert.deepEqual([calls, saved.grants.size], [[], 0]);
   const forged = { error: 'access_denied', state: 'forged' };
   await assert.rejects(call('GET /github/callback', { query: forged }), NotAllowed);
 });
 
 test('the repo list needs a sign-in and shows why a repo cannot be used', async () => {
-  const { call, data } = setup();
-  data.app = APP;
+  const { call, saved } = setup();
+  saved.app = APP;
   await assert.rejects(call('GET /github/repos'), NotConnected);
-  data.grants.set('ann', GRANT);
+  saved.grants.set('ann', GRANT);
   const view = (await call('GET /github/repos')) as { repos: object[]; installUrl: string };
   assert.deepEqual(view.repos, [
     { ...link(1, 11, 'good'), problem: null },
@@ -57,10 +57,10 @@ test('the repo list needs a sign-in and shows why a repo cannot be used', async 
 });
 
 test('only a repo GitHub offered to this person, with no problem, is saved', async () => {
-  const { call, data } = setup();
-  data.app = APP;
+  const { call, saved } = setup();
+  saved.app = APP;
   await assert.rejects(call('POST /github', { body: good }), NotConnected);
-  data.grants.set('ann', GRANT);
+  saved.grants.set('ann', GRANT);
   const bad = [
     { installationId: 2, repositoryId: 11 },
     { installationId: 1, repositoryId: 22 },
@@ -70,8 +70,8 @@ test('only a repo GitHub offered to this person, with no problem, is saved', asy
     null,
   ];
   for (const body of bad) await assert.rejects(call('POST /github', { body }), BadRequest);
-  assert.equal(data.github.size, 0);
+  assert.equal(saved.github.size, 0);
   await call('POST /github', { body: { ...good, owner: 'evil', repo: 'evil' } });
-  assert.deepEqual([...data.github], [['ann', link(1, 11, 'good')]]);
-  assert.equal(data.grants.size, 0);
+  assert.deepEqual([...saved.github], [['ann', link(1, 11, 'good')]]);
+  assert.equal(saved.grants.size, 0);
 });

@@ -10,28 +10,28 @@ const choice = { url: URL_ONE, token: TOKEN, projectId: 'p1', personId: 'u1' };
 
 async function connected() {
   const all = setup();
-  all.data.app = APP;
+  all.saved.app = APP;
   await all.call('POST /pulse', { body: choice });
-  all.data.github.set('ann', link(1, 11, 'good'));
-  all.data.grants.set('ann', GRANT);
+  all.saved.github.set('ann', link(1, 11, 'good'));
+  all.saved.grants.set('ann', GRANT);
   all.calls.length = 0;
   return all;
 }
 
 test('the page shows this person only their own connections and assignments', async () => {
-  const { call, data } = await connected();
+  const { call, saved } = await connected();
   const at = '2026-01-01T00:00:00.000Z';
   const card = { ticketId: 'P-1', title: 'x', assigned: true, runId: null, reason: null, at };
-  data.assignments.push({ ...card, userId: 'ann', outcome: 'seen' });
-  data.assignments.push({ ...card, userId: 'bob', outcome: 'pending' });
+  saved.assignments.push({ ...card, userId: 'ann', outcome: 'seen' });
+  saved.assignments.push({ ...card, userId: 'bob', outcome: 'pending' });
   const mine = (await call('GET ')) as ConnectionsView;
   assert.equal(mine.pulse?.projectName, 'Factory');
   assert.equal(mine.github?.repo, 'good');
   assert.deepEqual(mine.pulseUrls, [URL_ONE, 'https://pulse-uat.test']);
-  assert.deepEqual(mine.assignments, [data.assignments[0]]);
+  assert.deepEqual(mine.assignments, [saved.assignments[0]]);
   const other = (await call('GET ', { me: bob })) as ConnectionsView;
   assert.deepEqual([other.pulse, other.github, other.pickRepo], [null, null, false]);
-  assert.deepEqual(other.assignments, [data.assignments[1]]);
+  assert.deepEqual(other.assignments, [saved.assignments[1]]);
 });
 
 test('no answer holds a token, a secret or a key', async () => {

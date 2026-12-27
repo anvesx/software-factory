@@ -1,4 +1,4 @@
-/** Pulse test route. */
+/** Tries a person's saved Pulse connection and says in words whether it works. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
@@ -13,21 +13,26 @@ export function testRoute(d: Deps): ApiRoute {
     path: '/api/connections/pulse/test',
     needs: 'connect',
     handle: async ({ me }) => {
-      let ok = true;
-      let note = 'ok';
       try {
-        const token = await d.store.pulseToken(me.id);
-        const c = await d.store.of(me.id);
-        if (!c.pulse) throw new NotConnected('Pulse');
-        await d.pulse.people({ url: c.pulse.url, token }, c.pulse.projectId);
-      } catch (e) {
-        ok = false;
-        note =
-          e instanceof PulseRefused || e instanceof NotConnected
-            ? e.message
-            : 'Could not reach Pulse';
+        await reachPulse(d, me.id);
+        return { ok: true, note: 'ok' };
+      } catch (error) {
+        return { ok: false, note: reasonFor(error) };
       }
-      return { ok, note };
     },
   };
+}
+
+async function reachPulse(d: Deps, userId: string): Promise<void> {
+  const token = await d.store.pulseToken(userId);
+  const { pulse } = await d.store.of(userId);
+  if (!pulse) throw new NotConnected('Pulse');
+  await d.pulse.people({ url: pulse.url, token }, pulse.projectId);
+}
+
+/** Only our own refusals are shown: other errors may carry addresses or tokens. */
+function reasonFor(error: unknown): string {
+  return error instanceof PulseRefused || error instanceof NotConnected
+    ? error.message
+    : 'Could not reach Pulse';
 }

@@ -10,17 +10,6 @@ import { withStages } from './timeline.ts';
 export const STARTED = 'Run started';
 export const ASSIGNED = 'Started because the card was assigned';
 
-function requesterIn(events: RunEvent[]): string | undefined {
-  return events.find((e) => (e.note === STARTED || e.note === ASSIGNED) && e.from === e.to)?.actor;
-}
-
-function statusOf({ state, waitingFor }: Run): RunStatus {
-  if (waitingFor === 'answer' || waitingFor?.endsWith('-approval')) return 'waiting';
-  if (state === 'paused' || state === 'failed') return state;
-  if (state === 'cancelled') return 'stopped';
-  return state === 'closed' ? 'done' : 'working';
-}
-
 export async function summarize(store: RunStore, tickets: TicketSource | null, run: Run) {
   // A missing or unreadable ticket, or a source that is down, must not hide the runs.
   const ticket = tickets ? await tickets.get(run.ticketId).catch(() => undefined) : undefined;
@@ -42,4 +31,15 @@ export async function summarize(store: RunStore, tickets: TicketSource | null, r
     updatedAt: run.updatedAt,
   };
   return { summary, moments };
+}
+
+function requesterIn(events: RunEvent[]): string | undefined {
+  return events.find((e) => (e.note === STARTED || e.note === ASSIGNED) && e.from === e.to)?.actor;
+}
+
+function statusOf({ state, waitingFor }: Run): RunStatus {
+  if (waitingFor === 'answer' || waitingFor?.endsWith('-approval')) return 'waiting';
+  if (state === 'paused' || state === 'failed') return state;
+  if (state === 'cancelled') return 'stopped';
+  return state === 'closed' ? 'done' : 'working';
 }

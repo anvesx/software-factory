@@ -1,4 +1,4 @@
-/** Type-safe body reading with validation, throwing BadRequest on any failure. */
+/** Reads one field of a request body, and refuses one that is missing or of the wrong type. */
 import { BadRequest } from '#contracts/api/http.ts';
 
 export function readString(body: unknown, key: string): string {

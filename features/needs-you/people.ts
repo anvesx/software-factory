@@ -4,8 +4,6 @@ import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { RunStore } from '#contracts/ports/work/run-store.ts';
 
-const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-
 export async function mayApproveMerge(
   store: RunStore,
   run: Run,
@@ -25,4 +23,8 @@ export async function mayApproveMerge(
   if ((await evidence.all('steer-note')).some((note) => same(note.author, email))) {
     throw new NotAllowed('You steered the work on this run.');
   }
+}
+
+function same(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
 }

@@ -8,15 +8,6 @@ import { planHash } from '#packages/fingerprint/hashes.ts';
 type Place = { store: RunStore; customerId: string };
 export type FoundPlan = { run: Run; evidence: EvidenceLog; hash: string; open: boolean };
 
-export async function findPlan({ store, customerId }: Place, id = ''): Promise<FoundPlan> {
-  const run = await store.get(id);
-  if (run === null || run.customerId !== customerId) throw new NotFound('There is no such run.');
-  const evidence = store.evidence(run);
-  const hash = await planHash(evidence);
-  if (hash === null) throw new NotFound('This run has no plan yet.');
-  return { run, evidence, hash, open: run.waitingFor === 'plan-approval' };
-}
-
 /** The plan, only when it still waits and is the one the person had on their screen. */
 export async function findOpenPlan(
   place: Place,
@@ -27,6 +18,15 @@ export async function findOpenPlan(
   if (!plan.open) throw new BadRequest('This plan is no longer waiting for an answer.');
   if (seenHash !== plan.hash) throw new BadRequest('The plan changed, look again.');
   return plan;
+}
+
+export async function findPlan({ store, customerId }: Place, id = ''): Promise<FoundPlan> {
+  const run = await store.get(id);
+  if (run === null || run.customerId !== customerId) throw new NotFound('There is no such run.');
+  const evidence = store.evidence(run);
+  const hash = await planHash(evidence);
+  if (hash === null) throw new NotFound('This run has no plan yet.');
+  return { run, evidence, hash, open: run.waitingFor === 'plan-approval' };
 }
 
 /** The comments and the talk about this plan, without those about earlier ones. */

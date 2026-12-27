@@ -65,7 +65,7 @@ test('an App for an organization is created there', async () => {
 });
 
 test('coming back from GitHub saves the App once and returns to the console', async () => {
-  const { call, calls, data } = setup();
+  const { call, calls, saved } = setup();
   assert.equal(((await call('GET ')) as ConnectionsView).gitHubApp, 'none');
   const form = (await call('GET /github/app-form')) as AppForm;
   const state = new URL(form.action).searchParams.get('state') ?? '';
@@ -73,6 +73,6 @@ test('coming back from GitHub saves the App once and returns to the console', as
   const back = await call('GET /github/created', { query: { code: 'c9', state } });
   assert.equal((back as Redirect).url, '/');
   assert.deepEqual(calls, [['createApp', 'c9']]);
-  assert.deepEqual(data.app, APP);
+  assert.deepEqual(saved.app, APP);
   assert.equal(((await call('GET ')) as ConnectionsView).gitHubApp, 'ready');
 });

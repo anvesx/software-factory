@@ -18,14 +18,12 @@ export type Decision = {
   from?: 'GitHub';
 };
 
-function mustWait(run: Run, waitingFor: WaitingFor): void {
-  if (run.waitingFor !== waitingFor) throw new BadRequest('This run is not waiting for that.');
-}
-
-function written(text: unknown): string {
-  const trimmed = typeof text === 'string' ? text.trim() : '';
-  if (!trimmed) throw new BadRequest('Write something first.');
-  return trimmed;
+/** The person who asked may do this. A second person is needed for the merge. */
+export async function approvePlan(deps: Deps, of: Decision): Promise<void> {
+  const hash = await currentPlan(of);
+  const approval = { runId: of.run.id, approver: of.email, planHash: hash };
+  await of.evidence.add('plan-approval', await deps.signer.sign(approval));
+  await endWait(deps, of, 'Plan approved');
 }
 
 async function currentPlan({ run, evidence, value }: Decision): Promise<string> {
@@ -35,17 +33,13 @@ async function currentPlan({ run, evidence, value }: Decision): Promise<string> 
   return hash;
 }
 
+function mustWait(run: Run, waitingFor: WaitingFor): void {
+  if (run.waitingFor !== waitingFor) throw new BadRequest('This run is not waiting for that.');
+}
+
 /** Staying in the same state ends the wait, so the step runner picks the run up again. */
 async function endWait({ store }: Deps, { run, email }: Decision, note: string): Promise<void> {
   await moveRun(store, run, { to: run.state, waitingFor: null, actor: email, note });
-}
-
-/** The person who asked may do this. A second person is needed for the merge. */
-export async function approvePlan(deps: Deps, of: Decision): Promise<void> {
-  const hash = await currentPlan(of);
-  const approval = { runId: of.run.id, approver: of.email, planHash: hash };
-  await of.evidence.add('plan-approval', await deps.signer.sign(approval));
-  await endWait(deps, of, 'Plan approved');
 }
 
 export async function sendBack(deps: Deps, of: Decision): Promise<void> {
@@ -53,6 +47,12 @@ export async function sendBack(deps: Deps, of: Decision): Promise<void> {
   const note = { author: of.email, text: written(of.text), planHash: hash };
   await of.evidence.add('plan-note', note);
   await endWait(deps, of, 'Plan sent back');
+}
+
+function written(text: unknown): string {
+  const trimmed = typeof text === 'string' ? text.trim() : '';
+  if (!trimmed) throw new BadRequest('Write something first.');
+  return trimmed;
 }
 
 export async function approveMerge(deps: Deps, of: Decision): Promise<void> {

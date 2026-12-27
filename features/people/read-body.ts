@@ -1,4 +1,4 @@
-// Validates email and change body for invite and change routes.
+// Checks what was sent to invite a person or to change one.
 import type { Role } from '#contracts/api/console.ts';
 import { ROLES } from '#contracts/api/console.ts';
 import { BadRequest } from '#contracts/api/http.ts';
@@ -37,15 +37,21 @@ export function validateChangeBody(body: unknown): { role?: Role; active?: boole
   if (!body || typeof body !== 'object')
     throw new BadRequest('Send a JSON object with role and/or active.');
   const keys = Object.keys(body);
-  for (const k of keys) {
-    if (k !== 'role' && k !== 'active') throw new BadRequest('Only role and active are allowed.');
-  }
+  refuseOtherKeys(keys);
   const result: { role?: Role; active?: boolean } = {};
   if ('role' in body) result.role = validateRole(body.role);
-  if ('active' in body) {
-    if (typeof body.active !== 'boolean') throw new BadRequest('Send active as true or false.');
-    result.active = body.active;
-  }
+  if ('active' in body) result.active = validateActive(body.active);
   if (keys.length === 0) throw new BadRequest('Send at least role or active.');
   return result;
+}
+
+function refuseOtherKeys(keys: string[]): void {
+  if (keys.some((key) => key !== 'role' && key !== 'active')) {
+    throw new BadRequest('Only role and active are allowed.');
+  }
+}
+
+function validateActive(value: unknown): boolean {
+  if (typeof value !== 'boolean') throw new BadRequest('Send active as true or false.');
+  return value;
 }

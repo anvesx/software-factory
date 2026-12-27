@@ -1,4 +1,4 @@
-/** GitHub test route. */
+/** Tries a person's saved GitHub repo and says in words whether it works. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
@@ -13,22 +13,27 @@ export function testRoute(d: Deps): ApiRoute {
     path: '/api/connections/github/test',
     needs: 'connect',
     handle: async ({ me }) => {
-      let ok = true;
-      let note = 'ok';
       try {
-        const app = await d.store.gitHubApp();
-        if (!app) throw new NotConnected('GitHub');
-        const c = await d.store.of(me.id);
-        if (!c.github) throw new NotConnected('GitHub');
-        await d.github.repoToken(app, c.github);
-      } catch (e) {
-        ok = false;
-        note =
-          e instanceof GitHubRefused || e instanceof NotConnected
-            ? e.message
-            : 'Could not reach GitHub';
+        await reachRepo(d, me.id);
+        return { ok: true, note: 'ok' };
+      } catch (error) {
+        return { ok: false, note: reasonFor(error) };
       }
-      return { ok, note };
     },
   };
+}
+
+async function reachRepo(d: Deps, userId: string): Promise<void> {
+  const app = await d.store.gitHubApp();
+  if (!app) throw new NotConnected('GitHub');
+  const { github } = await d.store.of(userId);
+  if (!github) throw new NotConnected('GitHub');
+  await d.github.repoToken(app, github);
+}
+
+/** Only our own refusals are shown: other errors may carry addresses or tokens. */
+function reasonFor(error: unknown): string {
+  return error instanceof GitHubRefused || error instanceof NotConnected
+    ? error.message
+    : 'Could not reach GitHub';
 }
