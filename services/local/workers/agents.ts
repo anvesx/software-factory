@@ -1,4 +1,4 @@
-/** One agent made of two: ADK answers the read tasks, Antigravity does the edit tasks. */
+/** Builds the real agent from the settings, and says how to install Antigravity when it is missing. */
 import { existsSync } from 'node:fs';
 import { adkAgent } from '#connectors/builder/adk/adk-agent.ts';
 import { antigravityAgent } from '#connectors/builder/antigravity/antigravity-agent.ts';

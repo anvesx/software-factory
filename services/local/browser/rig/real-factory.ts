@@ -7,7 +7,7 @@ import { GEMINI_TOKEN } from '../../stand-ins/gemini.ts';
 import { internet } from '../../stand-ins/internet.ts';
 import { testFactory } from '../../test-rig/test-factory.ts';
 import { openBrowser, person } from './browser.ts';
-import { press } from './look.ts';
+import { press, sees } from './look.ts';
 import { outsidePages } from './outside-pages.ts';
 
 /** The real Python with Google's agent kit, because here the agents really run. */
@@ -47,6 +47,14 @@ export async function signIn(page: Page, email: string) {
 /** A button of the open panel. The screen behind it can have one with the same words. */
 export const inPanel = (page: Page, action: string) =>
   page.locator(`[data-do^="${action}"]`).first();
+
+/** The admin makes the factory's GitHub App, which every person's sign-in to GitHub needs. */
+export async function createGitHubApp(admin: Page) {
+  await openPanel(admin, 'Connectors', 'code');
+  await press(admin, 'Create the GitHub App');
+  await admin.getByRole('link', { name: 'Create GitHub App' }).click();
+  await sees(admin, 'No runs yet');
+}
 
 /** Opens a screen from the menu, then one box on it. */
 export async function openPanel(page: Page, screen: 'Access' | 'Connectors', box: string) {

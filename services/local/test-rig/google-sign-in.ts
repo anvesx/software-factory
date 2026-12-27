@@ -1,8 +1,8 @@
 /** Signs a person in through the stand-in Google, the way a browser would. */
 import assert from 'node:assert/strict';
 import { continueAs } from '../stand-ins/google.ts';
-import type { Person } from '../test-rig/test-person.ts';
-import { personWith } from '../test-rig/test-person.ts';
+import type { Person } from './test-person.ts';
+import { personWith } from './test-person.ts';
 
 export async function signInWithGoogle(origin: string, email: string): Promise<Person> {
   const start = await fetch(`${origin}/auth/start`, { redirect: 'manual' });

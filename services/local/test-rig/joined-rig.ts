@@ -20,13 +20,6 @@ export async function createGitHubApp(admin: Person) {
   await admin.sentTo(`/api/connections/github/created?code=made&state=${state}`);
 }
 
-/** Signing in is enough to be known here. Only a repo's owner goes on to pick the repo. */
-export async function signInToGitHub(owner: Person, code = 'signed-in') {
-  const gitHubPage = await owner.sentTo('/api/connections/github/start');
-  const state = encodeURIComponent(gitHubPage.searchParams.get('state') ?? '');
-  await owner.sentTo(`/api/connections/github/callback?code=${code}&state=${state}`);
-}
-
 export async function connectGitHub(owner: Person) {
   await signInToGitHub(owner);
   const { repos } = await owner.get('/api/connections/github/repos');
@@ -34,6 +27,13 @@ export async function connectGitHub(owner: Person) {
   const picked = { installationId: INSTALLATION, repositoryId: REPO.id };
   const saved = await owner.post('/api/connections/github', picked);
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
+}
+
+/** Signing in is enough to be known here. Only a repo's owner goes on to pick the repo. */
+export async function signInToGitHub(owner: Person, code = 'signed-in') {
+  const gitHubPage = await owner.sentTo('/api/connections/github/start');
+  const state = encodeURIComponent(gitHubPage.searchParams.get('state') ?? '');
+  await owner.sentTo(`/api/connections/github/callback?code=${code}&state=${state}`);
 }
 
 export async function connectPulse(owner: Person) {
