@@ -6,7 +6,10 @@ import { fingerprint } from '#packages/fingerprint/fingerprint.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { checkPlan } from './check-plan.ts';
+import { checkStudy } from './check-study.ts';
+import { planFacts } from './facts.ts';
 import { planPrompt } from './prompt.ts';
+import { readStudy } from './read-study.ts';
 
 const TIMEOUT_MS = 10 * 60_000;
 
@@ -26,32 +29,30 @@ export function planStep(deps: { agent: Agent; workDir: string; worker: Worker }
     const answers = await evidence.all('answer');
 
     const { workDir, worker } = deps;
-    const place = {
-      workDir,
-      runId: run.id,
-      name: 'read' as const,
-      remoteUrl: repo.remoteUrl,
-    } as const;
+    const place = { workDir, runId: run.id, name: 'read' as const, remoteUrl: repo.remoteUrl };
     const room = await openRunRoom(place);
-    // A repeat may find the room gone, and the agent must read the code that was diagnosed.
     await room.checkout(diagnosis.base);
+    const facts = await planFacts(room, diagnosis.base, diagnosis.files);
 
-    const prompt = planPrompt(context, { intent, diagnosis, answers, notes });
-    const task = {
-      worker,
-      mode: 'read' as const,
-      cwd: room.files,
-      timeoutMs: TIMEOUT_MS,
-    };
+    const prompt = planPrompt(context, { intent, diagnosis, answers, notes, facts });
+    const task = { worker, mode: 'read' as const, cwd: room.files, timeoutMs: TIMEOUT_MS };
     const { type, allowedPaths } = ticket;
     const bounds = { type, allowedPaths, protectedPaths: repo.protectedPaths };
-    const plan = await askJson(deps.agent, { ...task, prompt } satisfies AgentTask, (value) => {
-      const next = checkPlan(value, bounds);
-      if (noted && fingerprint(next) === fingerprint(old)) {
-        throw new Error('This is the same plan. The person asked for a change, see plan-note');
-      }
-      return next;
-    });
+
+    const plan = await askJson(
+      deps.agent,
+      { ...task, prompt } satisfies AgentTask,
+      async (value) => {
+        const next = checkPlan(value, bounds);
+        if (noted && fingerprint(next) === fingerprint(old)) {
+          throw new Error('This is the same plan. The person asked for a change, see plan-note');
+        }
+        if (!next.study) throw new Error('The plan must have a "study"');
+        const study = readStudy(next.study);
+        const checked = await checkStudy(room, diagnosis.base, study, next.paths);
+        return { ...next, study: checked };
+      },
+    );
     await evidence.add('plan', plan);
     return { kind: 'done', note: `Planned: ${plan.summary}` };
   };

@@ -1,5 +1,6 @@
 /** Refuses a plan the factory must not show a person: wrong size, loose path or out of bounds. */
 import type { Plan } from '#contracts/handoff/evidence.ts';
+import type { PlanStudy } from '#contracts/handoff/plan-study.ts';
 import type { WorkType } from '#contracts/ports/ticket-source.ts';
 import { asObject, textField, textList } from '#packages/agent-kit/read-fields.ts';
 import { isInsideAny } from '#packages/change-rules/inside.ts';
@@ -35,5 +36,7 @@ export function checkPlan(value: unknown, bounds: Bounds): Plan {
   const steps = shortList(answer, 'steps');
   const paths = shortList(answer, 'paths');
   for (const file of paths) checkPath(file, bounds);
-  return { summary, steps, paths };
+  const study = answer.study;
+  if (study === undefined || study === null) return { summary, steps, paths };
+  return { summary, steps, paths, study: study as PlanStudy };
 }
