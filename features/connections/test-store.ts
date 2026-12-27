@@ -2,9 +2,11 @@
 import type { Assignment } from '#contracts/ports/assignments.ts';
 import {
   type ConnectionStore,
+  GitHubAccountTaken,
   type GitHubApp,
   type GitHubGrant,
   type GitHubLink,
+  type GitHubPerson,
   NotConnected,
   type PulseLink,
 } from '#contracts/ports/connections.ts';
@@ -33,6 +35,7 @@ export function testStore() {
     pulse: new Map<string, { link: PulseLink; token: string }>(),
     github: new Map<string, GitHubLink>(),
     grants: new Map<string, GitHubGrant>(),
+    accounts: new Map<string, GitHubPerson>(),
     app: null as GitHubApp | null,
     assignments: [] as Assignment[],
   };
@@ -51,7 +54,19 @@ export function testStore() {
     },
     dropPulse: async (userId) => void data.pulse.delete(userId),
     saveGitHub: async (userId, link) => void data.github.set(userId, link),
-    dropGitHub: async (userId) => void data.github.delete(userId),
+    dropGitHub: async (userId) => {
+      data.github.delete(userId);
+      data.accounts.delete(userId);
+    },
+    userOfGitHub: async (id) => {
+      const found = [...data.accounts].find(([, person]) => person.id === id);
+      return found?.[0] ?? null;
+    },
+    saveGitHubAccount: async (userId, person) => {
+      const owner = [...data.accounts].find(([, each]) => each.id === person.id)?.[0];
+      if (owner && owner !== userId) throw new GitHubAccountTaken(person.login);
+      data.accounts.set(userId, person);
+    },
     saveGrant: async (userId, grant) => void data.grants.set(userId, grant),
     grant: async (userId) => data.grants.get(userId) ?? null,
     dropGrant: async (userId) => void data.grants.delete(userId),

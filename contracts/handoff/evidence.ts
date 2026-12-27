@@ -59,6 +59,8 @@ export type EvidenceMap = {
   };
   review: { worker: string; patchId: string; blocks: boolean; findings: string[] };
   'merge-approval': SignedRecord<MergeApproval>;
+  /** An approval on GitHub that did not count. The reason is told once. */
+  'approval-refused': { reviewerId: number; commit: string; why: string };
   /** What the last failed check told the builder. Names and categories only. */
   feedback: { from: string; problems: string[] };
   merge: { commit: string };

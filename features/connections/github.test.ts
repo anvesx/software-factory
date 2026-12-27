@@ -20,8 +20,13 @@ test('sign-in goes to GitHub and back, and keeps the grant for this person', asy
   const back = (await call('GET /github/callback', { query: { code: 'c1', state } })) as Redirect;
   assert.equal(back.url, '/');
   const answer = { code: 'c1', verifier: 'verifier1', callback: CALLBACK };
-  assert.deepEqual(calls, [['finishSignIn', answer]]);
+  const asked = [
+    ['finishSignIn', answer],
+    ['whoIs', GRANT.token],
+  ];
+  assert.deepEqual(calls, asked);
   assert.deepEqual([...data.grants], [['ann', GRANT]]);
+  assert.deepEqual([...data.accounts], [['ann', { id: 501, login: 'ann-gh' }]]);
   assert.equal(((await call('GET ')) as ConnectionsView).pickRepo, true);
 });
 

@@ -1,5 +1,5 @@
 /** GitHub as one person sees it while connecting: the App, their sign-in, and the repos they may pick. */
-import type { GitHubApp, GitHubGrant, GitHubLink } from './connections.ts';
+import type { GitHubApp, GitHubGrant, GitHubLink, GitHubPerson } from './connections.ts';
 
 export type OfferedRepo = GitHubLink & {
   /** Why the factory cannot work on this repo, or null. */
@@ -14,6 +14,8 @@ export interface GitHubAccount {
     app: GitHubApp,
     answer: { code: string; verifier: string; callback: string },
   ): Promise<GitHubGrant>;
+  /** Whose GitHub account this sign-in belongs to. */
+  whoIs(grant: GitHubGrant): Promise<GitHubPerson>;
   /** Only repos where the App is installed and this person may push. */
   repos(grant: GitHubGrant): Promise<OfferedRepo[]>;
   installUrl(app: GitHubApp, state: string): string;

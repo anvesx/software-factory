@@ -12,6 +12,15 @@ export type PullRequest = {
 
 export type NewPullRequest = { branch: string; title: string; body: string };
 
+/** `reviewerId` is GitHub's number for the account: a login can be renamed, this cannot. */
+export type Review = {
+  reviewerId: number;
+  reviewer: string;
+  verdict: 'approved' | 'changes-requested' | 'dismissed';
+  /** The commit the reviewer was looking at. */
+  commit: string;
+};
+
 export interface CodeHost {
   /** A URL or path that `git fetch` and `git push` accept. */
   readonly remoteUrl: string;
@@ -19,6 +28,8 @@ export interface CodeHost {
   /** If one is already open for this branch, gives it this title and body instead of opening a second. */
   openPullRequest(request: NewPullRequest): Promise<PullRequest>;
   getPullRequest(number: number): Promise<PullRequest>;
+  /** Oldest first. Reviews without a verdict are left out. */
+  reviews(number: number): Promise<Review[]>;
   comment(number: number, text: string): Promise<void>;
   /** Merges only when the head is still `expectedCommit`; otherwise throws `HeadMoved`. */
   merge(number: number, expectedCommit: string): Promise<string>;

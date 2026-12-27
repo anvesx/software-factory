@@ -55,6 +55,7 @@ export function testServices(calls: unknown[][]) {
     signInUrl: (app, attempt) =>
       `https://github.com/login?client=${app.clientId}&${new URLSearchParams(attempt)}`,
     finishSignIn: (_app, answer) => outside('finishSignIn', [answer], GRANT),
+    whoIs: (grant) => outside('whoIs', [grant.token], { id: 501, login: 'ann-gh' }),
     repos: (grant) => outside('repos', [grant.token], repos),
     installUrl: (app, state) => `https://github.com/apps/${app.slug}?state=${state}`,
     repoToken: (_app, repo) => outside('repoToken', [repo.repo], 'ghs-token'),

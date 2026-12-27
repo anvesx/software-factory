@@ -11,6 +11,7 @@ const attempt = { code: 'CODE-ONCE', verifier: 'VERIFIER-ONLY', callback: 'http:
 const calls: Record<string, (account: GitHubAccount) => Promise<unknown>> = {
   createApp: (account) => account.createApp('CODE-ONCE'),
   finishSignIn: (account) => account.finishSignIn(app, attempt),
+  whoIs: (account) => account.whoIs(grant),
   repos: (account) => account.repos(grant),
   repoToken: (account) => account.repoToken(app, link('site', 11)),
 };

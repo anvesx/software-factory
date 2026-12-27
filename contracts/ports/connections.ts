@@ -30,6 +30,9 @@ export type GitHubApp = {
 
 export type GitHubGrant = { token: string; expiresAt: string };
 
+/** `id` never changes, `login` can. */
+export type GitHubPerson = { id: number; login: string };
+
 /** Every token and key is sealed by the vault before it is stored. */
 export interface ConnectionStore {
   of(userId: string): Promise<Connection>;
@@ -40,7 +43,12 @@ export interface ConnectionStore {
   pulseToken(userId: string): Promise<string>;
   dropPulse(userId: string): Promise<void>;
   saveGitHub(userId: string, link: GitHubLink): Promise<void>;
+  /** Forgets the repo and the account. */
   dropGitHub(userId: string): Promise<void>;
+  /** Replaces this person's earlier account. Throws `GitHubAccountTaken`. */
+  saveGitHubAccount(userId: string, person: GitHubPerson): Promise<void>;
+  /** Null when nobody here has signed in with this GitHub account. */
+  userOfGitHub(githubId: number): Promise<string | null>;
   /** The person's own short-lived GitHub sign-in, kept only until they have picked a repo. */
   saveGrant(userId: string, grant: GitHubGrant): Promise<void>;
   /** Null when there is none, or it has expired. */
@@ -54,5 +62,12 @@ export class NotConnected extends Error {
   override readonly name = 'NotConnected';
   constructor(service: 'Pulse' | 'GitHub') {
     super(`${service} is not connected. Connect it on the Connectors page`);
+  }
+}
+
+export class GitHubAccountTaken extends Error {
+  override readonly name = 'GitHubAccountTaken';
+  constructor(login: string) {
+    super(`The GitHub account ${login} already belongs to another person here`);
   }
 }
