@@ -8,8 +8,6 @@ import { runGroup } from './run-group.ts';
 
 type Options = { doorPort: number; privateDirs: string[]; homeDir: string };
 
-const real = (folders: string[]) => Promise.all(folders.map((folder) => realpath(folder)));
-
 export function localLock({ doorPort, privateDirs, homeDir }: Options): Sandbox {
   const { PATH = '/usr/bin:/bin', LANG = 'en_US.UTF-8' } = process.env;
   const door = `http://localhost:${doorPort}`;
@@ -42,4 +40,8 @@ export function localLock({ doorPort, privateDirs, homeDir }: Options): Sandbox 
   }
 
   return { run };
+}
+
+async function real(folders: string[]) {
+  return Promise.all(folders.map((folder) => realpath(folder)));
 }

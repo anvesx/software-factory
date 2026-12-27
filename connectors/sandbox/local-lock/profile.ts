@@ -16,24 +16,6 @@ export type LockRules = {
   listenPort?: number | undefined;
 };
 
-function quoted(folder: string): string {
-  if (/["\\]/.test(folder)) throw new UnsafePath(`A profile cannot hold the path ${folder}`);
-  return `"${folder}"`;
-}
-
-const subpath = (folder: string) => `(subpath ${quoted(folder)})`;
-
-function parents(folder: string): string[] {
-  const parent = path.dirname(folder);
-  return parent === folder ? [] : [parent, ...parents(parent)];
-}
-
-function validPort(port: number): void {
-  if (!Number.isInteger(port) || port < 1024 || port > 65_535) {
-    throw new Error(`Port ${port} is not a whole number from 1024 to 65535`);
-  }
-}
-
 /** A later rule wins, so the order here is the meaning. */
 export function lockProfile({
   writable,
@@ -72,4 +54,24 @@ export function lockProfile({
     );
   }
   return rules.join('\n');
+}
+
+function quoted(folder: string): string {
+  if (/["\\]/.test(folder)) throw new UnsafePath(`A profile cannot hold the path ${folder}`);
+  return `"${folder}"`;
+}
+
+function subpath(folder: string): string {
+  return `(subpath ${quoted(folder)})`;
+}
+
+function parents(folder: string): string[] {
+  const parent = path.dirname(folder);
+  return parent === folder ? [] : [parent, ...parents(parent)];
+}
+
+function validPort(port: number): void {
+  if (!Number.isInteger(port) || port < 1024 || port > 65_535) {
+    throw new Error(`Port ${port} is not a whole number from 1024 to 65535`);
+  }
 }

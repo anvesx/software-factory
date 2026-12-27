@@ -9,29 +9,42 @@ type Body = { contents?: { parts?: Part[] }[] };
 
 export async function startFakeGemini(t: TestContext, plan: Part[][], thinkMs = 0) {
   const asked: { url: string; body: string }[] = [];
-  const server = createServer(async (request, response) => {
-    let body = '';
-    for await (const chunk of request.setEncoding('utf8')) body += chunk;
-    asked.push({ url: request.url ?? '', body });
-    const { contents = [] }: Body = body ? JSON.parse(body) : {};
-    const results = contents.flatMap((c) => c.parts ?? []).filter((part) => part.functionResponse);
-    const content = { role: 'model', parts: plan[results.length] ?? [{ text: 'done' }] };
-    const answer = JSON.stringify({
-      candidates: [{ content, finishReason: 'STOP', index: 0 }],
-      usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 },
-    });
-    const streams = request.url?.includes(':streamGenerateContent');
-    const type = streams ? 'text/event-stream' : 'application/json';
-    await sleep(thinkMs);
-    response.writeHead(200, { 'content-type': type });
-    response.end(streams ? `data: ${answer}\r\n\r\n` : answer);
-  });
+  const server = createServer((request, response) =>
+    handleRequest({ request, response, plan, thinkMs, asked }),
+  );
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('The stand-in has no port');
   return { port: address.port, asked };
+}
+
+type RequestCtx = {
+  request: import('node:http').IncomingMessage;
+  response: import('node:http').ServerResponse;
+  plan: Part[][];
+  thinkMs: number;
+  asked: { url: string; body: string }[];
+};
+
+async function handleRequest(ctx: RequestCtx): Promise<void> {
+  let body = '';
+  for await (const chunk of ctx.request.setEncoding('utf8')) body += chunk;
+  ctx.asked.push({ url: ctx.request.url ?? '', body });
+  const { contents = [] }: Body = body ? JSON.parse(body) : {};
+  const results = contents.flatMap((c) => c.parts ?? []).filter((p) => p.functionResponse);
+  const content = { role: 'model', parts: ctx.plan[results.length] ?? [{ text: 'done' }] };
+  const answer = JSON.stringify({
+    candidates: [{ content, finishReason: 'STOP', index: 0 }],
+    usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 },
+  });
+  const streams = ctx.request.url?.includes(':streamGenerateContent');
+  await sleep(ctx.thinkMs);
+  ctx.response.writeHead(200, {
+    'content-type': streams ? 'text/event-stream' : 'application/json',
+  });
+  ctx.response.end(streams ? `data: ${answer}\r\n\r\n` : answer);
 }
 
 /** The names of the tools a request offers the model. */
@@ -44,30 +57,12 @@ export function offeredTools(body = '{}'): string[] {
     .sort();
 }
 
-const words = { Instruction: 'x', Description: 'x', toolAction: 'x', toolSummary: 'x' };
-const call = (name: string, args: Part): Part[] => [
-  { functionCall: { name, args: { ...words, ...args } } },
-];
-/** The tool calls the SDK knows, as the model would send them. */
-export const createFile = (file: string, text: string) =>
-  call('write_to_file', {
-    TargetFile: file,
-    CodeContent: text,
-    Overwrite: true,
-    IsArtifact: false,
-  });
-export const viewFile = (file: string) => call('view_file', { AbsolutePath: file });
-export const editLineOne = (file: string, from: string, to: string) =>
-  call('replace_file_content', {
-    TargetFile: file,
-    StartLine: 1,
-    EndLine: 1,
-    TargetContent: from,
-    ReplacementContent: to,
-    AllowMultiple: false,
-  });
-export const search = (folder: string, text: string) =>
-  call('grep_search', { SearchPath: folder, Query: text, MatchPerLine: true });
-export const listFolder = (folder: string) => call('list_dir', { DirectoryPath: folder });
-export const findByName = (folder: string, pattern: string) =>
-  call('find_by_name', { SearchDirectory: folder, Pattern: pattern });
+// Re-export tool calls for backward compatibility
+export {
+  createFile,
+  editLineOne,
+  findByName,
+  listFolder,
+  search,
+  viewFile,
+} from './tool-calls.ts';

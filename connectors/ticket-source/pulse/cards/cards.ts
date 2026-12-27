@@ -16,16 +16,6 @@ export type Card = {
 /** Pulse stops at this many cards and does not say that it left some out. */
 const PULSE_LIMIT = 2000;
 
-function isCard(value: unknown): value is Card {
-  const card = value as Partial<Card> | null;
-  return (
-    typeof card?.id === 'string' &&
-    typeof card.title === 'string' &&
-    (card.description === null || typeof card.description === 'string') &&
-    typeof card.status === 'string'
-  );
-}
-
 export function cardsIn(answer: unknown, path: string): Card[] {
   const items = (answer as { items?: unknown } | null)?.items;
   if (!Array.isArray(items)) throw new PulseFailed(200, path, 'the answer has no list of cards');
@@ -40,4 +30,14 @@ export function cardsIn(answer: unknown, path: string): Card[] {
     throw new PulseFailed(200, path, 'a card is not in the expected shape');
   }
   return items;
+}
+
+function isCard(value: unknown): value is Card {
+  const card = value as Partial<Card> | null;
+  return (
+    typeof card?.id === 'string' &&
+    typeof card.title === 'string' &&
+    (card.description === null || typeof card.description === 'string') &&
+    typeof card.status === 'string'
+  );
 }

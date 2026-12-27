@@ -16,16 +16,6 @@ export class BadTicket extends Error {
   }
 }
 
-function bad(file: string, reason: string): never {
-  throw new BadTicket(file, reason);
-}
-const list = (file: string, value: string) => {
-  if (!value) return [];
-  const items = value.split(',').map((item) => item.trim());
-  if (items.some((item) => !item)) bad(file, 'bad list');
-  return items;
-};
-
 export function parseTicket(file: string, text: string): Ticket {
   const lines = text.replaceAll('\r\n', '\n').split('\n');
   const header = lines[0]?.match(/^# ([A-Za-z0-9-]+) (.*)$/) ?? bad(file, 'bad title');
@@ -35,24 +25,15 @@ export function parseTicket(file: string, text: string): Ticket {
   const start = lines[1] === '' ? 2 : 1;
   const divider = lines.indexOf('', start);
   if (divider < 0) bad(file, 'missing body');
-  const fields: Partial<Record<Key, string>> = {};
-  for (const line of lines.slice(start, divider)) {
-    const match = line.match(/^([A-Za-z]+): ?(.*)$/) ?? bad(file, 'bad key');
-    const found = match[1] ?? bad(file, 'bad key');
-    const value = match[2] ?? bad(file, 'bad value');
-    if (!keys.includes(found as Key)) bad(file, 'unknown key');
-    const key = found as Key;
-    if (fields[key] !== undefined) bad(file, `repeated ${key}`);
-    fields[key] = value;
-  }
-  const field = (key: Key) => fields[key] ?? bad(file, `missing ${key}`);
+  const fields = readFields(file, lines.slice(start, divider));
+  const field = (key: Key): string => fields[key] ?? bad(file, `missing ${key}`);
   const type = WORK_TYPES.find((workType) => workType === field('type')) ?? bad(file, 'bad type');
   const status =
     (['todo', 'ready', 'closed'] as const).find((value) => value === field('status')) ??
     bad(file, 'bad status');
   const requester = field('requester').trim();
   if (!requester) bad(file, 'bad requester');
-  const blockedBy = list(file, field('blockedBy'));
+  const blockedBy = readList(file, field('blockedBy'));
   if (blockedBy.includes(id)) bad(file, 'blocks itself');
   return {
     id,
@@ -65,6 +46,31 @@ export function parseTicket(file: string, text: string): Ticket {
     requester,
     status,
     blockedBy,
-    allowedPaths: list(file, field('paths')),
+    allowedPaths: readList(file, field('paths')),
   };
+}
+
+function bad(file: string, reason: string): never {
+  throw new BadTicket(file, reason);
+}
+
+function readFields(file: string, lines: string[]): Partial<Record<Key, string>> {
+  const fields: Partial<Record<Key, string>> = {};
+  for (const line of lines) {
+    const match = line.match(/^([A-Za-z]+): ?(.*)$/) ?? bad(file, 'bad key');
+    const found = match[1] ?? bad(file, 'bad key');
+    const value = match[2] ?? bad(file, 'bad value');
+    if (!keys.includes(found as Key)) bad(file, 'unknown key');
+    const key = found as Key;
+    if (fields[key] !== undefined) bad(file, `repeated ${key}`);
+    fields[key] = value;
+  }
+  return fields;
+}
+
+function readList(file: string, value: string): string[] {
+  if (!value) return [];
+  const items = value.split(',').map((item) => item.trim());
+  if (items.some((item) => !item)) bad(file, 'bad list');
+  return items;
 }

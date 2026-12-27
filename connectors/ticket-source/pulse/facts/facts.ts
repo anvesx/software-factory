@@ -1,5 +1,5 @@
 /** Reads the Facts list of a card, with every line that belongs to each fact. */
-export const FACTS = ['Ticket id', 'Kind of work', 'Blocked by', 'May change only'] as const;
+const FACTS = ['Ticket id', 'Kind of work', 'Blocked by', 'May change only'] as const;
 export type FactName = (typeof FACTS)[number];
 
 /** Facts for people. The factory knows them but does not read them. */
@@ -11,13 +11,6 @@ const FACT = new RegExp(
   `^(?:(?:[-*+]|\\d+[.)]) )?(?:\\*\\*|__)? ?(${[...FACTS, ...FOR_PEOPLE].join('|')}) ?(?:\\*\\*|__)? ?:(?:\\*\\*|__)?(.*)$`,
   'i',
 );
-
-function joined(value: string, line: string): string {
-  const item = line.replace(BULLET, '');
-  if (!value) return item;
-  const comma = BULLET.test(line) && !value.endsWith(',') ? ',' : '';
-  return `${value}${comma} ${item}`;
-}
 
 export type Facts = { values: Record<FactName, string[]>; stray: string[] };
 
@@ -45,4 +38,11 @@ export function factsIn(list: string): Facts {
     }
   }
   return { values, stray };
+}
+
+function joined(value: string, line: string): string {
+  const item = line.replace(BULLET, '');
+  if (!value) return item;
+  const comma = BULLET.test(line) && !value.endsWith(',') ? ',' : '';
+  return `${value}${comma} ${item}`;
 }

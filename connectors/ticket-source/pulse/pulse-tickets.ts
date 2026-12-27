@@ -4,9 +4,8 @@ import type { AssignmentFeed } from '#contracts/ports/work/assignments.ts';
 import type { Ticket, TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { assignedTo } from './assigned/assigned.ts';
 import { board } from './cards/board.ts';
-import { idOf } from './cards/card-id.ts';
 import type { People } from './cards/card-parts.ts';
-import { BadCard } from './cards/card-parts.ts';
+import { BadCard, idOf } from './cards/card-parts.ts';
 import type { Card } from './cards/cards.ts';
 import { findCard } from './cards/find-card.ts';
 import { parseCard } from './cards/parse-card.ts';
@@ -16,9 +15,7 @@ import { sendComment } from './comments/comment-file.ts';
 export { BadCard } from './cards/card-parts.ts';
 export { PulseFailed } from './client/api.ts';
 
-export type PulseOptions = { url: string; token: string; projectId: string; people: People };
-
-type Deps = PulseOptions & {
+type Deps = { url: string; token: string; projectId: string; people: People } & {
   now: () => number;
   log?: (line: string) => void;
   fetch?: typeof globalThis.fetch;
