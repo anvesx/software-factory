@@ -1,5 +1,6 @@
 /** Sends a checked model request to Vertex AI with the real Google token. */
 import type { Spending } from '#contracts/ports/spending.ts';
+import { freeCall, isFreeError } from './free-call.ts';
 import type { DoorLine } from './model-door.ts';
 import { reply } from './vertex-helpers.ts';
 
@@ -42,18 +43,6 @@ export async function forward(
     const free = isFreeError(error);
     return { answer: reply(502, 'Google could not be reached.'), free };
   }
-}
-
-function freeCall(response: Response): boolean {
-  return response.status < 200 || response.status >= 300;
-}
-
-function isFreeError(error: unknown): boolean {
-  if (error instanceof TypeError && error.message === 'fetch failed') {
-    const code = (error.cause as { code?: string })?.code;
-    return code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'EAI_AGAIN';
-  }
-  return false;
 }
 
 function googleHost(location: string): string {

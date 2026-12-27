@@ -28,7 +28,7 @@ test('a database from version 1 keeps its runs and gains the new tables', async 
   const applied = await pool.query('select name from migrations order by name');
   assert.deepEqual(
     applied.rows.map((row) => row.name),
-    ['001-runs.sql', '002-people.sql', '003-connections.sql'],
+    ['001-runs.sql', '002-people.sql', '003-connections.sql', '004-spending.sql'],
   );
   await Promise.all(pools.map((each) => each.end()));
 });

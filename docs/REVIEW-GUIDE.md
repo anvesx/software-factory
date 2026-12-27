@@ -58,9 +58,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 - [Move onto main](../steps/14-merge/move-onto-main.ts): it replays a change on a newer main and keeps its approval.
 - [The web server](../services/api): sign-in, sessions and the origin check.
 
-## Check one rule yourself
-
-Pick a row in the rule table. Then let a script break its code in many small ways: `node tools/mutate.ts <file>`. It names each break that no test noticed, and fails under 80%.
+**Check one rule yourself.** Pick a row in the rule table. Then let a script break its code in many small ways: `node tools/mutate.ts <file>`. It names each break that no test noticed, and fails under 80%.
 
 ## What was seen in a real run
 
