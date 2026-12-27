@@ -26,7 +26,7 @@ test('the whole plan is shown as a document, with a comment button on every sect
 
 test('a comment on a section and a comment on marked text are both kept', async (t) => {
   const factory = await browserFactory(t);
-  const { page, errors } = await openPlan(factory, (await factory.planned()).id);
+  const { page, leave } = await openPlan(factory, (await factory.planned()).id, 'plan-comments');
   await press(page, 'Comment on Tasks');
   await page.fill('#comment-text', 'Name the test too');
   await press(page, 'Add comment');
@@ -43,12 +43,12 @@ test('a comment on a section and a comment on marked text are both kept', async 
   await page.reload();
   await kept.getByText('Name the test too').waitFor();
   assert.match(await kept.innerText(), /approver@factory\.local/);
-  assert.deepEqual(errors, []);
+  await leave();
 });
 
 test('a question is answered on the page by itself', async (t) => {
   const factory = await browserFactory(t);
-  const { page, errors } = await openPlan(factory, (await factory.planned()).id);
+  const { page, leave } = await openPlan(factory, (await factory.planned()).id, 'plan-chat');
   await page.fill('#ask-text', 'Does anything else use greet?');
   await press(page, /^Ask$/);
   const chat = page.locator('#chat');
@@ -56,16 +56,16 @@ test('a question is answered on the page by itself', async (t) => {
   await chat.getByText('so nothing else breaks').waitFor();
   assert.equal(await chat.locator('strong').innerText(), 'greet');
   assert.equal(await page.inputValue('#ask-text'), '');
-  assert.deepEqual(errors, []);
+  await leave();
 });
 
 test('the approval moves the run on', async (t) => {
   const factory = await browserFactory(t);
   const run = await factory.planned();
-  const { page, errors } = await openPlan(factory, run.id);
+  const { page, leave } = await openPlan(factory, run.id, 'plan-approve');
   await press(page, 'Approve the plan');
   await factory.api.until(run.id, (now) => now.waitingFor !== 'plan-approval');
   await page.locator('#approve').waitFor({ state: 'hidden' });
   assert.match(await page.locator('#state').innerText(), /no longer waiting/i);
-  assert.deepEqual(errors, []);
+  await leave();
 });
