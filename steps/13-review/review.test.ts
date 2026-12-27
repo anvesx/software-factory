@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MemoryEvidence } from '#packages/test-kit/fakes.ts';
 import { CLEAN, scene } from './fixture.ts';
 import { reviewStep } from './review.ts';
 
@@ -49,4 +50,20 @@ test('a second run asks no agent and adds no comment', async () => {
   assert.deepEqual(await s.run(), first);
   assert.equal(s.agent.tasks.length, 1);
   assert.equal(s.comments.length, 1);
+});
+
+test('a review without the work it needs says which part is missing', async () => {
+  const s = await scene([CLEAN]);
+  for (const missing of ['patch', 'plan', 'pull-request'] as const) {
+    const evidence = new MemoryEvidence();
+    if (missing !== 'patch') await evidence.add('patch', s.patch);
+    if (missing === 'pull-request') {
+      await evidence.add('plan', { summary: 'Raise the total', steps: ['Edit'], paths: ['src'] });
+    }
+    const step = reviewStep({ ...s, reviewers: ['glm'] });
+    await assert.rejects(step({ ...s.context, evidence }), {
+      message: `Missing evidence: ${missing}`,
+    });
+  }
+  assert.equal(s.agent.tasks.length, 0);
 });
