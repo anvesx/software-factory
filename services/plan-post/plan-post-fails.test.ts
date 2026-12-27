@@ -50,3 +50,21 @@ test('a store that fails is logged and never thrown', async () => {
   await poster.tick();
   assert.match(logged[0] ?? '', /no database/);
 });
+
+test('evidence that cannot be read is logged and does not hold up another run', async () => {
+  const { poster, posted, planned, add, store, logged } = await rig();
+  await planned('first plan');
+  const other = await add('run-2', 'V1-901');
+  await planned('other plan', other);
+  const evidence = store.evidence.bind(store);
+  store.evidence = (run) => {
+    if (run.id === 'run-1') throw new Error('torn page');
+    return evidence(run);
+  };
+  await poster.tick();
+  assert.match(logged[0] ?? '', /V1-900.*torn page/);
+  assert.deepEqual(
+    posted.map(({ id }) => id),
+    ['V1-901'],
+  );
+});

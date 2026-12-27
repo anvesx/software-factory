@@ -15,8 +15,8 @@ export type PlanParts = {
 export function planText(parts: PlanParts): string {
   const lines: string[] = [];
   lines.push(`# Plan for ${parts.ticketId}: ${parts.title}`, '');
-  lines.push('## Goal', '', parts.goal, '');
-  lines.push('## Cause', '', parts.cause, '');
+  if (parts.goal) lines.push('## Goal', '', parts.goal, '');
+  if (parts.cause) lines.push('## Cause', '', parts.cause, '');
   lines.push('## What will change', '', parts.plan.summary, '');
   lines.push('## Steps', '');
   for (const [i, step] of parts.plan.steps.entries()) lines.push(`${i + 1}. ${step}`);

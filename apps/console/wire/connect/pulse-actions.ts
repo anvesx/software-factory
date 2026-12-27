@@ -10,7 +10,7 @@ export function pulseActions(page: Connecting): Actions {
 
   /** Runs one step of the open form. */
   const step = (work: (form: PulseForm) => Promise<void>) => () =>
-    void oneAtATime(wire, async () => {
+    void oneAtATime(page, async () => {
       if (state.form !== null) await work(state.form);
     });
 

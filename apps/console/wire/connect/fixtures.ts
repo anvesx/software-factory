@@ -39,6 +39,8 @@ export function connectPage(view = connections(), refusal?: Refusal, unread?: Re
   const asked: string[] = [];
   const sent: { path: string; body?: unknown }[] = [];
   const forms: { action: string; manifest: string }[] = [];
+  /** A test puts a slow server's wait here. */
+  const slow = { until: Promise.resolve() };
   const answers: Record<string, unknown> = {
     '/api/connections': view,
     '/api/connections/github/repos': REPOS,
@@ -48,6 +50,7 @@ export function connectPage(view = connections(), refusal?: Refusal, unread?: Re
   Object.assign(wire.api, {
     get: async (path: string) => {
       asked.push(path);
+      await slow.until;
       if (unread) throw unread;
       return answers[path];
     },
@@ -63,5 +66,5 @@ export function connectPage(view = connections(), refusal?: Refusal, unread?: Re
   };
   const actions = connectActions({ wire, state, redraw, postForm: (form) => forms.push(form) });
   const press = (name: string, arg = '') => actions[name]?.(arg);
-  return { state, boxes, asked, sent, forms, toasts, drawn, press };
+  return { state, boxes, asked, sent, forms, toasts, drawn, press, slow };
 }

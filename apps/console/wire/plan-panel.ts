@@ -6,14 +6,14 @@ import { safe } from './words.ts';
 const code = (piece: string): string =>
   piece.includes('\n') ? `<pre>${safe(piece)}</pre>` : `<code>${safe(piece)}</code>`;
 
-/** Every second piece between backticks is code. */
+/** Every second piece is what stood between two backticks. A lone backtick stays as it is. */
 const inline = (text: string): string =>
   text
-    .split('`')
+    .split(/`([^`]+)`/)
     .map((piece, i) => (i % 2 === 1 ? code(piece) : safe(piece)))
     .join('');
 
-const para = (text: string): string => `<p>${inline(text)}</p>`;
+const para = (text: string): string => (text ? `<p>${inline(text)}</p>` : '');
 
 const list = (items: readonly string[]): string =>
   `<ol class="steps">${items.map((s) => `<li><span>${inline(s)}</span></li>`).join('')}</ol>`;

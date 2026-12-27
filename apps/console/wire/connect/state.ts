@@ -24,11 +24,13 @@ export type ConnectState = {
   /** The service whose "Disconnect?" question is open. */
   asking: Service | null;
   tested: Record<Service, TestView | null>;
+  /** Changes when a button starts and when it ends, so that a slower reading knows it is old. */
+  changes: number;
   /** Only an admin may create the GitHub App. */
   admin: boolean;
 };
 
 export const notConnectedYet = (): ConnectState => ({
-  ...{ view: null, form: null, repos: null, asking: null, admin: false },
+  ...{ view: null, form: null, repos: null, asking: null, admin: false, changes: 0 },
   tested: { pulse: null, github: null },
 });

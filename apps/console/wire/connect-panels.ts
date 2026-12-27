@@ -1,13 +1,12 @@
 /** Shows the real Pulse and GitHub connections in the Tracker and Code host panels. */
 import { connectActions } from './connect/connect-actions.ts';
-import { readConnections } from './connect/connecting.ts';
+import { readUnlessPressed } from './connect/connecting.ts';
 import { lookAgain } from './connect/look-again.ts';
 import { connectPanel } from './connect/panel.ts';
 import { postForm } from './connect/post-form.ts';
 import { type ConnectState, notConnectedYet, type Service } from './connect/state.ts';
 import { type AccountsApp, drawn, either, whenOpened } from './design-panels.ts';
 import type { Wire } from './page.ts';
-import { showRefusal } from './refusal.ts';
 import { signInPanel } from './sign-in-panel.ts';
 import { showSystem } from './systems.ts';
 
@@ -38,10 +37,10 @@ export function installConnections(wire: Wire, app: AccountsApp): () => Promise<
   whenOpened(app, (id) => id in SERVICE_OF, ours.connections);
 
   const firstRead = async () => {
-    await readConnections({ wire, state, redraw });
+    await readUnlessPressed({ wire, state, redraw });
     if (state.view?.pickRepo && !app.S.panel) openCodeHost(app);
   };
-  firstRead().catch((error: unknown) => showRefusal(wire, error));
+  void firstRead();
 
   const isOpen = () => {
     const open = app.S.panel as { kind?: string; id?: string } | null;

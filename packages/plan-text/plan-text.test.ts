@@ -64,8 +64,15 @@ test('waves', () => {});
 });
 
 test('leaves out a part that has nothing in it', () => {
-  const text = planText({ ...PARTS, outOfScope: [], visible: [], hiddenCount: 0 });
-  assert.doesNotMatch(text, /Out of scope|Tests that must pass|hidden/);
+  const text = planText({
+    ...PARTS,
+    goal: '',
+    cause: '',
+    outOfScope: [],
+    visible: [],
+    hiddenCount: 0,
+  });
+  assert.doesNotMatch(text, /Goal|Cause|Out of scope|Tests that must pass|hidden/);
   assert.match(text, /- `index\.mjs`\n$/);
 });
 

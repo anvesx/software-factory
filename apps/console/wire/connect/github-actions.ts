@@ -26,7 +26,7 @@ export function githubActions(page: Parts): Record<string, (arg: string) => void
   };
 
   return {
-    cgithub: () => void oneAtATime(wire, connectRepo),
-    capp: () => void oneAtATime(wire, createApp),
+    cgithub: () => void oneAtATime(page, connectRepo),
+    capp: () => void oneAtATime(page, createApp),
   };
 }

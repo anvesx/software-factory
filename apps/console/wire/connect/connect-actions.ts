@@ -1,7 +1,6 @@
 /** Every button of the two connection panels, by the name the page calls it with. */
 import type { AppForm, TestView } from '#contracts/api/connections.ts';
-import { showRefusal } from '../refusal.ts';
-import { type Connecting, oneAtATime, readConnections } from './connecting.ts';
+import { type Connecting, oneAtATime, readConnections, readUnlessPressed } from './connecting.ts';
 import { githubActions } from './github-actions.ts';
 import { pulseActions } from './pulse-actions.ts';
 import type { Service } from './state.ts';
@@ -10,8 +9,6 @@ type Parts = Connecting & { postForm: (form: AppForm) => void };
 
 export function connectActions(page: Parts): Record<string, (arg: string) => void> {
   const { wire, state, redraw } = page;
-
-  const read = () => readConnections(page).catch((error: unknown) => showRefusal(wire, error));
 
   const ask = (service: Service | null) => {
     state.asking = service;
@@ -34,11 +31,11 @@ export function connectActions(page: Parts): Record<string, (arg: string) => voi
   return {
     ...pulseActions(page),
     ...githubActions(page),
-    connections: () => void read(),
-    ctest: whenService((service) => void oneAtATime(wire, () => testNow(service))),
+    connections: () => void readUnlessPressed(page),
+    ctest: whenService((service) => void oneAtATime(page, () => testNow(service))),
     cdis: whenService(ask),
     cdisno: () => ask(null),
-    cdisyes: whenService((service) => void oneAtATime(wire, () => disconnect(service))),
+    cdisyes: whenService((service) => void oneAtATime(page, () => disconnect(service))),
   };
 }
 

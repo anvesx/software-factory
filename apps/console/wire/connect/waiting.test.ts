@@ -43,3 +43,36 @@ test('a second click does not send twice', async () => {
   await settled();
   assert.equal(page.sent.length, 1);
 });
+
+/** The repo picker is open, and a second reading is still on its way. */
+async function readingAgain() {
+  const page = connectPage(connections({ pickRepo: true }));
+  page.press('connections');
+  await settled();
+  page.asked.length = 0;
+  const answer = Promise.withResolvers<void>();
+  page.slow.until = answer.promise;
+  page.press('connections');
+  page.boxes['github-repo'] = { value: '7:42' };
+  page.press('cgithub');
+  page.slow.until = Promise.resolve();
+  await settled();
+  return { page, answer };
+}
+
+test('a reading overtaken by a button asks for no repos and draws nothing', async () => {
+  const { page, answer } = await readingAgain();
+  const read = ['/api/connections', '/api/connections', '/api/connections/github/repos'];
+  assert.deepEqual(page.asked, read);
+  const { times } = page.drawn;
+  answer.resolve();
+  await settled();
+  assert.deepEqual([page.asked, page.drawn.times], [read, times]);
+});
+
+test('a reading overtaken by a button fails in silence', async () => {
+  const { page, answer } = await readingAgain();
+  answer.reject(new Refusal(500, 'Something went wrong.'));
+  await settled();
+  assert.equal(page.toasts.length, 0);
+});

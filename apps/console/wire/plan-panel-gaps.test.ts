@@ -1,0 +1,32 @@
+/** The plan panel when the plan has a part missing or a stray mark in it. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { RunDetail } from '#contracts/api/console.ts';
+import type { AccountsApp } from './design-panels.ts';
+import { fakeWire } from './fake-wire.ts';
+import { unguard } from './guard.ts';
+import { installPlanPanel } from './plan-panel.ts';
+import { toConsoleRuns } from './runs.ts';
+import { detail, stages } from './sample.ts';
+
+function bodyFor(over: Partial<RunDetail>): string {
+  const { wire } = fakeWire();
+  const run = detail(over);
+  const app = wire.app as unknown as AccountsApp;
+  app.DB.runs = toConsoleRuns([run], run, stages);
+  app.panels = {};
+  installPlanPanel(app);
+  return unguard(app.panels.plan?.({ kind: 'plan' })?.body ?? '');
+}
+
+test('a backtick without a partner is shown as it is', () => {
+  const body = bodyFor({ plan: { summary: 'Use `a` and `b', steps: [], paths: [] } });
+  assert.ok(body.includes('Use <code>a</code> and `b'), body);
+});
+
+test('a goal or cause with no words gets no heading', () => {
+  const plan = { summary: 'Sum it up', steps: [], paths: [] };
+  const body = bodyFor({ plan, background: { goal: '', outOfScope: [], cause: '' } });
+  assert.doesNotMatch(body, /Goal|Cause/);
+  assert.match(body, /What will change/);
+});

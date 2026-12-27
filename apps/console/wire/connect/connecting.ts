@@ -11,25 +11,43 @@ export type Connecting = {
 };
 
 /** Reads the connections, and the repos of someone who just signed in at GitHub. */
-export async function readConnections({ wire, state, redraw }: Connecting): Promise<void> {
+export async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
+  const { wire, state, redraw } = page;
   const view = await wire.api.get<ConnectionsView>('/api/connections');
+  // Connecting a repo uses up the sign-in, so an old answer must not ask for repos.
+  if (isOld()) return;
   const repos = view.pickRepo
     ? await wire.api.get<ReposView>('/api/connections/github/repos')
     : null;
+  if (isOld()) return;
   Object.assign(state, { view, repos });
   redraw();
 }
 
+/** Reads when a panel opens. A button pressed meanwhile knows better, so this reading then stops. */
+export async function readUnlessPressed(page: Connecting): Promise<void> {
+  const before = page.state.changes;
+  const isOld = () => page.state.changes !== before;
+  try {
+    await readConnections(page, isOld);
+  } catch (error) {
+    if (!isOld()) showRefusal(page.wire, error);
+  }
+}
+
 /** Runs the work of one button. A second click waits, and a refusal is shown. */
-export async function oneAtATime(wire: Wire, work: () => Promise<void>): Promise<void> {
+export async function oneAtATime(page: Connecting, work: () => Promise<void>): Promise<void> {
+  const { wire, state } = page;
   if (wire.busy) return;
   wire.busy = true;
+  state.changes += 1;
   try {
     await work();
   } catch (error) {
     showRefusal(wire, error);
   } finally {
     wire.busy = false;
+    state.changes += 1;
   }
 }
 
