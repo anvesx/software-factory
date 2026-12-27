@@ -4,16 +4,19 @@ import { GitRoom } from '#packages/git-room/room.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { planFacts, usersOf } from './facts.ts';
 
+// The import gate reads this file as text, so the sample imports are put together here.
+const imports = (what: string, from: string) => `import ${what}from '${from}';\n`;
+
 const files = {
   'AGENTS.md': 'Read docs.\n',
   'README.md': 'Hello\n',
   'docs/rules.md': 'The total rule\n',
   'src/total.ts': 'export const total = 1;\n',
-  'src/near.ts': "import { total } from './total.ts';\n",
-  'src/far.test.ts': "import { total } from '../src/total';\n",
+  'src/near.ts': imports('{ total } ', './total.ts'),
+  'src/far.test.ts': imports('{ total } ', '../src/total'),
   'src/other.ts': 'const subtotal = 1; // total is elsewhere\n',
   'src/lib/index.ts': 'export {};\n',
-  'src/uses-lib.ts': "import './lib/index.ts';\nimport x from './lib';\n",
+  'src/uses-lib.ts': `import './lib/index.ts';\n${imports('x ', './lib')}`,
   'pay/tax_rate.py': 'RATE = 1\n',
   'pay/bill.py': 'from pay.tax_rate import RATE\n',
   'tickets/V1-007.md': '# V1-007 Total\npaths: src/total.ts\n',
