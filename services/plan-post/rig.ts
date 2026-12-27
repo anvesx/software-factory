@@ -47,6 +47,7 @@ export async function rig(over: { waitingFor?: 'merge-approval' } = {}) {
   const again = () =>
     planPoster({
       ...{ store, customerId: run.customerId, tickets: async () => tickets },
+      pageOf: (each) => `http://factory.test/plan.html?run=${each.id}`,
       ...{ now: () => clock.now, log: (line: string) => logged.push(line) },
     });
   return { store, posted, logged, broken, clock, add, run, planned, again, poster: again() };

@@ -10,7 +10,7 @@ test('puts a waiting plan on its ticket as a file', async () => {
   assert.equal(posted.length, 1);
   assert.equal(posted[0]?.id, 'V1-900');
   assert.equal(posted[0]?.author, 'factory');
-  assert.match(posted[0]?.text ?? '', /plan is ready.*V1-900-plan\.md.*approval/s);
+  assert.match(posted[0]?.text ?? '', /plan is ready.*approval.*V1-900-plan\.md/s);
   assert.equal(posted[0]?.file?.name, 'V1-900-plan.md');
   assert.match(posted[0]?.file?.text ?? '', /^# Plan for V1-900: .*first plan/s);
   assert.equal((await store.evidence(run).all('plan-posted')).length, 1);
@@ -56,4 +56,12 @@ test('leaves a run alone that does not wait for this approval', async () => {
   await planned('first plan');
   await poster.tick();
   assert.equal(posted.length, 0);
+});
+
+test('links to the page where the plan can be read, discussed and approved', async () => {
+  const { planned, poster, posted } = await rig();
+  await planned('Say hello');
+  await poster.tick();
+  assert.match(posted[0]?.text ?? '', /http:\/\/factory\.test\/plan\.html\?run=run-1(\s|$)/);
+  assert.equal(posted[0]?.file?.name, 'V1-900-plan.md');
 });

@@ -10,6 +10,8 @@ type Parts = {
   store: RunStore;
   customerId: string;
   tickets: (run: { ownerId: string | null }) => Promise<TicketSource>;
+  /** The address of the page where people read, discuss and approve this run's plan. */
+  pageOf: (run: Run) => string;
   now: () => number;
   log: (line: string) => void;
 };
@@ -17,7 +19,7 @@ type Parts = {
 const RETRY_MS = 60_000;
 
 export function planPoster(parts: Parts) {
-  const { store, customerId, tickets, now, log } = parts;
+  const { store, customerId, tickets, pageOf, now, log } = parts;
   const retryAt = new Map<string, number>();
   let current: Promise<void> | null = null;
 
@@ -56,7 +58,9 @@ export function planPoster(parts: Parts) {
     const source = await tickets(run);
     const { title } = await source.get(run.ticketId);
     const name = `${run.ticketId}-plan.md`;
-    const says = `The plan is ready. Read it in the attached file, ${name}. It waits for a person's approval.`;
+    const says = `The plan is ready. Read it, comment on it and approve it here: ${pageOf(run)}
+
+It waits for a person's approval. The same plan is in the attached file, ${name}.`;
     const text = await planFile(run.ticketId, title, evidence);
     await source.comment(run.ticketId, 'factory', says, { name, text });
     await evidence.add('plan-posted', { planHash: hash });
