@@ -4,13 +4,27 @@ import { test } from 'node:test';
 import { answer, file, setup, visibleAnswer } from '../fixtures.ts';
 
 // Today's total(0.1, 0.2) is not rounded, so `0.3` fails and the plain sum passes.
-const fails = (path = 'src/a.test.mjs') => file(path, 'rounds', '0.3');
-const passes = (path = 'src/b.test.mjs', name = 'adds') => file(path, name, '0.1 + 0.2');
-const both = (other: { path: string; content: string }) =>
-  answer(['rounds', 'adds'], [fails(), other]);
-const allPass = (first: string, second: string) =>
-  answer(['adds', 'sums'], [passes(first), passes(second, 'sums')]);
 const REFUSED = /At least one test must fail on today’s code\. Got adds: passed, sums: passed$/;
+
+function both(other: { path: string; content: string }) {
+  return answer(['rounds', 'adds'], [fails(), other]);
+}
+
+function fails(path = 'src/a.test.mjs') {
+  return file(path, 'rounds', '0.3');
+}
+
+function allPass(first: string, second: string) {
+  return answer(['adds', 'sums'], [passes(first), passes(second, 'sums')]);
+}
+
+function passes(path = 'src/b.test.mjs', name = 'adds') {
+  return file(path, name, '0.1 + 0.2');
+}
+
+function thrice(value: string) {
+  return reasonOf([value, value, value]);
+}
 
 async function reasonOf(answers: string[]) {
   const made = await setup(answers);
@@ -18,7 +32,6 @@ async function reasonOf(answers: string[]) {
   assert.equal(await made.context.evidence.latest('visible-tests'), null);
   return result.kind === 'failed' ? result.reason : result.kind;
 }
-const thrice = (value: string) => reasonOf([value, value, value]);
 
 test('a failing test and a passing one are accepted in both sets', async () => {
   const hidden = answer(

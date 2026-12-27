@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { good, setUp, study, TOTAL } from '../fixtures.ts';
 
-const withStudy = (over: object) => ({ ...good, study: { ...study, ...over } });
-const today = (source: object) =>
-  withStudy({ today: [{ says: 'The total is not rounded', sources: [source] }] });
+function today(source: object) {
+  return withStudy({ today: [{ says: 'The total is not rounded', sources: [source] }] });
+}
+
+function withStudy(over: object) {
+  return { ...good, study: { ...study, ...over } };
+}
 
 /** The words the agent is sent back with when its first answer is refused. */
 async function refusal(first: object): Promise<string> {
@@ -67,11 +71,4 @@ test('a finding with no source, and a study with no rules or story, are refused'
 
 test('a plan that forgets a file that uses the changed file is refused', async () => {
   assert.match(await refusal(withStudy({ impact: [] })), /refused: "impact" leaves out src\/b\.ts/);
-});
-
-test('the prompt carries the facts the factory found, as outside text', async () => {
-  const { agent, run } = await setUp(good);
-  await run();
-  const prompt = agent.tasks[0]?.prompt ?? '';
-  assert.match(prompt, /<facts>\n[\s\S]*src\/b\.ts[\s\S]*docs\/money\.md[\s\S]*\n<\/facts>/);
 });

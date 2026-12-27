@@ -3,7 +3,7 @@ import type { PlanStudy } from '#contracts/handoff/plan-study.ts';
 import { isInsideAny } from '#packages/change-rules/inside.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
 import { checkFindings } from '../checks/check-sources.ts';
-import { usersOf } from './facts.ts';
+import { usersOf } from './users.ts';
 
 export async function checkStudy(
   room: GitRoom,

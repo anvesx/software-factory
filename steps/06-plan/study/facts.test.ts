@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GitRoom } from '#packages/git-room/room.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
-import { planFacts, usersOf } from './facts.ts';
+import { planFacts } from './facts.ts';
+import { usersOf } from './users.ts';
 
 // The import gate reads this file as text, so the sample imports are put together here.
 const imports = (what: string, from: string) => `import ${what}from '${from}';\n`;
