@@ -1,6 +1,7 @@
 /** Tests for run execution and caching. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { sampleRepo } from '#packages/test-kit/samples.ts';
 import { connected } from './sample-connections.ts';
 import { rig } from './worlds-rig.ts';
 
@@ -9,7 +10,7 @@ test('a run gets the tickets, the prepared repo and the code host of its owner',
   const { tickets, repo, codeHost } = await worlds.full('ana');
   const address = 'https://x-access-token:login-7-shop@github.com/ana/shop.git';
   assert.equal(codeHost.remoteUrl, address);
-  assert.deepEqual(repo, { name: 'ana/shop', remoteUrl: address });
+  assert.deepEqual(repo, sampleRepo({ name: 'ana/shop', remoteUrl: address }));
   assert.deepEqual(prepared, [{ name: 'ana/shop', remoteUrl: address, packageJson: '{}' }]);
   assert.equal((await tickets.list()).length, 2);
 });

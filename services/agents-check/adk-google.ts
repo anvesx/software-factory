@@ -1,13 +1,13 @@
 /** Test set-up: a stand-in for Google's model service behind the real model door. */
 import { once } from 'node:events';
+import type { Server } from 'node:http';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { memorySpending } from '#services/model-door/cap/spending-rig.ts';
 import { startModelDoor } from '#services/model-door/model-door.ts';
 
 export type Part = Record<string, unknown>;
-export type Asked = { url: string; headers: Record<string, unknown>; body: string };
+type Asked = { url: string; headers: Record<string, unknown>; body: string };
 
 /** `reply` gets the number of tool results the model has seen so far. */
 export async function startGoogle(
@@ -32,11 +32,11 @@ export async function startGoogle(
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const base = `http://127.0.0.1:${serverPort(server)}`;
   const door = await startModelDoor({
     allowedHosts: [],
     port: 0,
-    log: () => {},
+    log: () => undefined,
     google: {
       project: 'test-project',
       location: 'global',
@@ -50,4 +50,11 @@ export async function startGoogle(
     server.close();
   });
   return { doorPort: door.port, asked };
+}
+
+function serverPort(server: Server): number {
+  const address = server.address();
+  if (!address || typeof address === 'string')
+    throw new Error('Google test server has no TCP port');
+  return address.port;
 }
