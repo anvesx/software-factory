@@ -1,3 +1,5 @@
+/** A stand-in page and server, so the wire can be tested without a browser. */
+import type { RunDetail } from '#contracts/api/console.ts';
 import type { Refusal } from './accounts/api.ts';
 import type { App, Wire } from './page.ts';
 import { toConsoleRuns } from './runs/runs.ts';
@@ -9,21 +11,25 @@ export function fakeWire(refusal?: Refusal) {
   const toasts: string[] = [];
   // One run for the list and its detail, so a test that changes it changes both.
   const run = detail({ planHash: 'plan-1', patchId: 'patch-1' });
+  const { app, S, right, bar } = fakePage(run, toasts);
+  const api = fakeServer(run, sent, refusal);
+  const wire = {
+    ...{ app: app as unknown as App, api, stages, me: null, signInAs: [], tickets: [] },
+    ...{ busy: false, refresh: async () => undefined },
+  } as unknown as Wire;
+  return { wire, sent, toasts, run, right, bar, S };
+}
+
+function fakePage(run: RunDetail, toasts: string[]) {
   const S = {
-    sel: '',
-    auth: 'in',
-    feed: 'ok',
-    route: 'live',
-    note: 'open',
-    confirm: 'stop',
-    draft: '',
+    ...{ sel: '', auth: 'in', feed: 'ok', route: 'live' },
+    ...{ note: 'open', confirm: 'stop', draft: '' },
   };
-  const runs = toConsoleRuns([run], run, stages);
   const right = { _sig: 'drawn' };
   const bar = { value: '' };
   const app = {
     S,
-    DB: { runs },
+    DB: { runs: toConsoleRuns([run], run, stages) },
     DO: {},
     routes: {},
     $: (id: string) => (id === 'cin' ? bar : right),
@@ -35,7 +41,11 @@ export function fakeWire(refusal?: Refusal) {
     },
     paint: () => undefined,
   };
-  const api = {
+  return { app, S, right, bar };
+}
+
+function fakeServer(run: RunDetail, sent: { path: string; body?: unknown }[], refusal?: Refusal) {
+  return {
     get: async (path: string) => {
       if (refusal) throw refusal;
       if (path === '/api/runs') return [run];
@@ -46,11 +56,6 @@ export function fakeWire(refusal?: Refusal) {
       if (refusal) throw refusal;
     },
   };
-  const wire = {
-    ...{ app: app as unknown as App, api, stages, me: null, signInAs: [], tickets: [] },
-    ...{ busy: false, refresh: async () => undefined },
-  } as unknown as Wire;
-  return { wire, sent, toasts, run, right, bar, S };
 }
 
 /** Lets everything already promised finish. */

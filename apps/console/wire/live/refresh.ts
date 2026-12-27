@@ -1,3 +1,4 @@
+/** Reads the runs and tickets again and puts the answer on the page. */
 import type { RunDetail, RunSummary } from '#contracts/api/console.ts';
 import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { Refusal } from '../accounts/api.ts';
@@ -5,8 +6,38 @@ import { showRefusal } from '../accounts/refusal.ts';
 import type { Wire } from '../page.ts';
 import { toConsoleRuns } from '../runs/runs.ts';
 
-function newest(runs: RunSummary[]): RunSummary | undefined {
-  return [...runs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+/** One question to the server at a time. A call made while one is running gets a fresh answer. */
+export function makeRefresh(wire: Wire): () => Promise<void> {
+  let running: Promise<void> | null = null;
+  let again = false;
+  const loop = async () => {
+    try {
+      do {
+        again = false;
+        await readAndReport(wire);
+      } while (again);
+    } finally {
+      running = null;
+    }
+  };
+  return async () => {
+    if (wire.app.S.auth !== 'in') return;
+    again = running !== null;
+    running ??= loop();
+    return running;
+  };
+}
+
+async function readAndReport(wire: Wire): Promise<void> {
+  try {
+    await read(wire);
+    wire.app.S.feed = 'ok';
+  } catch (error) {
+    const lost = error instanceof Refusal && (error.status === 0 || error.status >= 500);
+    // A refusal is an answer too, so the connection is only lost when there was none.
+    wire.app.S.feed = lost ? 'lost' : 'ok';
+    if (!lost) showRefusal(wire, error);
+  }
 }
 
 /** Asks the server for the lists, then for everything about the selected run. */
@@ -30,35 +61,6 @@ async function read(wire: Wire): Promise<void> {
   if (before !== chosen?.summary.version) (app.$('right') as { _sig?: string })._sig = '';
 }
 
-/** One question to the server at a time. A call made while one is running gets a fresh answer. */
-export function makeRefresh(wire: Wire): () => Promise<void> {
-  let running: Promise<void> | null = null;
-  let again = false;
-  const once = async () => {
-    try {
-      await read(wire);
-      wire.app.S.feed = 'ok';
-    } catch (error) {
-      const lost = error instanceof Refusal && (error.status === 0 || error.status >= 500);
-      // A refusal is an answer too, so the connection is only lost when there was none.
-      wire.app.S.feed = lost ? 'lost' : 'ok';
-      if (!lost) showRefusal(wire, error);
-    }
-  };
-  const loop = async () => {
-    try {
-      do {
-        again = false;
-        await once();
-      } while (again);
-    } finally {
-      running = null;
-    }
-  };
-  return async () => {
-    if (wire.app.S.auth !== 'in') return;
-    again = running !== null;
-    running ??= loop();
-    return running;
-  };
+function newest(runs: RunSummary[]): RunSummary | undefined {
+  return [...runs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 }

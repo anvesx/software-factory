@@ -4,7 +4,7 @@ import { factsOf } from '../runs/facts.ts';
 import { honest } from '../words/words.ts';
 
 /** The command window's answer, in the shape `panels.js` builds it. */
-const answered = (title: string, num: string, cap: string, rows: string[][], foot: string[][]) => {
+const answered = (title: string, [num, cap]: string[], rows: string[][], foot: string[][]) => {
   const list = rows.map(
     ([k, v, tag]) =>
       `<li class="ice"><small>${k}</small><span>${v}</span><small>${tag}</small></li>`,
@@ -26,8 +26,7 @@ const facts = factsOf(undefined, []);
 
 const whatChanged = answered(
   'What V1-900 changed',
-  '3',
-  'files on no branch yet',
+  ['3', 'files on no branch yet'],
   [
     ['Edited', 'no file changed yet', ''],
     ['Edited', 'no file changed yet', ''],
@@ -50,8 +49,7 @@ test('what changed lists every file in the diff, and only those', () => {
 test('taking over says no once, with nothing beside it that says yes', () => {
   const window = answered(
     'Take over the sandbox',
-    'Yes',
-    'your role may do this',
+    ['Yes', 'your role may do this'],
     [['You', 'Owner', 'allowed']],
     [
       ['Needs', 'Approver'],
@@ -70,7 +68,7 @@ test('the systems window counts nothing it was not told', () => {
     ['Needed', '0'],
     ['Optional', '7'],
   ];
-  const said = words(honest(answered('Connected systems', '0', 'of 7 systems', [], foot), facts));
+  const said = words(honest(answered('Connected systems', ['0', 'of 7 systems'], [], foot), facts));
   assert.match(said, /Needed not reported Optional not reported/);
 });
 

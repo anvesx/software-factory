@@ -9,9 +9,11 @@ const PLAIN: Record<string, string> = {
 
 const ROLE_CHANGE = /^role to (\w+)$/;
 
+export function eventWords(note: string): string {
+  return note.split(', ').map(plainChange).join(', ');
+}
+
 function plainChange(change: string): string {
   const role = ROLE_CHANGE.exec(change)?.[1];
   return role ? `Role set to ${roleName(role)}` : (PLAIN[change] ?? change);
 }
-
-export const eventWords = (note: string): string => note.split(', ').map(plainChange).join(', ');

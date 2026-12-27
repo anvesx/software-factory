@@ -1,3 +1,4 @@
+/** The wording rules whose honest version depends on the selected run. */
 import type { Facts } from '../runs/facts.ts';
 import type { Rule } from '../words/rule.ts';
 import { count, safe } from '../words/rule.ts';
@@ -14,12 +15,13 @@ function checkList(facts: Facts): string {
   return `<ol class="steps">${rows.join('') || '<li>No check has run yet</li>'}</ol>`;
 }
 
+const passed = (facts: Facts) => facts.checks.filter((check) => check.passed).length;
+
 const editedFiles = (facts: Facts) =>
   facts.changed
     .map((file) => `<li class="ice"><small>Changed</small><span>${safe(file)}</span></li>`)
     .join('');
 
-const passed = (facts: Facts) => facts.checks.filter((check) => check.passed).length;
 const inRow = (facts: Facts, row: string) =>
   facts.failedIds.some((id) => row.includes(`data-do="sel:${id}"`));
 

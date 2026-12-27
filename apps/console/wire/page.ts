@@ -1,9 +1,9 @@
+/** The parts of the design's own scripts that the wire touches, named the way they name them. */
 import type { Me } from '#contracts/api/console.ts';
 import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import type { Api } from './accounts/api.ts';
 import type { ConsoleRun, Stages } from './words/types.ts';
 
-/** The parts of the design's own scripts that the wire touches, named the way they name them. */
 export type Handler = (arg: string, element?: HTMLElement) => void;
 export type Command = {
   icon: string;
@@ -28,7 +28,7 @@ export type Route = {
 };
 
 /** What is on screen now. `sel` is the selected run's shown id. */
-export type PageState = {
+type PageState = {
   t: number;
   speed: number;
   route: string;

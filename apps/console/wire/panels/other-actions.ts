@@ -1,3 +1,4 @@
+/** The buttons that are not about one run or one account, and the words typed as an answer. */
 import { showRefusal, signedOut } from '../accounts/refusal.ts';
 import type { Handler, Wire } from '../page.ts';
 import { send } from '../runs/run-actions.ts';
@@ -56,14 +57,6 @@ export function pageActions(
   };
 }
 
-/** The page empties the bar before it sends, so words that did not go out are put back. */
-export function putBack({ app }: Wire, text: string): void {
-  const bar = app.$('cin') as HTMLInputElement;
-  if (bar.value) return;
-  bar.value = text;
-  app.S.draft = text;
-}
-
 /** What is typed in the bar below goes to the factory only when it has asked a question. */
 export async function answer(wire: Wire, text: string): Promise<void> {
   const run = wire.app.cur();
@@ -75,4 +68,12 @@ export async function answer(wire: Wire, text: string): Promise<void> {
   const path = `/api/runs/${run.serverId}/answer`;
   const sent = await send(wire, { path, body: { text }, done: `${run.id} has your answer.` });
   if (!sent) putBack(wire, text);
+}
+
+/** The page empties the bar before it sends, so words that did not go out are put back. */
+export function putBack({ app }: Wire, text: string): void {
+  const bar = app.$('cin') as HTMLInputElement;
+  if (bar.value) return;
+  bar.value = text;
+  app.S.draft = text;
 }

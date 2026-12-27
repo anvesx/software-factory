@@ -1,3 +1,4 @@
+/** Says what each stage of a run really does. */
 import type { StageInfo, Stages } from './types.ts';
 
 type Words = Partial<Pick<StageInfo, 'agents' | 'does' | 'done'>>;

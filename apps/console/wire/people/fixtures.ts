@@ -8,12 +8,6 @@ import { noPeopleYet } from './state.ts';
 
 type Person = PeopleView['people'][number];
 
-export const person = (changes: Partial<Person> = {}): Person => ({
-  ...{ id: 'u-ana', email: 'ana@example.com', name: 'Ana Rao', role: 'approver', active: true },
-  ...{ createdAt: '2026-12-01T12:00:00.000Z', lastSignInAt: '2026-12-24T12:00:00.000Z' },
-  ...{ you: false, ...changes },
-});
-
 export const EVENT: PersonEvent = {
   ...{ at: '2026-12-20T12:00:00.000Z', by: 'boss@example.com', note: 'role set to approver' },
 };
@@ -40,4 +34,12 @@ export function peoplePage(refusal?: Refusal) {
   const actions = peopleActions({ wire, state, redraw });
   const press = (name: string, arg = '') => actions[name]?.(arg);
   return { state, typed, asked, sent, toasts, drawn, press, actions };
+}
+
+export function person(changes: Partial<Person> = {}): Person {
+  return {
+    ...{ id: 'u-ana', email: 'ana@example.com', name: 'Ana Rao', role: 'approver', active: true },
+    ...{ createdAt: '2026-12-01T12:00:00.000Z', lastSignInAt: '2026-12-24T12:00:00.000Z' },
+    ...{ you: false, ...changes },
+  };
 }

@@ -5,6 +5,15 @@ import { htmlEscape } from '../../words/escape.ts';
 /** The two places of a side panel that a connection fills. */
 export type Part = { body: string; foot: string };
 
+export function lastTest(tested: TestView | null): string {
+  if (tested === null) return '';
+  const pill = tested.ok
+    ? '<span class="pill ice">Works</span>'
+    : '<span class="pill ember">Failed</span>';
+  const more = tested.note === 'ok' ? '' : words(tested.note);
+  return section('Last test', pill + more);
+}
+
 export const words = (text: string): string => `<p class="txt">${htmlEscape(text)}</p>`;
 
 export const section = (title: string, body: string): string =>
@@ -29,12 +38,3 @@ export const choice = (id: string, label: string, options: readonly Choice[]): s
     .map(({ id, name }) => `<option value="${htmlEscape(id)}">${htmlEscape(name)}</option>`)
     .join('') +
   '</select>';
-
-export function lastTest(tested: TestView | null): string {
-  if (tested === null) return '';
-  const pill = tested.ok
-    ? '<span class="pill ice">Works</span>'
-    : '<span class="pill ember">Failed</span>';
-  const more = tested.note === 'ok' ? '' : words(tested.note);
-  return section('Last test', pill + more);
-}

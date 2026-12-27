@@ -1,3 +1,4 @@
+/** The wording rules for things the server does not report. */
 import type { Rule } from '../words/rule.ts';
 import { after, timelessChip } from './rules-time.ts';
 
