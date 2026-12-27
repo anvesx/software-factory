@@ -3,6 +3,7 @@ import type { GitHubAccount } from '#contracts/ports/github-account.ts';
 import { repoTokens } from './repo-token.ts';
 import { repos } from './repos.ts';
 import { createApp, finishSignIn, signInUrl } from './sign-in.ts';
+import { whoIs } from './who-is.ts';
 
 export type GitHubAccountOptions = {
   now: () => Date;
@@ -23,6 +24,7 @@ export function gitHubAccount({
     createApp: (code) => createApp(api, code),
     signInUrl: (app, attempt) => signInUrl(webUrl, app, attempt),
     finishSignIn: (app, answer) => finishSignIn(web, app, answer, now()),
+    whoIs: (grant) => whoIs(api, grant),
     repos: (grant) => repos(api, grant),
     installUrl: (app, state) =>
       `${webUrl}/apps/${app.slug}/installations/new?state=${encodeURIComponent(state)}`,

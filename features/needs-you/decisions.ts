@@ -15,6 +15,7 @@ export type Decision = {
   email: string;
   value: unknown;
   text: unknown;
+  from?: 'GitHub';
 };
 
 function mustWait(run: Run, waitingFor: WaitingFor): void {
@@ -61,7 +62,7 @@ export async function approveMerge(deps: Deps, of: Decision): Promise<void> {
   await mayApproveMerge(deps.store, of.run, of.evidence, of.email);
   const approval = { runId: of.run.id, approver: of.email, patchId };
   await of.evidence.add('merge-approval', await deps.signer.sign(approval));
-  await endWait(deps, of, 'Merge approved');
+  await endWait(deps, of, of.from === 'GitHub' ? 'Merge approved on GitHub' : 'Merge approved');
 }
 
 export async function answer(deps: Deps, of: Decision): Promise<void> {

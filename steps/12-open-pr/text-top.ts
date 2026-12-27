@@ -33,6 +33,6 @@ export const topTable = (facts: Facts): string => {
     `| Size | ${code} file${code === 1 ? '' : 's'} of code${test ? `, ${test} test file${test === 1 ? '' : 's'}` : ''} |`,
   );
   rows.push(`| Checks | ${checksText(facts.checks)} |`);
-  rows.push('| Your part | Follow "How to review this", then approve the merge in the factory |');
+  rows.push('| Your part | Follow "How to review this", then approve here or in the factory |');
   return `| At a glance | |\n|---|---|\n${rows.join('\n')}`;
 };

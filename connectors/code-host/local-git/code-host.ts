@@ -45,6 +45,9 @@ export function localCodeHost(options: { remotePath: string; pullsDir: string })
         return pull;
       }),
 
+    /** Nobody reviews here: this host stands in for GitHub on one machine. */
+    reviews: async () => [],
+
     comment: (number, text) =>
       inTurn(async () => {
         const record = await records.read(number);

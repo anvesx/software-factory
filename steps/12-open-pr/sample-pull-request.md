@@ -6,7 +6,7 @@
 | Why | People see the amount they pay |
 | Size | 1 file of code, 1 test file |
 | Checks | 6 of 6 passed |
-| Your part | Follow "How to review this", then approve the merge in the factory |
+| Your part | Follow "How to review this", then approve here or in the factory |
 
 ## What changed and why
 

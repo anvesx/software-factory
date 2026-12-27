@@ -43,6 +43,7 @@ export async function scene(answers: string[], change = 'export const total = 2;
     openPullRequest: unused,
     getPullRequest: unused,
     merge: unused,
+    reviews: unused,
     comment: async (number, text) => void comments.push(`#${number} ${text}`),
   };
   const agent = new FakeAgent(answers);

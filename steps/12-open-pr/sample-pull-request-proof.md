@@ -50,4 +50,4 @@ A person approved this plan and its tests in the factory before any code was wri
 ## What happens next
 
 1. An AI reviewer reads this change and leaves a comment here.
-2. A person with the owner role, other than the one who asked for the ticket, approves the merge in the factory. Approving on GitHub does not start the merge.
+2. A person with the owner role, other than the one who asked for the ticket, approves the merge: in the factory, or with an approving review here. A review counts only for the commit the factory checked.

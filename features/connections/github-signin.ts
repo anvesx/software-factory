@@ -1,8 +1,8 @@
 /** GitHub sign-in start and callback routes. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { BadRequest, Redirect } from '#contracts/api/http.ts';
-import type { ConnectionStore } from '#contracts/ports/connections.ts';
-import { NotConnected } from '#contracts/ports/connections.ts';
+import type { ConnectionStore, GitHubPerson } from '#contracts/ports/connections.ts';
+import { GitHubAccountTaken, NotConnected } from '#contracts/ports/connections.ts';
 import type { GitHubAccount } from '#contracts/ports/github-account.ts';
 import type { Vault } from '#contracts/ports/vault.ts';
 import { readString } from './read-body.ts';
@@ -46,12 +46,21 @@ export function signInRoutes(d: Deps): ApiRoute[] {
         const code = readString(query, 'code');
         const app = await d.store.gitHubApp();
         if (!app) throw new NotConnected('GitHub');
-        await d.store.saveGrant(
-          me.id,
-          await d.github.finishSignIn(app, { code, verifier, callback: callbackUrl }),
-        );
+        const answer = { code, verifier, callback: callbackUrl };
+        const grant = await d.github.finishSignIn(app, answer);
+        // The account first: a sign-in with somebody else's account must leave no grant.
+        await keepAccount(d.store, me.id, await d.github.whoIs(grant));
+        await d.store.saveGrant(me.id, grant);
         return new Redirect('/');
       },
     },
   ];
+}
+
+async function keepAccount(store: ConnectionStore, userId: string, person: GitHubPerson) {
+  try {
+    await store.saveGitHubAccount(userId, person);
+  } catch (error) {
+    throw error instanceof GitHubAccountTaken ? new BadRequest(error.message) : error;
+  }
 }

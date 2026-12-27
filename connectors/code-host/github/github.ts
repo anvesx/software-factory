@@ -2,6 +2,7 @@
 import { type CodeHost, HeadMoved, type NewPullRequest } from '#contracts/ports/code-host.ts';
 import { GitHubFailed, restApi } from './api.ts';
 import { type GitHubPull, toPullRequest } from './pull-request.ts';
+import { readReviews } from './reviews.ts';
 
 export async function gitHub(options: {
   owner: string;
@@ -39,6 +40,8 @@ export async function gitHub(options: {
     async getPullRequest(number) {
       return toPullRequest(await read(number));
     },
+
+    reviews: (number) => readReviews(call, `${root}/pulls/${number}`),
 
     async comment(number, text) {
       await call('POST', `${root}/issues/${number}/comments`, { body: text });

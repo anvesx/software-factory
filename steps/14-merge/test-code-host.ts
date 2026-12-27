@@ -24,6 +24,7 @@ export function testCodeHost(url: string) {
     mainCommit,
     getPullRequest,
     openPullRequest: () => getPullRequest(1),
+    reviews: async () => [],
     comment: async () => {},
     async merge(number, expected) {
       const { headCommit: head } = await getPullRequest(number);

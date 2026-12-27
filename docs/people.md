@@ -16,6 +16,16 @@ An admin opens **Access** and invites a person by email with a role. Someone who
 
 Each role includes the ones above it. The person who asked for the work may approve its plan, but not its merge. So a run needs two people.
 
+## Approve a merge on GitHub
+
+An owner may approve the merge in the factory, or with an approving review on the pull request. The factory looks for reviews every 10 seconds. A review counts when all of these are true:
+
+- The reviewer signed in at GitHub on the **Connectors** screen, so the factory knows whose account it is. Anyone who connected before December 27, 2026 signs in at GitHub once more.
+- The reviewer has the owner role, and did not ask for the ticket.
+- The review is for the commit the factory checked.
+
+When a review does not count, the factory says why in one comment on the pull request.
+
 ## Connect Pulse and GitHub
 
 Each person does this once, on the **Connectors** screen.

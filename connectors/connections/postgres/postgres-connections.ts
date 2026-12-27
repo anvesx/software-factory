@@ -3,6 +3,7 @@
 import type { Pool } from 'pg';
 import type { ConnectionStore } from '#contracts/ports/connections.ts';
 import type { Vault } from '#contracts/ports/vault.ts';
+import { saveGitHubAccount, userOfGitHub } from './github-accounts.ts';
 import { getGitHubApp, saveGitHubApp } from './github-app.ts';
 import { dropGitHub, dropGrant, grant, saveGitHub, saveGrant } from './github-links.ts';
 import { dropPulse, pulseToken, savePulse } from './pulse-links.ts';
@@ -25,6 +26,8 @@ export function postgresConnections({
     dropPulse: (userId) => dropPulse(pool, userId),
     saveGitHub: (userId, link) => saveGitHub(pool, userId, link),
     dropGitHub: (userId) => dropGitHub(pool, userId),
+    saveGitHubAccount: (userId, person) => saveGitHubAccount(pool, userId, person),
+    userOfGitHub: (githubId) => userOfGitHub(pool, githubId),
     saveGrant: (userId, grant) => saveGrant(pool, vault, userId, grant),
     grant: (userId) => grant(pool, vault, userId, now),
     dropGrant: (userId) => dropGrant(pool, userId),

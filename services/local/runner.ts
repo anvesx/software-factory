@@ -1,5 +1,6 @@
 /** Ticks the step runner once a second, and stops it without cutting a step short too soon. */
 import { setTimeout as sleep } from 'node:timers/promises';
+import { githubApprovals } from '#services/github-approvals/github-approvals.ts';
 import { planPoster } from '#services/plan-post/plan-post.ts';
 import { stepRunner } from '#services/step-runner/step-runner.ts';
 import type { Parts } from './parts.ts';
@@ -29,12 +30,24 @@ export function startRunner(parts: Parts, origin: string) {
     now: Date.now,
     log: (line) => console.error(line),
   });
+  const approvals = githubApprovals({
+    store,
+    customerId,
+    signer: parts.signer,
+    people: parts.people,
+    userOfGitHub: (id) => parts.stores.connections.userOfGitHub(id),
+    hostFor: async (run) => (await worldOf(parts, run)).codeHost,
+    now: Date.now,
+    log: (line) => console.error(line),
+  });
   const answerer = startAnswerer(parts);
   let lastRunner = Promise.resolve();
   let lastPoster = Promise.resolve();
+  let lastApprovals = Promise.resolve();
   const timer = setInterval(() => {
     lastRunner = runner.tick().catch((error) => console.error(error));
     lastPoster = poster.tick();
+    lastApprovals = approvals.tick();
     void answerer.tick();
   }, TICK);
   return async () => {
@@ -42,6 +55,7 @@ export function startRunner(parts: Parts, origin: string) {
     const finished = Promise.all([
       lastRunner.then(() => runner.idle()),
       lastPoster,
+      lastApprovals,
       answerer.idle(),
     ]);
     await Promise.race([finished, sleep(LONGEST_WAIT, undefined, { ref: false })]);

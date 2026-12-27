@@ -16,6 +16,7 @@ export async function saveGitHub(pool: Pool, userId: string, link: GitHubLink): 
 export async function dropGitHub(pool: Pool, userId: string): Promise<void> {
   await pool.query(`delete from github_grants where user_id = $1`, [userId]);
   await pool.query(`delete from github_links where user_id = $1`, [userId]);
+  await pool.query(`delete from github_accounts where user_id = $1`, [userId]);
 }
 
 export async function saveGrant(
