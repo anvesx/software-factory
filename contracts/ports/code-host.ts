@@ -16,7 +16,7 @@ export interface CodeHost {
   /** A URL or path that `git fetch` and `git push` accept. */
   readonly remoteUrl: string;
   mainCommit(): Promise<string>;
-  /** Returns the pull request that is already open for this branch instead of opening a second one. */
+  /** If one is already open for this branch, gives it this title and body instead of opening a second. */
   openPullRequest(request: NewPullRequest): Promise<PullRequest>;
   getPullRequest(number: number): Promise<PullRequest>;
   comment(number: number, text: string): Promise<void>;

@@ -1,4 +1,5 @@
 /** A real remote, a build room with the agent's commits, and the signed records that prove them. */
+import type { Plan } from '#contracts/handoff/evidence.ts';
 import type { CodeHost } from '#contracts/ports/code-host.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { git } from '#packages/git-room/git.ts';
@@ -46,8 +47,10 @@ export async function setUp(title = 'Fix the total', onCommit: () => void = () =
     const result = { runId: 'run-1', base, tree, passed };
     await evidence.add('verify-result', await signer.sign(result));
   }
-  async function approve() {
-    await evidence.add('plan', { summary: 'Round the total', steps: ['Round'], paths: ['src'] });
+  async function approve(
+    plan: Plan = { summary: 'Round the total', steps: ['Round'], paths: ['src'] },
+  ) {
+    await evidence.add('plan', plan);
     await evidence.add('visible-tests', { worker: 'glm', files: [], names: ['adds'] });
     await evidence.add('hidden-tests', { worker: 'glm', files: [], names: ['adds more'] });
     const hash = (await planHash(evidence)) ?? '';

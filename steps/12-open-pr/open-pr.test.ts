@@ -28,9 +28,10 @@ test('the branch holds one commit on top of base, with the verified tree and eve
   const record = { number: 1, url: 'test://pr/1', ...pushed };
   assert.deepEqual(await set.evidence.latest('pull-request'), record);
   const body = set.host.opened[0]?.body ?? '';
-  for (const part of [/Round the total/, /src\/total\.ts/, /check passed/, /Approved by ana/]) {
+  for (const part of [/Round the total/, /src\/total\.ts/, /A person approved this plan/]) {
     assert.match(body, part);
   }
+  assert.doesNotMatch(body, /adds more/);
 });
 
 test('a second run opens no second pull request and pushes nothing', async () => {
@@ -48,7 +49,10 @@ test('a new patch updates the same branch', async () => {
   await set.step(set.context);
   const next = await set.patch('newer\n');
   await set.verify(next.tree);
+  const plan = { summary: 'Round it twice', steps: ['Round'], paths: ['src'] };
+  await set.approve(plan);
   await set.step(set.context);
+  assert.match(set.host.opened[0]?.body ?? '', /Round it twice/);
   assert.equal(await set.onRemote('show', `${BRANCH}:src/total.ts`), 'newer\n');
   assert.equal((await set.onRemote('rev-parse', `${BRANCH}^`)).trim(), set.remote.commit);
   assert.equal(set.host.opened.length, 1);

@@ -26,13 +26,16 @@ test('a pull request opens with the right head, base, title and body', async (t)
   assert.equal(posted?.headers['x-github-api-version'], '2022-11-28');
 });
 
-test('an open pull request for the branch is returned and nothing is posted', async (t) => {
-  const { host, asked } = await connect(t, { [OPEN_FOR_BRANCH]: [200, [pull(4)]] });
+test('an open pull request for the branch gets the new title and text', async (t) => {
+  const update = `PATCH ${PULLS}/4`;
+  const answers: Answers = { [OPEN_FOR_BRANCH]: [200, [pull(4)]], [update]: [200, pull(4)] };
+  const { host, asked } = await connect(t, answers);
   assert.equal((await host.openPullRequest(REQUEST)).number, 4);
   assert.deepEqual(
     asked.map((a) => a.route),
-    [OPEN_FOR_BRANCH],
+    [OPEN_FOR_BRANCH, update],
   );
+  assert.deepEqual(asked.at(-1)?.body, { title: REQUEST.title, body: REQUEST.body });
 });
 
 test('a merged pull request reads as merged and a closed one as closed', async (t) => {
