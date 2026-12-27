@@ -17,9 +17,9 @@ import { addPeople, testLogin } from './test-people.ts';
 export const FACTORY_ENV = `GOOGLE_CLIENT_ID=test-client
 GOOGLE_CLIENT_SECRET=test-secret
 GCP_PROJECT=test-project
-GEMINI_FLASH_MODEL=test-flash
-GEMINI_PRO_MODEL=test-pro
-GEMINI_CHECK_MODEL=test-check
+GEMINI_FLASH_MODEL=gemini-3.5-flash
+GEMINI_PRO_MODEL=gemini-3.1-pro-preview
+GEMINI_CHECK_MODEL=gemini-3.5-flash-lite
 PULSE_URLS=https://pulse.test
 `;
 
