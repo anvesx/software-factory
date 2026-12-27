@@ -17,8 +17,8 @@ async function firstNote(notes: LiveNotes) {
   }
 }
 
-/** A builder that works until a person writes to it, as a slow real one would. */
-function waitsForNote(heard: string[], started: () => void): Agent {
+/** A builder that reads one note, then works on until `mayFinish`, as a slow real one would. */
+function waitsForNote(heard: string[], started: () => void, mayFinish: Promise<void>): Agent {
   const usual = fakeAgent();
   return {
     async ask(task) {
@@ -27,6 +27,7 @@ function waitsForNote(heard: string[], started: () => void): Agent {
         const notes = await firstNote(task.notes);
         heard.push(...notes.map((note) => note.text));
         await task.notes.wereRead(notes.map((note) => note.id));
+        await mayFinish;
       }
       return usual.ask(task);
     },
@@ -36,7 +37,9 @@ function waitsForNote(heard: string[], started: () => void): Agent {
 test('a note reaches the builder while it works', { timeout: 300_000 }, async (t) => {
   const heard: string[] = [];
   const working = Promise.withResolvers<void>();
-  const factory = await browserFactory(t, waitsForNote(heard, working.resolve));
+  const seen = Promise.withResolvers<void>();
+  const builder = waitsForNote(heard, working.resolve, seen.promise);
+  const factory = await browserFactory(t, builder);
   const { id } = await factory.planned();
   const { page, errors, close } = await factory.open('approver', 'steer');
   await press(page, 'Approve the plan');
@@ -47,6 +50,7 @@ test('a note reaches the builder while it works', { timeout: 300_000 }, async (t
   await page.locator('#cin').press('Enter');
   await sees(page, 'The builder is told now.');
   await sees(page, new RegExp(`${NOTE}.*\\(read\\)`));
+  seen.resolve();
   assert.deepEqual(heard, [NOTE]);
   await factory.api.until(id, (run) => run.stage === 'gate-merge');
   assert.deepEqual(errors, []);
