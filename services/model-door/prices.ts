@@ -1,5 +1,4 @@
 /** Calculate cost and worst-case cost for Gemini API calls. */
-import { z } from 'zod';
 
 // Prices from https://cloud.google.com/vertex-ai/generative-ai/pricing
 // Read 2026-12-27, US cents per million tokens.
@@ -15,21 +14,8 @@ const PRICES = new Map<string, Price & { long?: Price }>([
 /** Above this many tokens in the question, some models charge their long price for everything. */
 const LONG_QUESTION = 200_000;
 
-const validTokenCount = (v: unknown, def: number): number =>
-  typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : def;
-
-const GenSchema = z.object({
-  maxOutputTokens: z
-    .unknown()
-    .optional()
-    .transform((v) => validTokenCount(v, 65536)),
-  candidateCount: z
-    .unknown()
-    .optional()
-    .transform((v) => validTokenCount(v, 1)),
-});
-
-const BodySchema = z.object({ generationConfig: GenSchema.optional() });
+/** What Google allows when a request names no answer length. */
+const LONGEST_ANSWER = 65_536;
 
 export function costMicros(
   model: string,
@@ -45,17 +31,34 @@ export function costMicros(
 }
 
 export function worstCaseMicros(model: string, location: string, body: Uint8Array): number | null {
-  let out = 65536;
-  let cand = 1;
-  try {
-    const parsed = BodySchema.parse(JSON.parse(new TextDecoder().decode(body)));
-    if (parsed.generationConfig !== undefined) {
-      out = parsed.generationConfig.maxOutputTokens;
-      cand = parsed.generationConfig.candidateCount;
-    }
-  } catch {
-    /* use defaults */
-  }
+  return costMicros(model, location, { input: body.length, output: mostAnswerTokens(body) });
+}
 
-  return costMicros(model, location, { input: body.length, output: out * cand });
+function mostAnswerTokens(body: Uint8Array): number {
+  let request: unknown;
+  try {
+    request = JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    return LONGEST_ANSWER;
+  }
+  const configs = settings(request, 'generationConfig');
+  const lengths = configs.map((config) =>
+    largest(settings(config, 'maxOutputTokens'), LONGEST_ANSWER),
+  );
+  const answers = configs.map((config) => largest(settings(config, 'candidateCount'), 1));
+  return Math.max(...(lengths.length > 0 ? lengths : [LONGEST_ANSWER])) * Math.max(1, ...answers);
+}
+
+/** Google reads maxOutputTokens and max_output_tokens as the same setting, so both are found. */
+function settings(from: unknown, name: string): unknown[] {
+  return Object.entries(from ?? {})
+    .filter(([key]) => key.replaceAll('_', '').toLowerCase() === name.toLowerCase())
+    .map(([, value]) => value);
+}
+
+function largest(values: unknown[], usual: number): number {
+  const counts = values.map((value) =>
+    Number.isInteger(value) && Number(value) > 0 ? Number(value) : usual,
+  );
+  return counts.length > 0 ? Math.max(...counts) : usual;
 }

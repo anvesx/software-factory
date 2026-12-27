@@ -48,6 +48,18 @@ test('the worst case is one token for each byte, plus the longest answer allowed
   assert.equal(worst({ generationConfig: { maxOutputTokens: 100, candidateCount: 3 } }), 2795);
 });
 
+test('both spellings of a setting count, and the larger one wins', () => {
+  const worst = (value: unknown) => worstCaseMicros('gemini-3.5-flash', 'global', body(value));
+  // 67 bytes: 100.5, plus 3 answers of 100 tokens.
+  assert.equal(worst({ generation_config: { max_output_tokens: 100, candidate_count: 3 } }), 2801);
+  // 66 bytes: 99, plus 200 tokens, whichever comes last.
+  assert.equal(worst({ generationConfig: { max_output_tokens: 200, maxOutputTokens: 1 } }), 1899);
+  assert.equal(worst({ generationConfig: { maxOutputTokens: 1, max_output_tokens: 200 } }), 1899);
+  assert.ok(
+    (worst({ generationConfig: { maxOutputTokens: 1 }, generation_config: {} }) ?? 0) > 589_824,
+  );
+});
+
 test('a nonsense answer length counts as the longest answer', () => {
   for (const maxOutputTokens of [0, -5, 1.5, '100', null]) {
     const cost = worstCaseMicros(
