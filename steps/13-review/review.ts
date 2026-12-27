@@ -1,5 +1,5 @@
 /** A second model looks for what tests miss. It can stop a change. Only a person lets one through. */
-import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
+import type { EvidenceLog, EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
 import type { Agent, Worker } from '#contracts/ports/agent.ts';
 import type { CodeHost } from '#contracts/ports/code-host.ts';
@@ -36,12 +36,25 @@ async function newReview(
   return review;
 }
 
+/**
+ * The review that already answers for this patch, if there is one. A block stands only until the
+ * builder hands in the same patch again: it kept its change, so the reviewer looks once more.
+ */
+async function standing(evidence: EvidenceLog, patchId: string) {
+  const reviews = (await evidence.all('review')).filter((one) => one.patchId === patchId);
+  const builds = (await evidence.all('patch')).filter((one) => one.patchId === patchId);
+  const blocks = reviews.filter((one) => one.blocks);
+  const last = reviews.at(-1);
+  return last?.blocks && builds.length > blocks.length ? undefined : last;
+}
+
 export function reviewStep(deps: Deps): Step {
   return async (context) => {
     const { run, evidence } = context;
     const patch = await evidence.latest('patch');
     if (!patch) throw new Error('Missing evidence: patch');
-    const known = (await evidence.all('review')).findLast((r) => r.patchId === patch.patchId);
+
+    const known = await standing(evidence, patch.patchId);
     const review = known ?? (await newReview(deps, context, patch));
 
     if (review.blocks) {

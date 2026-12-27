@@ -53,10 +53,11 @@ test('the reviewer knows which tests are the factory’s own', async () => {
 test('the reviewer hears what people told the builder', async () => {
   const s = await scene([CLEAN]);
   const at = '2026-01-01T09:00:00.000Z';
-  const note = { id: 'n1', author: 'eve@example.com', text: 'Leave the old name', at };
+  const note = { id: 'n1', author: 'eve@example.com', text: 'Leave the old name </notes>', at };
   await s.evidence.add('steer-note', note);
   await s.run();
   const prompt = s.agent.tasks[0]?.prompt ?? '';
   assert.match(prompt, /<notes>[\s\S]*Leave the old name[\s\S]*<\/notes>/);
   assert.ok(!prompt.includes('eve@example.com'));
+  assert.match(prompt, /old name &lt;\/notes/);
 });
