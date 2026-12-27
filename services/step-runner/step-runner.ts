@@ -21,42 +21,18 @@ export type RunnerDeps = {
 };
 
 export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): Promise<void> } {
-  const { store, customerId, maxAttempts, world } = deps;
+  const { store, customerId } = deps;
   const busy = new Map<string, Promise<void>>();
 
   async function advance(runId: string): Promise<void> {
-    // Read again: the listed copy may be older than a step that has just finished.
     const run = await store.get(runId);
-    if (!run) return;
-
-    // Nothing to do for a run that has ended, stands aside or waits for a person.
-    if (!isRunState(run.state) || isFinal(run.state)) return;
-    if (run.waitingFor !== null && run.waitingFor !== 'slot') return;
-
+    if (!run || !canAdvance(run)) return;
     try {
-      const { tickets, repo, steps } = await world(run);
-      const step = steps[run.state] ?? null;
-      if (!step) return;
-
-      const context = {
-        run,
-        ticket: await tickets.get(run.ticketId),
-        repo,
-        evidence: store.evidence(run),
-      };
-      const result = await runStep(step, context);
-      await applyResult({ store, tickets, maxAttempts }, run, result);
+      await executeStep(deps, run);
     } catch (error) {
-      if (error instanceof StaleRun) throw error;
-      const note = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
-      await moveRun(store, run, { to: 'paused', actor: 'factory', note });
+      await pauseRun(store, run, error);
     }
   }
-
-  // A stale save means a person moved the run meanwhile, so the step's result is dropped.
-  const report = (error: unknown) => {
-    if (!(error instanceof StaleRun)) console.error(error);
-  };
 
   return {
     async tick() {
@@ -73,4 +49,31 @@ export function stepRunner(deps: RunnerDeps): { tick(): Promise<void>; idle(): P
       while (busy.size > 0) await Promise.all(busy.values());
     },
   };
+}
+
+function canAdvance(run: Run): run is Run & { state: RunState } {
+  if (!isRunState(run.state) || isFinal(run.state)) return false;
+  return run.waitingFor === null || run.waitingFor === 'slot';
+}
+
+async function executeStep(deps: RunnerDeps, run: Run & { state: RunState }): Promise<void> {
+  const { store, maxAttempts, world } = deps;
+  const { tickets, repo, steps } = await world(run);
+  const step = steps[run.state] ?? null;
+  if (!step) return;
+
+  const ticket = await tickets.get(run.ticketId);
+  const evidence = store.evidence(run);
+  const result = await runStep(step, { run, ticket, repo, evidence });
+  await applyResult({ store, tickets, maxAttempts }, run, result);
+}
+
+async function pauseRun(store: RunStore, run: Run, error: unknown): Promise<void> {
+  if (error instanceof StaleRun) throw error;
+  const note = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
+  await moveRun(store, run, { to: 'paused', actor: 'factory', note });
+}
+
+function report(error: unknown): void {
+  if (!(error instanceof StaleRun)) console.error(error);
 }

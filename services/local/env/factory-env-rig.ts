@@ -1,3 +1,4 @@
+/** A full settings file in a temp folder, for the tests that read it. */
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

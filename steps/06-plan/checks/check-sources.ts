@@ -8,10 +8,12 @@ export async function checkFindings(
   findings: Finding[],
 ): Promise<Finding[]> {
   const checked: Finding[] = [];
-  for (const f of findings) {
-    if (f.sources.length < 1) throw new Error(`"${f.says}" has no source`);
-    const sources = await Promise.all(f.sources.map((s) => checkSource(room, base, s)));
-    checked.push({ says: f.says, sources });
+  for (const finding of findings) {
+    if (finding.sources.length < 1) throw new Error(`"${finding.says}" has no source`);
+    const sources = await Promise.all(
+      finding.sources.map((source) => checkSource(room, base, source)),
+    );
+    checked.push({ says: finding.says, sources });
   }
   return checked;
 }

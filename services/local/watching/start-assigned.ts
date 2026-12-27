@@ -1,15 +1,10 @@
-/** Starts a run for an assigned card, mapping errors to refusals where appropriate. */
+/** Starts a run for an assigned card, and says which failures the card should be told about. */
 import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import { RunExists } from '#contracts/ports/work/run-store.ts';
 import { StartRefused } from '#services/watcher/watcher.ts';
 
 const REFUSALS = [BadRequest, NotFound, RunExists, NotConnected];
-
-/** True for a "no" that asking again will not change, so the card is told instead of retried. */
-function isRefusal(error: unknown): error is Error {
-  return REFUSALS.some((kind) => error instanceof kind);
-}
 
 export function assignedStarter(
   people: { list(): Promise<{ id: string; email: string }[]> },
@@ -25,4 +20,9 @@ export function assignedStarter(
       throw error;
     }
   };
+}
+
+/** True for a "no" that asking again will not change, so the card is told instead of retried. */
+function isRefusal(error: unknown): error is Error {
+  return REFUSALS.some((kind) => error instanceof kind);
 }

@@ -2,13 +2,6 @@
 import type { PlanComment, PlanMessage } from '#contracts/api/plan-talk.ts';
 import type { ToHtml } from './library.ts';
 
-const make = (tag: string, text: string, className?: string): HTMLElement => {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  if (className) el.className = className;
-  return el;
-};
-
 export function drawComments(place: HTMLElement, comments: PlanComment[]): void {
   place.innerHTML = '';
   for (const c of comments) {
@@ -26,6 +19,13 @@ export function drawComments(place: HTMLElement, comments: PlanComment[]): void 
     if (!c.current) li.append(make('small', 'On an earlier plan'));
     place.append(li);
   }
+}
+
+function make(tag: string, text: string, className?: string): HTMLElement {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) el.className = className;
+  return el;
 }
 
 export function drawChat(

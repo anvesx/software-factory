@@ -17,6 +17,10 @@ const LONG_QUESTION = 200_000;
 /** What Google allows when a request names no answer length. */
 const LONGEST_ANSWER = 65_536;
 
+export function worstCaseMicros(model: string, location: string, body: Uint8Array): number | null {
+  return costMicros(model, location, { input: body.length, output: mostAnswerTokens(body) });
+}
+
 export function costMicros(
   model: string,
   location: string,
@@ -28,10 +32,6 @@ export function costMicros(
   const percent = location === 'global' ? 100 : 110;
   const total = tokens.input * price.input + tokens.output * price.output;
   return Math.ceil((total * percent) / 10_000);
-}
-
-export function worstCaseMicros(model: string, location: string, body: Uint8Array): number | null {
-  return costMicros(model, location, { input: body.length, output: mostAnswerTokens(body) });
 }
 
 function mostAnswerTokens(body: Uint8Array): number {

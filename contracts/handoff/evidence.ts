@@ -7,6 +7,8 @@ export type TestFile = { path: string; content: string };
 export type Plan = { summary: string; steps: string[]; paths: string[]; study?: PlanStudy };
 /** `names` are the exact test names. A test counts only when the runner reports it by name. */
 export type TestSet = { worker: string; files: TestFile[]; names: string[] };
+/** `forPlan` counts the run's plans from 1. A step that starts again keeps tests of the same plan. */
+export type SavedTests = TestSet & { forPlan?: number };
 export type CheckResult = { name: string; passed: boolean; detail: string };
 
 /** `planHash` covers the plan and both test sets, so editing any of them cancels the approval. */
@@ -30,8 +32,8 @@ export type EvidenceMap = {
   /** `base` is the main commit the whole run is built on. */
   diagnosis: { base: string; cause: string; files: string[] };
   plan: Plan;
-  'visible-tests': TestSet;
-  'hidden-tests': TestSet;
+  'visible-tests': SavedTests;
+  'hidden-tests': SavedTests;
   'plan-approval': SignedRecord<PlanApproval>;
   /** `planHash` is the plan the note is about. That plan can no longer be approved. */
   'plan-note': { author: string; text: string; planHash: string };

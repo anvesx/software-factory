@@ -26,8 +26,9 @@ export type ChangeRules = {
   approvedTests: string[];
 };
 
-export function isTestFile(path: string): boolean {
-  return TEST_FILE.test(path);
+/** Returns one plain sentence per broken rule. An empty list means the change keeps them all. */
+export function brokenRules(changes: Change[], rules: ChangeRules): string[] {
+  return changes.map((change) => problemWith(change, rules)).filter((found) => found !== null);
 }
 
 function problemWith(change: Change, rules: ChangeRules): string | null {
@@ -45,7 +46,6 @@ function problemWith(change: Change, rules: ChangeRules): string | null {
   return null;
 }
 
-/** Returns one plain sentence per broken rule. An empty list means the change keeps them all. */
-export function brokenRules(changes: Change[], rules: ChangeRules): string[] {
-  return changes.map((change) => problemWith(change, rules)).filter((found) => found !== null);
+export function isTestFile(path: string): boolean {
+  return TEST_FILE.test(path);
 }

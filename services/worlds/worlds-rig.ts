@@ -1,60 +1,35 @@
 /** Worlds over a stand-in Pulse and GitHub, which note what they were asked. */
-import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type {
-  Connection,
-  FullConnection,
-  GitHubApp,
-  GitHubLink,
-} from '#contracts/ports/accounts/connections.ts';
-import { NotConnected } from '#contracts/ports/accounts/connections.ts';
-import { app } from './sample-connections.ts';
+import type { Connection, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import { sampleRepo } from '#packages/test-kit/samples.ts';
+import type { RigState } from './sample-connections.ts';
+import { app, rigConnections, rigFetch } from './sample-connections.ts';
 import { ownerWorlds } from './worlds.ts';
 
-const card = (number: number, creator: string) => ({
-  id: `card${number}000-0000`,
-  title: 'Fix the total',
-  description: 'The total is wrong.',
-  status: 'NOT_STARTED',
-  creator: { id: creator, name: creator },
-});
+type Prepared = { name: string; remoteUrl: string; packageJson: string | null };
 
 export function rig(connections: Connection[], remoteUrlFor?: (link: GitHubLink) => string) {
-  const state = {
+  const state: RigState = {
     connections,
-    app: app as GitHubApp | null,
+    app,
     token: 'pulse-1',
     now: 0,
     broken: false,
   };
   const asked: string[] = [];
-  const prepared: { name: string; remoteUrl: string; packageJson: string | null }[] = [];
+  const prepared: Prepared[] = [];
+  const worlds = makeOwnerWorlds({ state, asked, prepared, remoteUrlFor });
+  return { worlds, state, asked, prepared };
+}
 
-  const fetch = async (url: unknown, request?: RequestInit) => {
-    asked.push(`${String(url)} ${new Headers(request?.headers).get('authorization')}`);
-    if (String(url).startsWith('https://api.github.com/')) {
-      const content = Buffer.from('{}').toString('base64');
-      return Response.json({ type: 'file', encoding: 'base64', content, sha: 'a1' });
-    }
-    return Response.json({ items: [card(1, 'pulse-ana'), card(2, 'pulse-stranger')] });
-  };
-
-  const of = async (userId: string) =>
-    state.connections.find((each) => each.userId === userId) ?? {
-      userId,
-      pulse: null,
-      github: null,
-    };
-  const worlds = ownerWorlds({
-    connections: {
-      of,
-      complete: async () =>
-        state.connections.filter((each): each is FullConnection => !!each.pulse && !!each.github),
-      pulseToken: async (userId) => {
-        if (!(await of(userId)).pulse) throw new NotConnected('Pulse');
-        return state.token;
-      },
-      gitHubApp: async () => state.app,
-    },
+function makeOwnerWorlds(parts: {
+  state: RigState;
+  asked: string[];
+  prepared: Prepared[];
+  remoteUrlFor: ((link: GitHubLink) => string) | undefined;
+}) {
+  const { state, asked, prepared, remoteUrlFor } = parts;
+  return ownerWorlds({
+    connections: rigConnections(state),
     gitHub: { repoToken: async ({ id }, { repo }) => `login-${id}-${repo}` },
     people: {
       list: async () => ['ana', 'ben'].map((id) => ({ id, email: `${id}@shop.example` })),
@@ -62,11 +37,10 @@ export function rig(connections: Connection[], remoteUrlFor?: (link: GitHubLink)
     profileFor: async ({ name, remoteUrl, readFile }) => {
       if (state.broken) throw new Error('no install');
       prepared.push({ name, remoteUrl, packageJson: await readFile('package.json') });
-      return { name, remoteUrl } as RepoProfile;
+      return sampleRepo({ name, remoteUrl });
     },
     now: () => state.now,
-    fetch,
-    remoteUrlFor,
+    fetch: rigFetch(asked),
+    ...(remoteUrlFor ? { remoteUrlFor } : {}),
   });
-  return { worlds, state, asked, prepared };
 }

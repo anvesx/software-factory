@@ -29,16 +29,17 @@ export class GitRoom {
     return room;
   }
 
+  /** Any other git command, run on this room. */
+  git(...args: string[]): Promise<string> {
+    return git(['--git-dir', this.#gitDir, '--work-tree', this.files, ...args], this.files);
+  }
+
   /** Makes the files match the commit exactly. Ignored files, such as installed packages, stay. */
   async checkout(commit: string): Promise<void> {
     await this.git('read-tree', '--reset', commit);
     await this.git('checkout-index', '-q', '-a', '-f');
     await this.git('clean', '-q', '-f', '-d');
     await this.git('update-ref', '--no-deref', 'HEAD', commit);
-  }
-
-  write(files: TestFile[]): Promise<void> {
-    return writeFiles(this.files, files);
   }
 
   async commit(message: string): Promise<string> {
@@ -73,8 +74,7 @@ export class GitRoom {
     return this.git('diff', '--no-renames', '--no-ext-diff', base, commit);
   }
 
-  /** Any other git command, run on this room. */
-  git(...args: string[]): Promise<string> {
-    return git(['--git-dir', this.#gitDir, '--work-tree', this.files, ...args], this.files);
+  write(files: TestFile[]): Promise<void> {
+    return writeFiles(this.files, files);
   }
 }

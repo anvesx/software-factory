@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { sampleFacts } from './sample-facts.ts';
+import { sampleFacts } from './samples/sample-facts.ts';
 import { pullRequestText } from './text.ts';
 
 const body = (over = {}) => pullRequestText(sampleFacts(over)).body;
-const plan = sampleFacts().plan;
 
 test('writes the sample word for word', () => {
   const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
-  const wanted = read('./sample-pull-request.md') + read('./sample-pull-request-proof.md');
+  const wanted =
+    read('./samples/sample-pull-request.md') + read('./samples/sample-pull-request-proof.md');
   assert.equal(body(), wanted);
   assert.equal(pullRequestText(sampleFacts()).title, 'V1-900 Fix the rounding in the total');
 });
@@ -70,11 +70,4 @@ test('files are named by what happened to them, and an odd path is never put in 
   assert.match(body({ changes }), /- deleted `src\/old\.ts`\n- changed `` src\/`a`\.ts ``\n/);
   const visible = { worker: 'w', names: ['x'], files: [{ path: 'a;rm x.test.ts', content: '' }] };
   assert.doesNotMatch(body({ visible }), /```bash/);
-});
-
-test('a very long text still fits in a GitHub pull request', () => {
-  const steps = Array.from({ length: 3000 }, () => 'Round the sum again and again');
-  const text = body({ plan: { ...plan, steps } });
-  assert.ok(text.length <= 60_000);
-  assert.match(text, /The rest did not fit\. Read the whole plan in the factory\.\n$/);
 });

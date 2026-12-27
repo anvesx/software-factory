@@ -40,3 +40,17 @@ test('the number of a file is not a change', async () => {
   await run();
   assert.match(agent.tasks[1]?.prompt ?? '', /refused: [0-9a-f]{40} is not a change in this code/);
 });
+
+test('a file with two dots in its name is a plain path', async () => {
+  const { context, run } = await setUp({ ...good, paths: ['src/a.ts', 'src/a..b.ts'] });
+  await run();
+  const plan = await context.evidence.latest('plan');
+  assert.deepEqual(plan?.paths, ['src/a.ts', 'src/a..b.ts']);
+});
+
+test('a text that is too long is told so in characters, not entries', async () => {
+  const long = { ...good, study: { ...study, risks: [{ risk: 'x'.repeat(601), answer: 'y' }] } };
+  const { agent, run } = await setUp(long, good);
+  await run();
+  assert.match(agent.tasks[1]?.prompt ?? '', /refused: .*must hold 0 to 600 characters/);
+});

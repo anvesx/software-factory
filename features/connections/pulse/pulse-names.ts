@@ -1,17 +1,15 @@
-/** Fetch project and person names from Pulse, validating they exist. */
+/** Looks up the names of the picked project and person, which also proves both exist in Pulse. */
 import { BadRequest } from '#contracts/api/http.ts';
 import type { PulseAccount } from '#contracts/ports/accounts/pulse-account.ts';
 
 export async function fetchPulseNames(
   pulse: PulseAccount,
-  url: string,
-  token: string,
-  projectId: string,
-  personId: string,
+  login: { url: string; token: string },
+  { projectId, personId }: { projectId: string; personId: string },
 ): Promise<{ projectName: string; personName: string }> {
-  const project = (await pulse.projects({ url, token })).find((p) => p.id === projectId);
+  const project = (await pulse.projects(login)).find((p) => p.id === projectId);
   if (!project) throw new BadRequest('Select a project from the list.');
-  const person = (await pulse.people({ url, token }, projectId)).find((p) => p.id === personId);
+  const person = (await pulse.people(login, projectId)).find((p) => p.id === personId);
   if (!person) throw new BadRequest('Select a person from the list.');
   return { projectName: project.name, personName: person.name };
 }

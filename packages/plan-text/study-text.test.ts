@@ -41,10 +41,9 @@ test('every Spec Kit heading in the plan is in the templates we keep', () => {
     '## Assumptions',
     '## Constitution Check',
   ];
-  const lines = planText(parts).split('\n');
   for (const heading of headings) {
     assert.ok(template.includes(heading), `${heading} is not Spec Kit's`);
-    assert.ok(lines.includes(heading), `${heading} is missing`);
+    assert.ok(planText(parts).split('\n').includes(heading), `${heading} is missing`);
   }
 });
 

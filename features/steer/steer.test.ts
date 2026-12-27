@@ -7,7 +7,6 @@ import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
 import { steerRoutes } from './routes.ts';
 
-const now = () => new Date('2026-01-01T09:00:00.000Z');
 const me = { id: 'u1', email: 'asha@example.com', name: 'Asha', role: 'approver' as const };
 
 async function steering(over: Partial<Run> = {}) {
@@ -19,6 +18,10 @@ async function steering(over: Partial<Run> = {}) {
   const say = (body: unknown, id = run.id) =>
     route.handle({ me, params: { id }, query: {}, body } as Parameters<typeof route.handle>[0]);
   return { route, say, notes: () => store.evidence(run).all('steer-note') };
+}
+
+function now(): Date {
+  return new Date('2026-01-01T09:00:00.000Z');
 }
 
 test('a note is kept with its writer and its time', async () => {

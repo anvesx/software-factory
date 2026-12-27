@@ -9,7 +9,7 @@ import { sampleStudy } from '#packages/test-kit/study.ts';
 import { planStep } from './plan.ts';
 
 export const TOTAL = 'export const total = (a, b) => a + b;';
-export const USER = "import { total } from './a.ts';";
+const USER = "import { total } from './a.ts';";
 
 export const repoFiles = {
   'AGENTS.md': 'Rules live in docs.\n',

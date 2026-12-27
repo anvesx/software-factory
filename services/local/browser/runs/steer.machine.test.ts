@@ -9,14 +9,6 @@ import { press, sees } from '../rig/look.ts';
 
 const NOTE = 'Keep the greeting on one line.';
 
-async function firstNote(notes: LiveNotes) {
-  for (;;) {
-    const waiting = await notes.waiting();
-    if (waiting.length > 0) return waiting;
-    await sleep(100);
-  }
-}
-
 /** A builder that reads one note, then works on until `mayFinish`, as a slow real one would. */
 function waitsForNote(heard: string[], started: () => void, mayFinish: Promise<void>): Agent {
   const usual = fakeAgent();
@@ -32,6 +24,14 @@ function waitsForNote(heard: string[], started: () => void, mayFinish: Promise<v
       return usual.ask(task);
     },
   };
+}
+
+async function firstNote(notes: LiveNotes) {
+  for (;;) {
+    const waiting = await notes.waiting();
+    if (waiting.length > 0) return waiting;
+    await sleep(100);
+  }
 }
 
 test('a note reaches the builder while it works', { timeout: 300_000 }, async (t) => {

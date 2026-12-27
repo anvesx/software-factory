@@ -21,17 +21,6 @@ export async function commitAside(
   return (await room.git('commit-tree', tree, '-p', parent, '-m', 'Build the change')).trim();
 }
 
-async function changedTests(room: GitRoom, commit: string, tests: TestFile[]) {
-  const problems: string[] = [];
-  for (const { path, content } of tests) {
-    const there = await room.git('ls-tree', commit, '--', path);
-    if (!there || (await room.git('show', `${commit}:${path}`)) !== content) {
-      problems.push(`${path} is an approved test and must not change`);
-    }
-  }
-  return problems;
-}
-
 export async function problemsIn(
   room: GitRoom,
   commit: string,
@@ -46,4 +35,15 @@ export async function problemsIn(
   const rules = { allowedPaths, protectedPaths, approvedTests };
   const broken = brokenRules(await room.changes(BASE_REF, commit), rules);
   return [...broken, ...(await changedTests(room, commit, tests))];
+}
+
+async function changedTests(room: GitRoom, commit: string, tests: TestFile[]) {
+  const problems: string[] = [];
+  for (const { path, content } of tests) {
+    const there = await room.git('ls-tree', commit, '--', path);
+    if (!there || (await room.git('show', `${commit}:${path}`)) !== content) {
+      problems.push(`${path} is an approved test and must not change`);
+    }
+  }
+  return problems;
 }

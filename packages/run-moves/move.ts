@@ -20,12 +20,6 @@ export class IllegalMove extends Error {
   }
 }
 
-/** Leaving for a side exit remembers the state, so the run can come back to exactly there. */
-function resumeStateAfter(run: Run, to: AnyState) {
-  if (isRunState(to)) return null;
-  return isRunState(run.state) ? run.state : run.resumeState;
-}
-
 export async function moveRun(store: RunStore, run: Run, move: Move): Promise<Run> {
   const stays = move.to === run.state;
   if (!stays && !canMove(run.state, move.to, run.resumeState)) throw new IllegalMove(run, move.to);
@@ -36,4 +30,10 @@ export async function moveRun(store: RunStore, run: Run, move: Move): Promise<Ru
     attempt: move.attempt ?? run.attempt,
   };
   return store.save(run, change, move.actor, move.note);
+}
+
+/** Leaving for a side exit remembers the state, so the run can come back to exactly there. */
+function resumeStateAfter(run: Run, to: AnyState) {
+  if (isRunState(to)) return null;
+  return isRunState(run.state) ? run.state : run.resumeState;
 }

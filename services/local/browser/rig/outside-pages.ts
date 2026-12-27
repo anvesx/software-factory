@@ -4,15 +4,6 @@ import { continueAs } from '../../stand-ins/google.ts';
 
 type Link = { to: URL; words: string };
 
-const linkTo = ({ to, words }: Link) =>
-  `<p><a href="${to.href.replaceAll('&', '&amp;')}">${words}</a></p>`;
-
-const showLinks = (route: Route, site: 'Google' | 'GitHub', links: Link[]) =>
-  route.fulfill({
-    contentType: 'text/html',
-    body: `<h1>${site} (stand-in)</h1>${links.map(linkTo).join('')}`,
-  });
-
 /**
  * Playwright cannot answer for a site that a redirect leads to, so the redirect itself is answered:
  * the factory's reply is read, its cookie is kept, and the page it points at is shown.
@@ -36,6 +27,17 @@ export async function outsidePages(page: Page, email: string): Promise<void> {
     const to = answer(redirect_url, { code: 'made' }, new URL(route.request().url()));
     await showLinks(route, 'GitHub', [{ to, words: 'Create GitHub App' }]);
   });
+}
+
+function showLinks(route: Route, site: 'Google' | 'GitHub', links: Link[]) {
+  return route.fulfill({
+    contentType: 'text/html',
+    body: `<h1>${site} (stand-in)</h1>${links.map(linkTo).join('')}`,
+  });
+}
+
+function linkTo({ to, words }: Link): string {
+  return `<p><a href="${to.href.replaceAll('&', '&amp;')}">${words}</a></p>`;
 }
 
 async function sentTo(route: Route, host: string): Promise<URL> {

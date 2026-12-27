@@ -50,3 +50,10 @@ test('a second run asks no agent', async () => {
   assert.equal(agent.tasks.length, 1);
   assert.equal((await context.evidence.all('plan')).length, 1);
 });
+
+test('the prompt carries the facts the factory found, as outside text', async () => {
+  const { agent, run } = await setUp(good);
+  await run();
+  const prompt = agent.tasks[0]?.prompt ?? '';
+  assert.match(prompt, /<facts>\n[\s\S]*src\/b\.ts[\s\S]*docs\/money\.md[\s\S]*\n<\/facts>/);
+});

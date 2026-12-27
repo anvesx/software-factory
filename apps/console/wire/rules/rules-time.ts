@@ -1,3 +1,4 @@
+/** The wording rules that take time estimates off the page. */
 import type { Rule } from '../words/rule.ts';
 
 /** Keeps the label the pattern caught first, and changes what follows it. */

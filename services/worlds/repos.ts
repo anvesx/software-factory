@@ -26,8 +26,6 @@ export type RepoOptions = {
   remoteUrlFor?: ((link: GitHubLink) => string) | undefined;
 };
 
-export const repoName = ({ owner, repo }: GitHubLink) => `${owner}/${repo}`;
-
 export function repos({ gitHub: account, profileFor, now, fetch, remoteUrlFor }: RepoOptions) {
   const keep = remember<RepoWorld>({ keepMs: KEEP_MS, now });
 
@@ -46,4 +44,8 @@ export function repos({ gitHub: account, profileFor, now, fetch, remoteUrlFor }:
 
   return (userId: string, app: GitHubApp, link: GitHubLink): Promise<RepoWorld> =>
     keep(JSON.stringify([userId, app.id, link]), () => makeRepo(app, link));
+}
+
+export function repoName({ owner, repo }: GitHubLink): string {
+  return `${owner}/${repo}`;
 }

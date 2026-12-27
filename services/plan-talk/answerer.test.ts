@@ -38,9 +38,9 @@ test('two looks at once give one answer, and an answered question stays answered
 });
 
 test('a look does not wait for a slow answer', async () => {
-  let finish = () => {};
+  let finish: () => void = () => undefined;
   const slow = new Promise<void>((resolve) => {
-    finish = resolve;
+    finish = () => resolve();
   });
   const { ask, answerer, chat } = await rig(['Yes'], () => slow);
   await ask('Why?');

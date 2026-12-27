@@ -5,8 +5,8 @@ import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts'
 import type { PulseAccount } from '#contracts/ports/accounts/pulse-account.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
 import type { Assignments } from '#contracts/ports/work/assignments.ts';
-import { appFormRoutes } from './github/app-form.ts';
 import { gitHubRoutes } from './github/github.ts';
+import { appFormRoutes } from './github/new-app/app-form.ts';
 import { pulseRoutes } from './pulse/pulse.ts';
 
 export type ConnectionsDeps = {
@@ -25,8 +25,11 @@ export type ConnectionsDeps = {
 };
 
 export function connectionRoutes(deps: ConnectionsDeps): ApiRoute[] {
-  const { store, pulse, assignments, pulseUrls, firstLook, hasLiveRuns } = deps;
-  const view: ApiRoute = {
+  return [viewRoute(deps), ...pulseRoutes(deps), ...gitHubRoutes(deps), ...appFormRoutes(deps)];
+}
+
+function viewRoute({ store, assignments, pulseUrls }: ConnectionsDeps): ApiRoute {
+  return {
     method: 'GET',
     path: '/api/connections',
     needs: 'connect',
@@ -34,21 +37,14 @@ export function connectionRoutes(deps: ConnectionsDeps): ApiRoute[] {
       const connection = await store.of(me.id);
       const app = await store.gitHubApp();
       const grant = await store.grant(me.id);
-      const assignmentList = await assignments.list(me.id);
       return {
         pulse: connection.pulse,
         github: connection.github,
         gitHubApp: app ? 'ready' : 'none',
         pickRepo: grant !== null,
         pulseUrls,
-        assignments: assignmentList,
+        assignments: await assignments.list(me.id),
       };
     },
   };
-  return [
-    view,
-    ...pulseRoutes({ store, pulse, assignments, pulseUrls, firstLook, hasLiveRuns }),
-    ...gitHubRoutes(deps),
-    ...appFormRoutes(deps),
-  ];
 }

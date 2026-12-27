@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { RunDetail } from '#contracts/api/console.ts';
-import { signInWithGoogle } from '../server/google-sign-in.ts';
 import { up } from '../server/up.ts';
 import { ACCOUNTS } from '../stand-ins/github.ts';
+import { signInWithGoogle } from '../test-rig/google-sign-in.ts';
 import {
   connectGitHub,
   connectPulse,

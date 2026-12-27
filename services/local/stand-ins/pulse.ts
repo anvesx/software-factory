@@ -18,18 +18,14 @@ export function pulseBoard(email: string) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const { pathname } = url;
-    if (pathname === '/api/projects') return Response.json({ projects: [PROJECT] });
-    if (pathname === `/api/projects/${PROJECT.id}/members`) {
-      return Response.json({ members: [{ id: ANA, name: 'Ana', email }] });
-    }
     if (pathname === '/api/tasks') {
       looks += 1;
       return Response.json({ items: [item] });
     }
+    const project = projectAnswer(pathname, email);
+    if (project) return project;
     if (!pathname.startsWith(`/api/tasks/${item.id}`)) return undefined;
-    if (request.method === 'PATCH') Object.assign(item, await request.json());
-    if (request.method === 'POST') comments.push(JSON.stringify(await request.json()));
-    return Response.json({ item });
+    return cardAnswer(request, item, comments);
   }
 
   return {
@@ -41,4 +37,16 @@ export function pulseBoard(email: string) {
     /** What a person does on the board: picks Ana in the card's "assigned to" box. */
     assignToAna: () => Object.assign(item, { assigneeId: ANA }),
   };
+}
+
+function projectAnswer(pathname: string, email: string): Response | undefined {
+  if (pathname === '/api/projects') return Response.json({ projects: [PROJECT] });
+  if (pathname !== `/api/projects/${PROJECT.id}/members`) return undefined;
+  return Response.json({ members: [{ id: ANA, name: 'Ana', email }] });
+}
+
+async function cardAnswer(request: Request, item: object, comments: string[]): Promise<Response> {
+  if (request.method === 'PATCH') Object.assign(item, await request.json());
+  if (request.method === 'POST') comments.push(JSON.stringify(await request.json()));
+  return Response.json({ item });
 }

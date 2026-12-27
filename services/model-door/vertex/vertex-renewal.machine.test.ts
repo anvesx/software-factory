@@ -8,7 +8,9 @@ test('a rejected token that cannot be renewed says to sign in again', async (t) 
   const door = await startModelDoor({
     allowedHosts: [],
     port: 0,
-    log: () => {},
+    log: () => {
+      // This test asserts token renewal, not connection records.
+    },
     google: {
       project: 'p1',
       location: 'global',

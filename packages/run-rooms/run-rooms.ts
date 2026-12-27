@@ -14,14 +14,14 @@ export const BASE_REF = 'refs/factory/base';
 
 type Place = { workDir: string; runId: string; name: RoomName; remoteUrl: string };
 
-export function openRunRoom({ workDir, runId, name, remoteUrl }: Place): Promise<GitRoom> {
-  return GitRoom.open(path.join(workDir, runId, name), remoteUrl);
-}
-
 /** Deletes what an earlier try left in this room first. */
 export async function freshRunRoom(place: Place): Promise<GitRoom> {
   await rm(path.join(place.workDir, place.runId, place.name), { recursive: true, force: true });
   return openRunRoom(place);
+}
+
+export function openRunRoom({ workDir, runId, name, remoteUrl }: Place): Promise<GitRoom> {
+  return GitRoom.open(path.join(workDir, runId, name), remoteUrl);
 }
 
 /** Installs what the repo needs. A room that is not set up would make every test look broken. */

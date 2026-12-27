@@ -32,16 +32,22 @@ export function markedText(
   if (!text) return null;
   const range = sel.getRangeAt(0);
   if (!place.contains(range.startContainer) || !place.contains(range.endContainer)) return null;
+  const section = sectionOf(place, range.startContainer);
+  return { section, quote: text, box: range.getBoundingClientRect() };
+}
+
+/** The last heading before the marked text. */
+function sectionOf(place: HTMLElement, start: Node): string {
   let section = 'The plan';
   const walker = document.createTreeWalker(place, NodeFilter.SHOW_ELEMENT);
   let node: Node | null = walker.currentNode;
   while (node) {
     if (node instanceof HTMLElement && node.tagName === 'H2') {
-      if (node.compareDocumentPosition(range.startContainer) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      if (node.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING) {
         section = node.textContent ?? section;
       }
     }
     node = walker.nextNode();
   }
-  return { section, quote: text, box: range.getBoundingClientRect() };
+  return section;
 }

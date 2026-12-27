@@ -8,16 +8,16 @@ import { fingerprint } from '#packages/fingerprint/fingerprint.ts';
 export class MemoryEvidence implements EvidenceLog {
   readonly records: { kind: EvidenceKind; body: unknown }[] = [];
 
-  async add<K extends EvidenceKind>(kind: K, body: EvidenceMap[K]): Promise<void> {
-    this.records.push({ kind, body: structuredClone(body) });
+  async latest<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K] | null> {
+    return (await this.all(kind)).at(-1) ?? null;
   }
 
   async all<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K][]> {
     return this.records.filter((r) => r.kind === kind).map((r) => r.body as EvidenceMap[K]);
   }
 
-  async latest<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K] | null> {
-    return (await this.all(kind)).at(-1) ?? null;
+  async add<K extends EvidenceKind>(kind: K, body: EvidenceMap[K]): Promise<void> {
+    this.records.push({ kind, body: structuredClone(body) });
   }
 }
 
@@ -27,7 +27,12 @@ export class FakeAgent implements Agent {
   readonly #answers: string[];
   readonly #act: (task: AgentTask) => Promise<void>;
 
-  constructor(answers: string[], act: (task: AgentTask) => Promise<void> = async () => {}) {
+  constructor(
+    answers: string[],
+    act: (task: AgentTask) => Promise<void> = async () => {
+      // Intentionally empty - this is a no-op when tests don't need side effects.
+    },
+  ) {
     this.#answers = [...answers];
     this.#act = act;
   }

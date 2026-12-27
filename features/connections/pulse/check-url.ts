@@ -1,4 +1,4 @@
-/** Helper to check Pulse URL is in allowed list. */
+/** Refuses a Pulse address that is not on the allowed list, so a token is never sent elsewhere. */
 import { BadRequest } from '#contracts/api/http.ts';
 
 export function checkPulseUrl(url: unknown, pulseUrls: string[]): string {

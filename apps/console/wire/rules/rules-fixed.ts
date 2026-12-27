@@ -1,3 +1,4 @@
+/** The wording rules that hold whatever the run. */
 import type { Rule } from '../words/rule.ts';
 
 /** Demo claims with one honest version, whatever the run. */

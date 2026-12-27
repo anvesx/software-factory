@@ -37,14 +37,6 @@ function firstCaller(step: Unit, story: Unit[]): Unit | undefined {
   return story.find((unit) => unit.uses.has(step.name) && unit !== step && !below.has(unit));
 }
 
-/** Something between a caller and its step that is no part of the caller's own story. */
-function strangerBetween(caller: Unit, step: Unit, story: Unit[]): Unit | undefined {
-  const own = reachedFrom(caller, story);
-  return story.find(
-    (unit) => unit.isStep && unit.start > caller.start && unit.start < step.start && !own.has(unit),
-  );
-}
-
 function reachedFrom(start: Unit, story: Unit[]): Set<Unit> {
   const reached = new Set<Unit>();
   const waiting = [start];
@@ -54,4 +46,12 @@ function reachedFrom(start: Unit, story: Unit[]): Set<Unit> {
     waiting.push(...next);
   }
   return reached;
+}
+
+/** Something between a caller and its step that is no part of the caller's own story. */
+function strangerBetween(caller: Unit, step: Unit, story: Unit[]): Unit | undefined {
+  const own = reachedFrom(caller, story);
+  return story.find(
+    (unit) => unit.isStep && unit.start > caller.start && unit.start < step.start && !own.has(unit),
+  );
 }

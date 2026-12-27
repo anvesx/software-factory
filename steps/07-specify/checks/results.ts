@@ -3,14 +3,6 @@ import type { Outcome } from '#packages/test-run/run-tests.ts';
 
 const MOST_OUTPUT = 2_000;
 
-export const tail = (output: string) => output.slice(-MOST_OUTPUT);
-
-const told = (rule: string, outcomes: Outcome[], output: string) => {
-  const found = outcomes.map((each) => `${each.name}: ${each.result}`).join(', ');
-  const unrun = outcomes.some((each) => each.result === 'not-run');
-  return new Error(`${rule}. Got ${found}${unrun ? `\n${tail(output)}` : ''}`);
-};
-
 /** Backfill tests must all pass. A new test may pass if it guards what must stay, but not all may. */
 export function checkResults(outcomes: Outcome[], output: string, backfill: boolean): void {
   if (backfill) {
@@ -24,4 +16,14 @@ export function checkResults(outcomes: Outcome[], output: string, backfill: bool
   if (!outcomes.some((each) => each.result === 'failed')) {
     throw told('At least one test must fail on today’s code', outcomes, output);
   }
+}
+
+function told(rule: string, outcomes: Outcome[], output: string) {
+  const found = outcomes.map((each) => `${each.name}: ${each.result}`).join(', ');
+  const unrun = outcomes.some((each) => each.result === 'not-run');
+  return new Error(`${rule}. Got ${found}${unrun ? `\n${tail(output)}` : ''}`);
+}
+
+export function tail(output: string) {
+  return output.slice(-MOST_OUTPUT);
 }

@@ -16,17 +16,6 @@ export const person = (role: Role, email = `${role}@example.com`): Me => ({
   role,
 });
 
-export const sourceOf = (tickets: Ticket[]): TicketSource => ({
-  list: async () => tickets,
-  get: async (id) => {
-    const ticket = tickets.find((t) => t.id === id);
-    if (!ticket) throw new TicketNotFound(id);
-    return ticket;
-  },
-  comment: async () => {},
-  close: async () => {},
-});
-
 export function setup(
   tickets: Ticket[] = [sampleTicket()],
   worldFor: StartDeps['worldFor'] = async () => ({
@@ -50,4 +39,17 @@ export function setup(
     return found.handle({ me, params, query: {}, body }) as Promise<T>;
   };
   return { store, deps, routes, call };
+}
+
+export function sourceOf(tickets: Ticket[]): TicketSource {
+  return {
+    list: async () => tickets,
+    get: async (id) => {
+      const ticket = tickets.find((t) => t.id === id);
+      if (!ticket) throw new TicketNotFound(id);
+      return ticket;
+    },
+    comment: () => Promise.resolve(),
+    close: () => Promise.resolve(),
+  };
 }

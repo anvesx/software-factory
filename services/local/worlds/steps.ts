@@ -26,9 +26,8 @@ import type { Parts } from './parts.ts';
 export function steps(
   parts: Parts & { tickets: TicketSource; codeHost: CodeHost; repo: RepoProfile },
 ): Record<RunState, Step | null> {
-  const { settings, agent, sandbox, signer, store, tickets, codeHost, people } = parts;
+  const { settings, agent, sandbox, signer, store, tickets, codeHost, people, workDir } = parts;
   const { workers, maxAttempts, maxFiles } = settings;
-  const workDir = parts.workDir;
   const room = { agent, sandbox, workDir };
   const release = { codeHost, signer, workDir };
   const reader = settings.workers.reader;

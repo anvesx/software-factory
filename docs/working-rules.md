@@ -26,6 +26,7 @@
 ## The Stepdown Rule (never broken)
 
 Code reads like a story from top to bottom. `pnpm gate` checks what a script can check.
+`pnpm shape <folder>` checks the sizes and this rule for one folder while you work.
 
 - A high-level function only names the steps. The details live in named sub-functions.
 - Each function works at one level of detail.

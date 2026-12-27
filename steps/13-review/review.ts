@@ -15,6 +15,38 @@ type Deps = {
   workDir: string;
 };
 
+export function reviewStep(deps: Deps): Step {
+  return async (context) => {
+    const { run, evidence } = context;
+    const patch = await evidence.latest('patch');
+    if (!patch) throw new Error('Missing evidence: patch');
+
+    const known = await standing(evidence, patch.patchId);
+    const review = known ?? (await newReview(deps, context, patch));
+
+    if (review.blocks) {
+      await evidence.add('feedback', { from: 'review', problems: review.findings });
+      return { kind: 'failed', reason: 'The review blocks the change', sendBackTo: 'building' };
+    }
+    if (await approvedMerge({ runId: run.id, evidence, signer: deps.signer })) {
+      return { kind: 'done', note: 'A person approved the merge' };
+    }
+    return { kind: 'wait', waitingFor: 'merge-approval', note: 'A person must approve the merge' };
+  };
+}
+
+/**
+ * The review that already answers for this patch, if there is one. A block stands only until the
+ * builder hands in the same patch again: it kept its change, so the reviewer looks once more.
+ */
+async function standing(evidence: EvidenceLog, patchId: string) {
+  const reviews = (await evidence.all('review')).filter((one) => one.patchId === patchId);
+  const builds = (await evidence.all('patch')).filter((one) => one.patchId === patchId);
+  const blocks = reviews.filter((one) => one.blocks);
+  const last = reviews.at(-1);
+  return last?.blocks && builds.length > blocks.length ? undefined : last;
+}
+
 async function newReview(
   deps: Deps,
   context: StepContext,
@@ -34,36 +66,4 @@ async function newReview(
   const head = `Review by ${worker}: ${review.blocks ? 'blocks the change' : 'does not block'}`;
   await deps.codeHost.comment(pull.number, `${head}\n\n${lines || 'No findings.'}`);
   return review;
-}
-
-/**
- * The review that already answers for this patch, if there is one. A block stands only until the
- * builder hands in the same patch again: it kept its change, so the reviewer looks once more.
- */
-async function standing(evidence: EvidenceLog, patchId: string) {
-  const reviews = (await evidence.all('review')).filter((one) => one.patchId === patchId);
-  const builds = (await evidence.all('patch')).filter((one) => one.patchId === patchId);
-  const blocks = reviews.filter((one) => one.blocks);
-  const last = reviews.at(-1);
-  return last?.blocks && builds.length > blocks.length ? undefined : last;
-}
-
-export function reviewStep(deps: Deps): Step {
-  return async (context) => {
-    const { run, evidence } = context;
-    const patch = await evidence.latest('patch');
-    if (!patch) throw new Error('Missing evidence: patch');
-
-    const known = await standing(evidence, patch.patchId);
-    const review = known ?? (await newReview(deps, context, patch));
-
-    if (review.blocks) {
-      await evidence.add('feedback', { from: 'review', problems: review.findings });
-      return { kind: 'failed', reason: 'The review blocks the change', sendBackTo: 'building' };
-    }
-    if (await approvedMerge({ runId: run.id, evidence, signer: deps.signer })) {
-      return { kind: 'done', note: 'A person approved the merge' };
-    }
-    return { kind: 'wait', waitingFor: 'merge-approval', note: 'A person must approve the merge' };
-  };
 }

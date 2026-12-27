@@ -2,6 +2,9 @@
 import type { RepoChoice, ReposView } from '#contracts/api/connections.ts';
 import { button, buttons, choice, facts, link, section, words } from '../shared/pieces.ts';
 
+const NONE =
+  'The GitHub App has no repository of yours to work on. Install it on one, then sign in again.';
+
 export function repoPicker(view: ReposView | null): string {
   if (view === null) return words('Reading your repositories…');
   const usable = view.repos.filter(({ problem }) => problem === null);
@@ -13,12 +16,13 @@ export function repoPicker(view: ReposView | null): string {
   );
 }
 
-const NONE =
-  'The GitHub App has no repository of yours to work on. Install it on one, then sign in again.';
+function whyNot(repo: RepoChoice) {
+  return [nameOf(repo), repo.problem ?? ''] as const;
+}
 
-const nameOf = ({ owner, repo }: RepoChoice) => `${owner}/${repo}`;
-
-const whyNot = (repo: RepoChoice) => [nameOf(repo), repo.problem ?? ''] as const;
+function nameOf({ owner, repo }: RepoChoice): string {
+  return `${owner}/${repo}`;
+}
 
 function choose(repos: readonly RepoChoice[]): string {
   const options = repos.map((repo) => ({

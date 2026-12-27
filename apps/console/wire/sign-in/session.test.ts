@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { askSession, OFFLINE, sayWhenSlow } from './session.ts';
+import { askSession, NOT_LOADED, OFFLINE, sayWhenBroken, sayWhenSlow } from './session.ts';
 
 test('the page keeps asking who this is, and says so, until the server answers', async () => {
   const session = { me: null, allowed: [], signInAs: ['owner@factory.local'] };
@@ -32,4 +32,20 @@ test('a quick answer says nothing about being slow', async () => {
   await sayWhenSlow(Promise.resolve(), (problem) => said.push(problem), 5);
   await new Promise((done) => setTimeout(done, 20));
   assert.deepEqual(said, [null]);
+});
+
+test('a part of the page that does not load is said on the page, and stays an error', async () => {
+  const said: (string | null)[] = [];
+  const broken = Promise.reject(new Error('design/scripts/panels.js'));
+  await assert.rejects(
+    sayWhenBroken(broken, (problem) => said.push(problem)),
+    /panels\.js/,
+  );
+  assert.deepEqual(said, [NOT_LOADED]);
+});
+
+test('a page that loads whole says nothing', async () => {
+  const said: (string | null)[] = [];
+  await sayWhenBroken(Promise.resolve(), (problem) => said.push(problem));
+  assert.deepEqual(said, []);
 });

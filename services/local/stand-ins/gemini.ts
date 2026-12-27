@@ -10,19 +10,6 @@ type Asked = { contents?: { parts?: Part[] }[] };
 /** The agent kit tells the model where it works in these words. */
 const FOLDER = /Command Working Directory: ([^\\]+)\\n/;
 
-/** A builder is offered a tool that writes files, so it gets an edit first and words after it. */
-function partsFor(body: string): Part[] {
-  const { contents = [] }: Asked = JSON.parse(body);
-  const parts = contents.flatMap((content) => content.parts ?? []);
-  if (!offeredTools(body).includes('write_to_file')) {
-    return [{ text: answerTo(parts.map(({ text = '' }) => text).join('\n')) }];
-  }
-  if (parts.some((part) => part.functionResponse)) return [{ text: 'Added wave.' }];
-  const folder = FOLDER.exec(body)?.[1];
-  if (!folder) throw new Error('The builder did not say which folder it works in');
-  return createFile(`${folder}/greet.mjs`, CHANGED);
-}
-
 export function gemini() {
   const paths: string[] = [];
 
@@ -39,4 +26,17 @@ export function gemini() {
   }
 
   return { answer, paths };
+}
+
+/** A builder is offered a tool that writes files, so it gets an edit first and words after it. */
+function partsFor(body: string): Part[] {
+  const { contents = [] }: Asked = JSON.parse(body);
+  const parts = contents.flatMap((content) => content.parts ?? []);
+  if (!offeredTools(body).includes('write_to_file')) {
+    return [{ text: answerTo(parts.map(({ text = '' }) => text).join('\n')) }];
+  }
+  if (parts.some((part) => part.functionResponse)) return [{ text: 'Added wave.' }];
+  const folder = FOLDER.exec(body)?.[1];
+  if (!folder) throw new Error('The builder did not say which folder it works in');
+  return createFile(`${folder}/greet.mjs`, CHANGED);
 }

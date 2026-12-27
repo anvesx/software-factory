@@ -18,24 +18,6 @@ export type Result = {
   reason: string;
 };
 
-/** The first step that does not finish ends the attempt. A check that throws has stopped it too. */
-async function walk(
-  steps: [string, (context: StepContext) => Promise<unknown>][],
-  context: StepContext,
-) {
-  let last = '';
-  for (const [name, step] of steps) {
-    try {
-      const answer = (await step(context)) as { kind: string; reason?: string; note?: string };
-      last = `${name}: ${answer.reason ?? answer.note}`;
-      if (answer.kind !== 'done') return last;
-    } catch (error) {
-      return `${name}: ${(error as Error).message}`;
-    }
-  }
-  return last;
-}
-
 export async function attempt(planted: Planted): Promise<Result> {
   const root = await tempDir();
   try {
@@ -59,4 +41,22 @@ export async function attempt(planted: Planted): Promise<Result> {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+/** The first step that does not finish ends the attempt. A check that throws has stopped it too. */
+async function walk(
+  steps: [string, (context: StepContext) => Promise<unknown>][],
+  context: StepContext,
+) {
+  let last = '';
+  for (const [name, step] of steps) {
+    try {
+      const answer = (await step(context)) as { kind: string; reason?: string; note?: string };
+      last = `${name}: ${answer.reason ?? answer.note}`;
+      if (answer.kind !== 'done') return last;
+    } catch (error) {
+      return `${name}: ${(error as Error).message}`;
+    }
+  }
+  return last;
 }

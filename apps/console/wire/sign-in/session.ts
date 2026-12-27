@@ -1,7 +1,9 @@
+/** Asks the server who is here, and says on the page when it does not answer. */
 import type { Api } from '../accounts/api.ts';
 import type { SessionAnswer } from '../words/types.ts';
 
 export const OFFLINE = 'The factory is not answering. This page keeps trying.';
+export const NOT_LOADED = 'Part of this page did not load. Reload the page to try again.';
 
 /** Nothing can be drawn before the server says who this is, so this asks until it does. */
 export async function askSession(
@@ -33,6 +35,19 @@ export async function sayWhenSlow<T>(
   } finally {
     clearTimeout(late);
     say(null);
+  }
+}
+
+/** Says so when the page cannot be finished. The error goes on, so the browser's log keeps the cause. */
+export async function sayWhenBroken(
+  work: Promise<void>,
+  say: (problem: string) => void,
+): Promise<void> {
+  try {
+    await work;
+  } catch (problem) {
+    say(NOT_LOADED);
+    throw problem;
   }
 }
 

@@ -22,16 +22,44 @@ export type ApiDeps = {
   newAttempt: () => SignInTry;
 };
 
-/** A person without a role is signed in but is nobody yet: null. */
-function meFrom(user: User | null): Me | null {
-  if (!user?.role) return null;
-  return { id: user.id, email: user.email, name: user.name ?? user.email, role: user.role };
+export async function apiRoute(deps: ApiDeps, req: IncomingMessage, url: URL): Promise<unknown> {
+  const findUser = () => deps.sessions.find(readCookie(req, 'factory_session') ?? '');
+  if (req.method === 'GET' && url.pathname === '/api/session') {
+    return sessionView(await findUser(), deps.login.knownPeople);
+  }
+  const found = findRoute(deps.routes, req.method, url.pathname);
+  if (!found) throw new NotFound('Not found');
+  const [route, params] = found;
+  const me = checkMay(await findUser(), route.needs);
+  const query = Object.fromEntries(url.searchParams);
+  if (route.method === 'GET') return route.handle({ me, params, query, body: undefined });
+  checkPost(req, deps.origin);
+  return route.handle({ me, params, query, body: await readBody(req) });
+}
+
+function findRoute(
+  routes: ApiRoute[],
+  method: string | undefined,
+  pathname: string,
+): [ApiRoute, Record<string, string>] | null {
+  for (const route of routes) {
+    const params = route.method === method ? matchPath(route.path, pathname) : null;
+    if (!params) continue;
+    return [route, params];
+  }
+  return null;
 }
 
 function sessionView(user: User | null, signInAs: readonly string[]): SessionView {
   const me = meFrom(user);
   const waiting = user && !me ? user.email : null;
   return { me, waiting, allowed: me ? allowedActions(me.role) : [], signInAs: [...signInAs] };
+}
+
+/** A person without a role is signed in but is nobody yet: null. */
+function meFrom(user: User | null): Me | null {
+  if (!user?.role) return null;
+  return { id: user.id, email: user.email, name: user.name ?? user.email, role: user.role };
 }
 
 function checkMay(user: User | null, needs: ApiRoute['needs']): Me {
@@ -42,21 +70,4 @@ function checkMay(user: User | null, needs: ApiRoute['needs']): Me {
     throw new NotAllowed('Your role does not allow this.');
   }
   return me;
-}
-
-export async function apiRoute(deps: ApiDeps, req: IncomingMessage, url: URL): Promise<unknown> {
-  const findUser = () => deps.sessions.find(readCookie(req, 'factory_session') ?? '');
-  if (req.method === 'GET' && url.pathname === '/api/session') {
-    return sessionView(await findUser(), deps.login.knownPeople);
-  }
-  for (const route of deps.routes) {
-    const params = route.method === req.method ? matchPath(route.path, url.pathname) : null;
-    if (!params) continue;
-    const me = checkMay(await findUser(), route.needs);
-    const query = Object.fromEntries(url.searchParams);
-    if (route.method === 'GET') return route.handle({ me, params, query, body: undefined });
-    checkPost(req, deps.origin);
-    return route.handle({ me, params, query, body: await readBody(req) });
-  }
-  throw new NotFound('Not found');
 }
