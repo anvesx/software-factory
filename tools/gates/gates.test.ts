@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkFileSize } from './file-size.ts';
-import { checkImports } from './imports.ts';
+import { checkImports } from './imports/imports.ts';
+import { checkFileSize } from './size/file-size.ts';
 import { checkTicketPaths } from './ticket-paths.ts';
 
 const importing = (path: string, target: string) => [{ path, text: `import x from '${target}';` }];

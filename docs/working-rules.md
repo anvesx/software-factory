@@ -12,8 +12,8 @@
 
 - Change only the files under the ticket's `paths`. If you need another file, stop and say so.
 - Build only what the ticket asks. No extra options, no "for later" code, no extra files.
-- No file is longer than 80 lines. Split by job, not by line count.
-- Add no dependency. Node has a test runner, HTTP, crypto and TypeScript built in.
+- No file is longer than 80 lines, and no folder holds more than 10 files. Split by job, not by count.
+- Use Node or a library we already have. A new library is a decision for a person, not for a ticket.
 - Do not edit `contracts/`, `tools/`, `tickets/` or another ticket's folder.
 - Do not start, stop or reconfigure anything on this machine that you did not start.
 
@@ -22,6 +22,23 @@
 - Before you use a function, open its types or its docs. Do not write an API from memory.
 - If the ticket and the code disagree, or a fact is missing, say so in your report. Do not invent it.
 - Report only what you ran. "Should work" is not a result.
+
+## The Stepdown Rule (never broken)
+
+Code reads like a story from top to bottom. `pnpm gate` checks what a script can check.
+
+- A high-level function only names the steps. The details live in named sub-functions.
+- Each function works at one level of detail.
+- A sub-function sits directly below the first function that calls it.
+- Names explain themselves. Return early instead of nesting.
+- Do not add a layer that only passes a call along.
+
+```ts
+// Bad: one function that holds every detail
+const processOrder = () => { /* validate */ /* add tax */ /* charge */ /* send email */ };
+// Good: one function that tells the story
+const processOrder = () => { validateOrder(); calculateTax(); chargePayment(); sendConfirmation(); };
+```
 
 ## Code
 

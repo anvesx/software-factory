@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: assertive
+  path_filters: ["!pnpm-lock.yaml", "!steps/07-specify/templates/**"]
+  path_instructions:
+    - path: "**/*.ts"
+      instructions: >-
+        Follow docs/working-rules.md. The Stepdown Rule is never broken: a function names its
+        steps, and each step sits directly below it. No file over 80 lines, no folder over 10 files.

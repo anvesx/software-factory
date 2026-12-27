@@ -24,6 +24,8 @@ resource "google_sql_database_instance" "factory" {
     availability_type = "ZONAL"
     disk_size         = 10
 
+    # Private address, encrypted, and Google sign-in below: a client certificate would add nothing.
+    # nosemgrep: gcp-sql-database-require-ssl, gcp-sql-database-ssl-insecure-value-postgres-mysql
     ip_configuration {
       ipv4_enabled    = false
       private_network = var.network_id

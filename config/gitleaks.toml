@@ -1,0 +1,12 @@
+title = "Factory secrets check"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up tokens in tests, and fingerprints of files that may not change"
+paths = [
+  '''connectors/ticket-source/pulse/.*fake-pulse\.ts''',
+  '''services/local/.*pulse-settings\.test\.ts''',
+  '''tools/gates/exact/exact-files\.ts''',
+]

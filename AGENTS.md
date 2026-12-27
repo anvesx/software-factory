@@ -27,9 +27,14 @@ The factory takes a ticket and brings back a tested pull request. A person appro
 | `evals` | Planted wrong fixes that the factory must stop | anything |
 | `infra` | Google Cloud, as Terraform | nothing |
 | `tools` | The gate | nothing |
+| `config` | Settings for the mutation, secret and Sonar checks | nothing |
 
 One step never imports another step. The same holds for features and connectors.
 
+## The rule that is never broken
+
+The Stepdown Rule: a function names its steps, and each step sits directly below it. See `docs/working-rules.md`.
+
 ## The one command
 
-`pnpm gate <ticket id>` checks file size, imports, ticket paths, types, lint and tests.
+`pnpm gate <ticket id>` checks file size, folder size, the Stepdown Rule, imports, ticket paths, types, lint, unused code and tests.

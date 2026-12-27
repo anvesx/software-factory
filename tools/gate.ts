@@ -1,11 +1,33 @@
 /** The one check every ticket must pass. `pnpm gate V1-004` checks a ticket, `pnpm gate` the repo.
  * `--room` skips `*.machine.test.ts`: those need the network, Postgres or their own lock. */
 import { spawnSync } from 'node:child_process';
-import { checkFileSize } from './gates/file-size.ts';
-import { checkImports } from './gates/imports.ts';
+import { checkImports } from './gates/imports/imports.ts';
+import { checkFileSize } from './gates/size/file-size.ts';
+import { checkFolderSize } from './gates/size/folder-size.ts';
+import { checkStepdown } from './gates/stepdown/stepdown.ts';
 import { checkTicketPaths } from './gates/ticket-paths.ts';
 import type { GateReport } from './gates/types.ts';
 import { changedSince, sourceFiles, ticketPaths } from './repo.ts';
+
+const inRoom = process.argv.includes('--room');
+const ticketId = process.argv.slice(2).find((word) => !word.startsWith('--'));
+
+const reports = [...fileReports(), ...ticketReports(), ...scriptReports()];
+reports.forEach(print);
+process.exitCode = reports.every(passed) ? 0 : 1;
+
+function fileReports(): GateReport[] {
+  const files = sourceFiles();
+  return [checkFileSize, checkFolderSize, checkStepdown, checkImports].map((check) => check(files));
+}
+
+function ticketReports(): GateReport[] {
+  return ticketId ? [checkTicketPaths(changedSince('main'), ticketPaths(ticketId))] : [];
+}
+
+function scriptReports(): GateReport[] {
+  return ['types', 'lint', 'unused', inRoom ? 'test:room' : 'test'].map(runScript);
+}
 
 function runScript(name: string): GateReport {
   const run = spawnSync('pnpm', ['--silent', name], { encoding: 'utf8' });
@@ -13,16 +35,12 @@ function runScript(name: string): GateReport {
   return { name, checked: 1, problems: run.status === 0 ? [] : [output] };
 }
 
-const inRoom = process.argv.includes('--room');
-const ticketId = process.argv.slice(2).find((word) => !word.startsWith('--'));
-const files = sourceFiles();
-const reports = [checkFileSize(files), checkImports(files)];
-if (ticketId) reports.push(checkTicketPaths(changedSince('main'), ticketPaths(ticketId)));
-reports.push(...['types', 'lint', inRoom ? 'test:room' : 'test'].map(runScript));
-
-for (const report of reports) {
-  const ok = report.problems.length === 0 && report.checked > 0;
-  console.log(`${ok ? 'pass' : 'FAIL'}  ${report.name} (${report.checked} checked)`);
+function print(report: GateReport): void {
+  console.log(`${passed(report) ? 'pass' : 'FAIL'}  ${report.name} (${report.checked} checked)`);
   for (const problem of report.problems) console.log(`      ${problem}`);
-  if (!ok) process.exitCode = 1;
+}
+
+/** A check that looked at nothing has not passed. */
+function passed(report: GateReport): boolean {
+  return report.problems.length === 0 && report.checked > 0;
 }

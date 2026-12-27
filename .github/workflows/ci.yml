@@ -1,0 +1,64 @@
+name: CI
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Rules, types, lint, unused code, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm gate --room
+
+  security:
+    name: Secrets, unsafe code, known holes in libraries
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm audit --prod --audit-level high
+      - run: pipx run semgrep scan --config p/typescript --config p/owasp-top-ten --error --metrics off
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 dir /repo --config /repo/config/gitleaks.toml
+
+  mutation:
+    name: Mutation tests on changed folders
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: node tools/mutate-changed.ts "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
+
+  integration:
+    name: Integration, smoke and browser tests
+    needs: checks
+    # The lock around an agent uses the macOS sandbox, so these tests need a Mac.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: brew install postgresql@16 && brew services start postgresql@16
+      - run: npx playwright-core install chromium
+      - run: pnpm test:smoke
+      - run: pnpm test:integration

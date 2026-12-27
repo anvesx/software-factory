@@ -25,7 +25,7 @@ export async function localVault({ keyFile }: { keyFile: string }): Promise<Vaul
         const nonce = data.subarray(0, 12);
         const authTag = data.subarray(12, 28);
         const encrypted = data.subarray(28);
-        const decipher = createDecipheriv('aes-256-gcm', key, nonce);
+        const decipher = createDecipheriv('aes-256-gcm', key, nonce, { authTagLength: 16 });
         decipher.setAAD(Buffer.from(purpose));
         decipher.setAuthTag(authTag);
         const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);

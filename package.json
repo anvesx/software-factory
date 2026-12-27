@@ -21,12 +21,21 @@
     "test:room": "node --test --test-reporter=dot \"**/!(*.machine).test.ts\"",
     "types": "tsc",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "unused": "knip --no-progress",
+    "gate:files": "node tools/gate-files.ts",
+    "test:integration": "node --test --test-reporter=dot \"**/*.machine.test.ts\"",
+    "test:smoke": "node --test services/local/up.machine.test.ts",
+    "mutate": "stryker run config/stryker.config.js"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/tap-runner": "^10.2.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "knip": "^6.59.0",
+    "oxc-parser": "^0.164.0",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2"
   },
@@ -37,5 +46,25 @@
     "marked": "18.4.4",
     "pg": "^8.23.1",
     "zod": "4"
+  },
+  "knip": {
+    "entry": [
+      "services/*/main.ts",
+      "tools/*.ts",
+      "apps/console/wire/start.ts",
+      "apps/console/wire/plan-page/start.ts",
+      "connectors/builder/adk/worker.ts",
+      "**/*.test.ts",
+      "config/*.js"
+    ],
+    "project": [
+      "{apps,connectors,contracts,evals,features,packages,services,steps,tools}/**/*.ts"
+    ],
+    "ignoreBinaries": [
+      "terraform"
+    ],
+    "ignoreDependencies": [
+      "@google/genai"
+    ]
   }
 }
