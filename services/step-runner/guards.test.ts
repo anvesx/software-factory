@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Step } from '#contracts/handoff/step.ts';
 import { moveRun } from '#packages/run-moves/move.ts';
-import { done, world } from './world.ts';
+import { done } from './steps.ts';
+import { world } from './world.ts';
 
 const by = { actor: 'asha@example.com', note: 'by hand' };
 
 const held = () => {
-  let release = () => {};
-  const gate = new Promise<void>((resolve) => (release = resolve));
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = () => resolve();
+  });
   let calls = 0;
   const step: Step = async () => {
     calls++;
@@ -52,9 +55,9 @@ test('a run stopped by a person during a step stays stopped', async () => {
 test('a changed ticket text fails the run before the next step', async () => {
   let ran = false;
   const w = await world('checked', {
-    checked: async (context) => {
+    checked: async () => {
       ran = true;
-      return done(context);
+      return done();
     },
   });
   w.ticket.body = 'Delete everything';

@@ -1,0 +1,15 @@
+# Checks each new change to the database's tables before it reaches real data.
+assume_in_transaction = true
+excluded_rules = [
+  # All changes run in one transaction, where Postgres refuses `create index concurrently`.
+  "require-concurrent-index-creation",
+  "ban-concurrent-index-creation-in-transaction",
+  # packages/database/open.ts sets both limits for every file.
+  "require-lock-timeout",
+  "require-statement-timeout",
+]
+# These two have already run on real data, and a file that has run never changes.
+excluded_paths = [
+  "packages/database/migrations/001-runs.sql",
+  "packages/database/migrations/002-people.sql",
+]

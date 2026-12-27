@@ -8,12 +8,13 @@ type SealedState = { kind: StateKind; userId: string; verifier: string; expires:
 
 const PURPOSE = 'github-state';
 const LIFETIME_MS = 15 * 60_000;
+const NOT_YOURS = 'This visit did not start from your account. Connect GitHub again.';
+
+type Visit = Pick<SealedState, 'kind' | 'userId' | 'verifier'>;
 
 export async function sealState(
   vault: Vault,
-  kind: StateKind,
-  userId: string,
-  verifier: string,
+  { kind, userId, verifier }: Visit,
   now: Date,
 ): Promise<string> {
   const expires = now.getTime() + LIFETIME_MS;
@@ -23,18 +24,17 @@ export async function sealState(
 export async function openState(
   vault: Vault,
   sealed: string,
-  expectedKind: StateKind,
-  userId: string,
+  expected: Pick<Visit, 'kind' | 'userId'>,
   now: Date,
 ): Promise<string> {
   let state: SealedState;
   try {
     state = JSON.parse(await vault.open(sealed, PURPOSE));
   } catch {
-    throw new NotAllowed('This visit did not start from your account. Connect GitHub again.');
+    throw new NotAllowed(NOT_YOURS);
   }
-  if (state.kind !== expectedKind || state.userId !== userId) {
-    throw new NotAllowed('This visit did not start from your account. Connect GitHub again.');
+  if (state.kind !== expected.kind || state.userId !== expected.userId) {
+    throw new NotAllowed(NOT_YOURS);
   }
   if (now.getTime() >= state.expires) {
     throw new NotAllowed('That visit to GitHub took too long. Connect GitHub again.');

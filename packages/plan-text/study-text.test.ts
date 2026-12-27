@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { sampleStudy } from '#packages/test-kit/study.ts';
-import { type PlanParts, planText } from './plan-text.ts';
+import type { PlanParts } from './plan-text.ts';
+import { planText } from './plan-text.ts';
 
 const study = sampleStudy('src/a.ts', 3, 'return a + b;');
 const parts: PlanParts = {
@@ -40,10 +41,9 @@ test('every Spec Kit heading in the plan is in the templates we keep', () => {
     '## Assumptions',
     '## Constitution Check',
   ];
-  const lines = planText(parts).split('\n');
   for (const heading of headings) {
     assert.ok(template.includes(heading), `${heading} is not Spec Kit's`);
-    assert.ok(lines.includes(heading), `${heading} is missing`);
+    assert.ok(planText(parts).split('\n').includes(heading), `${heading} is missing`);
   }
 });
 

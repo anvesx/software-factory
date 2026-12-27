@@ -1,6 +1,6 @@
+/** The shapes the console's own scripts (`app.js`, `logic.js`) read. Only what the wire touches. */
 import type { Me, RunDetail, RunSummary } from '#contracts/api/console.ts';
 
-/** The shapes the console's own scripts (`app.js`, `logic.js`) read. Only what the wire touches. */
 export type Line = {
   t: number;
   seg: number;

@@ -17,6 +17,12 @@ export function continueAs(email: string, googlePage: URL): URL {
   return back;
 }
 
+export async function googleSignIn(request: Request, url: URL): Promise<Response | undefined> {
+  if (url.pathname === '/oauth2/v3/certs') return Response.json({ keys: [published] });
+  if (url.pathname !== '/token') return undefined;
+  return tokenFor(new URLSearchParams(await request.text()));
+}
+
 function tokenFor(form: URLSearchParams): Response {
   const code = Buffer.from(form.get('code') ?? '', 'base64url').toString();
   const { email, nonce, challenge } = JSON.parse(code) as Consent;
@@ -30,10 +36,4 @@ function tokenFor(form: URLSearchParams): Response {
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const token = idToken({ ...claims, exp }, {}, privateKey);
   return Response.json({ access_token: 'unused', token_type: 'Bearer', id_token: token });
-}
-
-export async function googleSignIn(request: Request, url: URL): Promise<Response | undefined> {
-  if (url.pathname === '/oauth2/v3/certs') return Response.json({ keys: [published] });
-  if (url.pathname !== '/token') return undefined;
-  return tokenFor(new URLSearchParams(await request.text()));
 }

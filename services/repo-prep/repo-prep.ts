@@ -22,7 +22,13 @@ export function repoPrep({ sandbox, cacheDir, selfRepo }: RepoPrepOptions) {
 
     const { install, ...commands } = readSettings(files['factory.json']);
     const installFiles = findInstallFiles(files);
-    const prepared = await cachedInstall(sandbox, cacheDir, install, installFiles, running);
+    const prepared = await cachedInstall({
+      sandbox,
+      cacheDir,
+      command: install,
+      files: installFiles,
+      running,
+    });
     const alwaysProtected = ['factory.json', ...Object.keys(installFiles)];
     return {
       ...commands,

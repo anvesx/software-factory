@@ -9,8 +9,8 @@ import { STARTED, summarize } from './summary.ts';
 const tickets: TicketSource = {
   list: async () => [sampleTicket()],
   get: async () => sampleTicket(),
-  comment: async () => {},
-  close: async () => {},
+  comment: () => Promise.resolve(),
+  close: () => Promise.resolve(),
 };
 
 const same = ({ state, resumeState, waitingFor, attempt }: Run) => ({

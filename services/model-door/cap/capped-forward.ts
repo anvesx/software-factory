@@ -7,7 +7,6 @@ import { tokensUsed } from '../usage/usage.ts';
 import type { GoogleDoor, ModelRequest } from '../vertex/vertex-forward.ts';
 import { forward } from '../vertex/vertex-forward.ts';
 import { reply } from '../vertex/vertex-helpers.ts';
-
 export async function cappedForward(
   request: ModelRequest,
   google: GoogleDoor,
@@ -20,7 +19,6 @@ export async function cappedForward(
       `${request.model} has no known price, so it cannot be kept under the daily limit. Add it to services/model-door/usage/prices.ts.`,
     );
   }
-
   let id: string;
   try {
     id = await google.spending.reserve({ model: request.model, micros: worst });
@@ -33,24 +31,29 @@ export async function cappedForward(
       'The spending record could not be read, so no Gemini call was made. Check that Postgres is running.',
     );
   }
-
   const { answer, free } = await forward(request, google, log);
   if (free) {
     await safeSettle(google.spending, id, 0);
     return answer;
   }
-
-  return countOnTheWay(answer, google.spending, id, request.model, google.location);
+  return countOnTheWay({
+    answer,
+    spending: google.spending,
+    id,
+    model: request.model,
+    location: google.location,
+  });
 }
 
+type CountedAnswer = Pick<ModelRequest, 'model'> & {
+  answer: Response;
+  spending: Spending;
+  id: string;
+  location: string;
+};
+
 /** Passes the answer on piece by piece, and saves the real cost once all of it has gone by. */
-function countOnTheWay(
-  answer: Response,
-  spending: Spending,
-  id: string,
-  model: string,
-  location: string,
-): Response {
+function countOnTheWay({ answer, spending, id, model, location }: CountedAnswer): Response {
   const chunks: Uint8Array[] = [];
   const counter = new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {

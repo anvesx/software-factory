@@ -18,7 +18,11 @@ Return {"goal", "outOfScope"}: "goal" is one sentence, "outOfScope" is a list of
 
 const LIMITS = 'Do not read code, change anything or close a ticket.';
 
-function prompt(job: string, { ticket, answers, others }: Asked): string {
+export function judgePrompt(asked: Asked): string {
+  return promptFor(JUDGE, asked);
+}
+
+function promptFor(job: string, { ticket, answers, others }: Asked): string {
   const open = others.filter((other) => other.id !== ticket.id && other.status !== 'closed');
   const list = open.map((other) => `${other.id}: ${other.title}`).join('\n');
   return [
@@ -30,5 +34,6 @@ function prompt(job: string, { ticket, answers, others }: Asked): string {
   ].join('\n\n');
 }
 
-export const judgePrompt = (asked: Asked): string => prompt(JUDGE, asked);
-export const scopePrompt = (asked: Asked): string => prompt(SCOPE, asked);
+export function scopePrompt(asked: Asked): string {
+  return promptFor(SCOPE, asked);
+}

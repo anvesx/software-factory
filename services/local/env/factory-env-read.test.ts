@@ -15,7 +15,7 @@ test('a full file is read, with the optional settings left out', async (t) => {
       check: 'check-value',
     },
     pulseUrls: ['https://pulse.example', 'https://uat.pulse.example'],
-    dailyLimitMicros: 10_000_000,
+    dailyLimitMicros: 1_000_000_000,
   });
 });
 

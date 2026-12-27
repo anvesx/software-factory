@@ -1,35 +1,21 @@
 /** A small factory in memory for the runner's tests: real store, tiny steps, a ticket source. */
 
 import type { Run } from '#contracts/handoff/run.ts';
-import type { Step, StepResult } from '#contracts/handoff/step.ts';
-import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import type { Step } from '#contracts/handoff/step.ts';
+import type { Ticket, TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import type { RunState } from '#contracts/run-states/states.ts';
-import { RUN_STATES } from '#contracts/run-states/states.ts';
 import { ticketHash } from '#packages/fingerprint/hashes.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRepo, sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
 import { stepRunner } from './step-runner.ts';
+import { stepsWith } from './steps.ts';
 
-export const done: Step = async () => ({ kind: 'done', note: 'ok' });
-export const answer =
-  (result: StepResult): Step =>
-  async () =>
-    result;
-
-/** Every state's step: `received` screens, the others just finish, and `steps` wins. */
-export function stepsWith(
-  steps: Partial<Record<RunState, Step>> = {},
-): Record<RunState, Step | null> {
-  const screen: Step = async ({ ticket, evidence }) => {
-    await evidence.add('screen-result', { textHash: ticketHash(ticket) });
-    return { kind: 'done', note: 'screened' };
-  };
-  const all = Object.fromEntries(
-    RUN_STATES.map((s) => [s, s === 'closed' ? null : s === 'received' ? screen : done]),
-  ) as Record<RunState, Step | null>;
-
-  return { ...all, ...steps };
-}
+type OpenRunParts = {
+  store: MemoryRunStore;
+  ticket: Ticket;
+  state: RunState;
+  attempt: number;
+};
 
 export async function world(
   state: RunState,
@@ -39,19 +25,9 @@ export async function world(
   const store = new MemoryRunStore();
   const ticket = sampleTicket();
   const comments: string[] = [];
-  const tickets: TicketSource = {
-    list: async () => [ticket],
-    get: async () => ({ ...ticket }),
-    comment: async (_id, author, text) => void comments.push(`${author}: ${text}`),
-    close: async () => {},
-  };
-  const open = async (over: Partial<Run>) => {
-    const run = await store.create(sampleRun({ state, attempt, ...over }));
-    if (state !== 'received') {
-      await store.evidence(run).add('screen-result', { textHash: ticketHash(ticket) });
-    }
-    return run;
-  };
+  const tickets = mockTickets(ticket, comments);
+  const openParts = { store, ticket, state, attempt };
+  const open = (over: Partial<Run>) => openRun(openParts, over);
   const run = await open({});
   const runner = stepRunner({
     store,
@@ -69,4 +45,24 @@ export async function world(
     return found;
   };
   return { store, ticket, comments, runner, open, run, turn, current };
+}
+
+function mockTickets(ticket: Ticket, comments: string[]): TicketSource {
+  return {
+    list: async () => [ticket],
+    get: async () => ({ ...ticket }),
+    comment: async (_id, author, text) => void comments.push(`${author}: ${text}`),
+    close: async () => undefined,
+  };
+}
+
+async function openRun(
+  { store, ticket, state, attempt }: OpenRunParts,
+  over: Partial<Run>,
+): Promise<Run> {
+  const run = await store.create(sampleRun({ state, attempt, ...over }));
+  if (state !== 'received') {
+    await store.evidence(run).add('screen-result', { textHash: ticketHash(ticket) });
+  }
+  return run;
 }

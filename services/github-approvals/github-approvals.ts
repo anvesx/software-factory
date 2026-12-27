@@ -14,8 +14,6 @@ type Parts = LookParts & {
 const EVERY_MS = 10_000;
 const RETRY_MS = 60_000;
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
 export function githubApprovals(parts: Parts) {
   const { store, now, log } = parts;
   /** When each waiting run is looked at next. */
@@ -52,4 +50,8 @@ export function githubApprovals(parts: Parts) {
   }
 
   return { tick };
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

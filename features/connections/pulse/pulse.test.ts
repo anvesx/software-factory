@@ -7,7 +7,7 @@ import { TOKEN, URL_ONE } from '../test-rig/test-services.ts';
 
 const login = { url: URL_ONE, token: TOKEN };
 const choice = { ...login, projectId: 'p1', personId: 'u1' };
-const saved = {
+const savedLink = {
   url: URL_ONE,
   projectId: 'p1',
   projectName: 'Factory',
@@ -16,7 +16,7 @@ const saved = {
 };
 
 test('projects and people come from Pulse with the token just typed', async () => {
-  const { call, data } = setup();
+  const { call, saved } = setup();
   assert.deepEqual(await call('POST /pulse/projects', { body: login }), {
     projects: [{ id: 'p1', name: 'Factory' }],
   });
@@ -27,17 +27,17 @@ test('projects and people come from Pulse with the token just typed', async () =
       { id: 'u2', name: 'Bob' },
     ],
   });
-  assert.equal(data.pulse.size, 0);
+  assert.equal(saved.pulse.size, 0);
 });
 
 test('an address that is not on the list is refused before any request goes out', async () => {
-  const { call, calls, data } = setup();
+  const { call, calls, saved } = setup();
   for (const url of ['https://evil.test', `${URL_ONE}.evil.test`, `${URL_ONE}@evil.test`, '', 7]) {
     for (const path of ['/pulse/projects', '/pulse/people', '/pulse']) {
       await assert.rejects(call(`POST ${path}`, { body: { ...choice, url } }), BadRequest);
     }
   }
-  assert.deepEqual([calls, data.pulse.size], [[], 0]);
+  assert.deepEqual([calls, saved.pulse.size], [[], 0]);
 });
 
 test('missing or wrong fields are refused before any request goes out', async () => {
@@ -50,12 +50,12 @@ test('missing or wrong fields are refused before any request goes out', async ()
 });
 
 test('saving checks the project and the person again, and keeps the names Pulse gives', async () => {
-  const { call, data } = setup();
+  const { call, saved } = setup();
   const save = (changes: object) => call('POST /pulse', { body: { ...choice, ...changes } });
   await assert.rejects(save({ projectId: 'p9' }), BadRequest);
   await assert.rejects(save({ personId: 'u9' }), BadRequest);
   await assert.rejects(save({ token: 'wrong' }), PulseRefused);
-  assert.equal(data.pulse.size, 0);
+  assert.equal(saved.pulse.size, 0);
   await save({ projectName: 'Lie' });
-  assert.deepEqual(data.pulse.get('ann'), { link: saved, token: TOKEN });
+  assert.deepEqual(saved.pulse.get('ann'), { link: savedLink, token: TOKEN });
 });

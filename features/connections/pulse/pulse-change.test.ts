@@ -35,7 +35,7 @@ test('the cards already assigned are looked at as soon as a board is chosen', as
 });
 
 test('while a run is live only the token may change', async () => {
-  const { call, data, live } = setup();
+  const { call, saved, live } = setup();
   await call('POST /pulse', { body: choice });
   live.add('ann');
   await call('POST /pulse', { body: choice });
@@ -44,10 +44,21 @@ test('while a run is live only the token may change', async () => {
     ConnectionBusy,
   );
   await assert.rejects(call('POST /pulse/drop'), ConnectionBusy);
-  assert.equal(data.pulse.get('ann')?.link.personId, 'u1');
+  assert.equal(saved.pulse.get('ann')?.link.personId, 'u1');
   live.clear();
   await call('POST /pulse/drop');
-  assert.equal(data.pulse.size, 0);
+  assert.equal(saved.pulse.size, 0);
+});
+
+test('a run that starts while Pulse is still answering blocks the change', async () => {
+  const { call, live, saved, broken } = setup();
+  const runStartsDuringCall = () => {
+    live.add('ann');
+    return null;
+  };
+  Object.defineProperty(broken, 'with', { get: runStartsDuringCall });
+  await assert.rejects(call('POST /pulse', { body: choice }), ConnectionBusy);
+  assert.equal(saved.pulse.size, 0);
 });
 
 test('the test button says so when Pulse was never connected', async () => {

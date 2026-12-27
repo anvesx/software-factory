@@ -1,9 +1,7 @@
-/** The deps shared by web.ts and watch.ts for starting runs. */
+/** What starting a run needs on this machine, for the web server and the board watcher. */
 import { randomBytes } from 'node:crypto';
-import type { StartDeps as RunsStartDeps } from '#features/runs/start/start.ts';
+import type { StartDeps } from '#features/runs/start/start.ts';
 import type { Parts } from '../worlds/parts.ts';
-
-export type StartDeps = RunsStartDeps;
 
 export function startDeps(parts: Parts, factoryVersion: string): StartDeps {
   return {

@@ -6,7 +6,7 @@ import type { GateReport } from './gates/types.ts';
 import { changedSince, ticketPaths } from './repo.ts';
 import { report } from './report.ts';
 
-const RULES = ['shape', 'types', 'lint', 'imports', 'unused', 'copies'];
+const RULES = ['shape', 'types', 'lint', 'imports', 'unused', 'copies', 'migrations'];
 const inRoom = process.argv.includes('--room');
 const ticketId = process.argv.slice(2).find((word) => !word.startsWith('--'));
 

@@ -1,7 +1,6 @@
-/** The people in the approval tests, the GitHub accounts they connected, and their reviews. */
-
+/** The people and GitHub stand-ins used by the approval tests. */
 import type { User } from '#contracts/ports/accounts/people.ts';
-import type { Review } from '#contracts/ports/work/code-host.ts';
+import type { CodeHost, PullRequest, Review } from '#contracts/ports/work/code-host.ts';
 
 export const HEAD = 'abc1234def';
 export const ACCOUNTS: Record<number, string> = {
@@ -27,3 +26,55 @@ export const PEOPLE = [
 export const review = (reviewerId: number, over: Partial<Review> = {}): Review => ({
   ...{ reviewerId, reviewer: `gh-${reviewerId}`, verdict: 'approved', commit: HEAD, ...over },
 });
+
+export type RigGitHub = {
+  muted: boolean;
+  during: () => Promise<void>;
+  reviews: Review[];
+  asked: string[];
+  broken: string;
+};
+
+export function rigGitHub(): RigGitHub {
+  return { muted: false, during: async () => undefined, reviews: [], asked: [], broken: '' };
+}
+
+export function rigPull(): PullRequest {
+  return {
+    number: 7,
+    url: 'https://github.test/7',
+    branch: 'factory/x',
+    title: 'T',
+    body: 'B',
+    headCommit: HEAD,
+    state: 'open',
+  };
+}
+
+export function makeHost(
+  github: RigGitHub,
+  pull: PullRequest,
+  comments: string[],
+): (runId: string) => CodeHost {
+  return (runId) => ({
+    remoteUrl: 'https://github.test/repo.git',
+    mainCommit: async () => HEAD,
+    openPullRequest: async () => pull,
+    getPullRequest: async () => pull,
+    reviews: async () => askForReviews(github, runId),
+    comment: async (number, text) => recordComment(github, comments, number, text),
+    merge: async () => HEAD,
+  });
+}
+
+async function askForReviews(github: RigGitHub, runId: string): Promise<Review[]> {
+  github.asked.push(runId);
+  if (github.broken === runId) throw new Error('GitHub is down');
+  await github.during();
+  return github.reviews;
+}
+
+function recordComment(github: RigGitHub, comments: string[], number: number, text: string): void {
+  if (github.muted) throw new Error('GitHub took no comment');
+  comments.push(`${number}: ${text}`);
+}

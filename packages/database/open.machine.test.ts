@@ -52,3 +52,20 @@ test('one line of SQL makes the first admin, and an email counts once whatever i
   await assert.rejects(pool.query(`insert into users (email, role) values ('b@c.d', 'boss')`));
   await pool.end();
 });
+
+test('a table change that cannot get its lock gives up and keeps nothing', async () => {
+  const pool = await openPool(database.connectionString);
+  const busy = await pool.connect();
+  try {
+    await pool.query(`delete from migrations where name = '005-github-accounts.sql'`);
+    await pool.query('drop table github_accounts');
+    await busy.query('begin; lock table users in access exclusive mode');
+    await assert.rejects(openPool(database.connectionString), { code: '55P03' });
+    const { rows } = await pool.query(`select to_regclass('github_accounts') as made`);
+    assert.deepEqual(rows, [{ made: null }]);
+  } finally {
+    await busy.query('rollback');
+    busy.release();
+    await pool.end();
+  }
+});

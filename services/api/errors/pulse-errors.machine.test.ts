@@ -14,7 +14,9 @@ const getRoute = (path: string, error: Error) => ({
 });
 
 test('a bad card is 422 and a failing Pulse is 502, each with its reason', async (t) => {
-  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'error', () => {
+    // The expected Pulse failure should not make the test output noisy.
+  });
   const { send, signIn } = await start(t, [
     getRoute('/api/card', new BadCard('A-1 Fix', '"Blocked by" is missing')),
     getRoute('/api/pulse', new PulseFailed(401, '/api/tasks', 'Invalid token ***')),

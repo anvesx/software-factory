@@ -11,6 +11,7 @@ const SEND_BACK: Partial<Record<RunState, readonly RunState[]>> = {
   merging: ['building', 'verifying'],
 };
 
+/** `resumeState` is the state a run left when it took a side exit. It may only return there. */
 export function canMove(from: AnyState, to: AnyState, resumeState: RunState | null): boolean {
   if (isFinal(from)) return false;
   if (!isRunState(from)) return to === resumeState || to === 'cancelled';

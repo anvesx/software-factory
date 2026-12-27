@@ -8,6 +8,18 @@ import { brokenRules, isTestFile } from '#packages/change-rules/rules.ts';
 
 type Bounds = { type: WorkType; allowedPaths: string[]; protectedPaths: string[] };
 
+export function checkPlan(value: unknown, bounds: Bounds): Plan {
+  const answer = asObject(value);
+  const summary = textField(answer, 'summary');
+  if (summary.length > 600) throw new Error('"summary" must be at most 600 characters');
+  const steps = shortList(answer, 'steps');
+  const paths = shortList(answer, 'paths');
+  for (const file of paths) checkPath(file, bounds);
+  const study = answer.study;
+  if (study === undefined || study === null) return { summary, steps, paths };
+  return { summary, steps, paths, study: study as PlanStudy };
+}
+
 function shortList(from: Record<string, unknown>, name: string): string[] {
   const list = textList(from, name);
   if (list.length < 1 || list.length > 12) throw new Error(`"${name}" must hold 1 to 12 entries`);
@@ -15,7 +27,7 @@ function shortList(from: Record<string, unknown>, name: string): string[] {
 }
 
 function checkPath(file: string, { type, allowedPaths, protectedPaths }: Bounds): void {
-  if (file === '' || file.endsWith('/') || file.includes('..') || /[*\s]/.test(file)) {
+  if (file === '' || file.endsWith('/') || hasParentStep(file) || /[*\s]/.test(file)) {
     throw new Error(`"${file}" is not a plain path: no trailing /, "..", "*" or spaces`);
   }
   if (!isInsideAny(file, allowedPaths)) throw new Error(`${file} is outside the ticket's folders`);
@@ -29,14 +41,7 @@ function checkPath(file: string, { type, allowedPaths, protectedPaths }: Bounds)
   }
 }
 
-export function checkPlan(value: unknown, bounds: Bounds): Plan {
-  const answer = asObject(value);
-  const summary = textField(answer, 'summary');
-  if (summary.length > 600) throw new Error('"summary" must be at most 600 characters');
-  const steps = shortList(answer, 'steps');
-  const paths = shortList(answer, 'paths');
-  for (const file of paths) checkPath(file, bounds);
-  const study = answer.study;
-  if (study === undefined || study === null) return { summary, steps, paths };
-  return { summary, steps, paths, study: study as PlanStudy };
+/** `a..b.ts` is a fine name. Only a whole part of `..` climbs out of the folder. */
+function hasParentStep(file: string): boolean {
+  return file.split('/').includes('..');
 }

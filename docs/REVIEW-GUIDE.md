@@ -19,7 +19,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 3. [The step runner](../services/step-runner/step-runner.ts): the loop that runs one step and moves the run.
 4. [The fifteen steps](../steps), in number order. Each has one main file.
 5. [The web server](../services/api/server.ts), then [the features](../features): what a person can do.
-6. [The console](../apps/console/wire/start.ts): how the designer's screens get real data. The other files in `apps/console` are exact copies, so read them only for the design.
+6. [The console](../apps/console/wire/start.ts): how the designer's screens get real data. The files in `apps/console/design` are the designer's own, so read them only for the design.
 
 ## From rule to code to test
 
@@ -48,8 +48,9 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 
 | Command | Proves | Misses |
 |---|---|---|
-| `pnpm gate --room` | File size, folder rules, types, lint, all tests that need no machine | The database, ports and the real lock |
+| `pnpm gate --room` | File and folder size, the Stepdown Rule, imports, types, lint, unused code, copied code, database changes, all tests that need no machine | The database, ports and the real lock |
 | `pnpm gate` | The same, and those three | Real agents |
+| [The security workflow](../.github/workflows/security.yml), on every pull request | No secret in the history, no known hole in a dependency, no unsafe pattern in code, cloud set-up or workflows | Holes nobody has published yet |
 | `node --test 'services/local/browser/*.test.ts'` | People can use every button in a real browser, from start to merged. Set `FACTORY_FILMS` to a folder to record it | Browsers other than Chromium, phones |
 | `node evals/planted-bugs/run.ts` | Six wrong changes are stopped, each by the named check. One right change gets through | Wrong changes nobody thought of |
 

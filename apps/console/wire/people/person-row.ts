@@ -4,11 +4,6 @@ import { htmlEscape } from '../words/escape.ts';
 
 export type Person = PeopleView['people'][number];
 
-export const showDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-export const roleName = (role: string): string => role.charAt(0).toUpperCase() + role.slice(1);
-
 export function personRow(person: Person, picked: boolean): string {
   const you = person.you ? ' <span class="pill ice">you</span>' : '';
   const off = person.active ? '' : ' <span class="pill ember">Switched off</span>';
@@ -21,4 +16,16 @@ export function personRow(person: Person, picked: boolean): string {
     `<small>${htmlEscape(person.email)}</small></span>` +
     `<span class="rt">${role}<br>${seen}</span></button>`
   );
+}
+
+export function showDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function roleName(role: string): string {
+  return role.charAt(0).toUpperCase() + role.slice(1);
 }

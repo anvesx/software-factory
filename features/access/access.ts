@@ -18,12 +18,12 @@ const minimumRole: Record<Action, Role> = {
   'manage-users': 'admin',
 };
 
-export function can(role: Role, action: Action): boolean {
-  return ROLES.indexOf(role) >= ROLES.indexOf(minimumRole[action]);
-}
-
 export function allowedActions(role: Role): Action[] {
   return ACTIONS.filter((action) => can(role, action));
+}
+
+export function can(role: Role, action: Action): boolean {
+  return ROLES.indexOf(role) >= ROLES.indexOf(minimumRole[action]);
 }
 
 export function roleOf(people: Record<string, Role>, email: string): Role | null {

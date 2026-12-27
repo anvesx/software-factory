@@ -15,8 +15,17 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
+export async function sendFile(res: ServerResponse, consoleDir: string, pathname: string) {
+  const file = await readConsoleFile(consoleDir, pathname);
+  if (!file) throw new NotFound('Not found');
+  const { kind, bytes } = file;
+  const body = kind === '.ts' ? stripTypeScriptTypes(bytes.toString('utf8')) : bytes;
+  const type = TYPES[kind] ?? 'application/octet-stream';
+  res.writeHead(200, { 'content-type': type }).end(body);
+}
+
 /** Judged on the real path, so neither `..` nor a symlink can lead out. */
-async function read(consoleDir: string, pathname: string) {
+async function readConsoleFile(consoleDir: string, pathname: string) {
   const library = LIBRARY_FILES.get(pathname);
   if (library) return { kind: '.js', bytes: await readFile(library) };
   try {
@@ -28,18 +37,13 @@ async function read(consoleDir: string, pathname: string) {
     if (!real.startsWith(root + path.sep) || lower.endsWith('.test.ts')) return null;
     return { kind: path.extname(lower), bytes: await readFile(real) };
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code ?? '';
-    const absent = ['ENOENT', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', 'ERR_INVALID_ARG_VALUE'];
-    if (error instanceof URIError || absent.includes(code)) return null;
+    if (fileIsAbsent(error)) return null;
     throw error;
   }
 }
 
-export async function sendFile(res: ServerResponse, consoleDir: string, pathname: string) {
-  const file = await read(consoleDir, pathname);
-  if (!file) throw new NotFound('Not found');
-  const { kind, bytes } = file;
-  const body = kind === '.ts' ? stripTypeScriptTypes(bytes.toString('utf8')) : bytes;
-  const type = TYPES[kind] ?? 'application/octet-stream';
-  res.writeHead(200, { 'content-type': type }).end(body);
+function fileIsAbsent(error: unknown): boolean {
+  if (error instanceof URIError) return true;
+  const code = (error as NodeJS.ErrnoException).code ?? '';
+  return ['ENOENT', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', 'ERR_INVALID_ARG_VALUE'].includes(code);
 }

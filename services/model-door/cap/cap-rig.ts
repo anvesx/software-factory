@@ -25,7 +25,9 @@ export async function capped(
   const door = await startModelDoor({
     allowedHosts: [],
     port: 0,
-    log: () => {},
+    log: () => {
+      // Spending tests do not inspect connection records.
+    },
     google: {
       project: 'p1',
       location: 'global',

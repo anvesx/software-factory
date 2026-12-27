@@ -1,3 +1,4 @@
+/** Collects what the wording rules may say about the selected run. */
 import { changedFiles, changedLines } from '../plan-panel/diff.ts';
 import type { ConsoleRun } from '../words/types.ts';
 

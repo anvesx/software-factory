@@ -31,19 +31,15 @@ export function diagnoseStep(deps: Deps): Step {
     } catch (error) {
       return { kind: 'needs-access', what: error instanceof Error ? error.message : String(error) };
     }
-    const found = await ask(deps.agent, room, base, context, deps.worker);
+    const found = await askForCause(deps, { room, base, context });
     await evidence.add('diagnosis', { base, ...found });
     return { kind: 'done', note: `The change belongs in ${found.files.join(', ')}` };
   };
 }
 
-async function ask(
-  agent: Agent,
-  room: GitRoom,
-  base: string,
-  context: StepContext,
-  worker: Worker,
-) {
+type Reading = { room: GitRoom; base: string; context: StepContext };
+
+async function askForCause({ agent, worker }: Deps, { room, base, context }: Reading) {
   const { ticket, evidence } = context;
   const intent = await evidence.latest('intent');
   if (!intent) throw new Error('Diagnose needs an intent record');

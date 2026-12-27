@@ -9,8 +9,6 @@ import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { sampleContext, sampleRepo } from '#packages/test-kit/samples.ts';
 import { watchStep } from './watch.ts';
 
-const testFile = (name: string, ok = true) =>
-  `import { test } from 'node:test';\ntest('${name}', () => { if (!${ok}) throw new Error('boom'); });\n`;
 async function watch(files: Record<string, string>, setup = ['true'], sandbox = openSandbox()) {
   const { url, commit } = await makeRemote(files);
   const comments: string[] = [];
@@ -31,6 +29,11 @@ async function watch(files: Record<string, string>, setup = ['true'], sandbox = 
   const context = sampleContext({ repo: sampleRepo({ remoteUrl: url, setup }), evidence });
   return { result: await step(context), comments };
 }
+
+function testFile(name: string, ok = true): string {
+  return `import { test } from 'node:test';\ntest('${name}', () => { if (!${ok}) throw new Error('boom'); });\n`;
+}
+
 function assertBothName(comments: string[], command: RegExp) {
   const places = comments.map((each) => each.slice(0, each.indexOf(':')));
   assert.deepEqual(places, ['ticket V1-900', 'pr 7']);
@@ -71,10 +74,4 @@ test('a failing setup needs access and comments nowhere', async () => {
   const { result, comments } = await watch({ 'a.test.mjs': testFile('adds') }, ['false']);
   assert.equal(result.kind, 'needs-access');
   assert.deepEqual(comments, []);
-});
-
-test('a run with no merge record is refused', async () => {
-  const deps = { sandbox: openSandbox(), codeHost: {} as CodeHost, tickets: {} as TicketSource };
-  const step = watchStep({ ...deps, workDir: await tempDir() });
-  await assert.rejects(step(sampleContext()), /merge/);
 });

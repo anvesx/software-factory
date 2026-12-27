@@ -1,3 +1,4 @@
+/** The console's calls to the server, and what a refusal looks like. */
 import type { ApiError } from '#contracts/api/console.ts';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
@@ -18,14 +19,6 @@ export class Refusal extends Error {
 }
 
 const LIMIT_MS = 10_000;
-const jsonOf = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
-
 /** The console's only way to the server. A server that goes quiet counts as one that is not there. */
 export function makeApi(fetch: Fetch, limitMs = LIMIT_MS): Api {
   const ask = async <T>(path: string, init?: RequestInit): Promise<T> => {
@@ -45,4 +38,13 @@ export function makeApi(fetch: Fetch, limitMs = LIMIT_MS): Api {
     get: (path) => ask(path),
     post: (path, body = {}) => ask(path, { method: 'POST', headers, body: JSON.stringify(body) }),
   };
+}
+
+function jsonOf(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    // An answer that is not JSON has no sentence of its own, so the status speaks for it.
+    return null;
+  }
 }

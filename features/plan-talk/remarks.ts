@@ -21,14 +21,6 @@ export async function addComment(plan: FoundPlan, author: string, id: string, fi
   await plan.evidence.add('plan-comment', { id, author, section, quote, text, planHash });
 }
 
-export async function addQuestion(plan: FoundPlan, author: string, fields: Fields) {
-  const text = whatTheySay(fields.text);
-  if ((await remarksOn(plan)).answering) {
-    throw new BadRequest('The agent is still answering. Wait a moment.');
-  }
-  await plan.evidence.add('plan-chat', { author, text, planHash: plan.hash });
-}
-
 function whatTheySay(value: unknown): string {
   const text = trimmed(value);
   if (text === '') throw new BadRequest('Write something first.');
@@ -36,4 +28,14 @@ function whatTheySay(value: unknown): string {
   return text;
 }
 
-const trimmed = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+function trimmed(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export async function addQuestion(plan: FoundPlan, author: string, fields: Fields) {
+  const text = whatTheySay(fields.text);
+  if ((await remarksOn(plan)).answering) {
+    throw new BadRequest('The agent is still answering. Wait a moment.');
+  }
+  await plan.evidence.add('plan-chat', { author, text, planHash: plan.hash });
+}

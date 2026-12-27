@@ -1,9 +1,9 @@
 /** Watches boards for assigned cards and starts runs. */
+import type { StartDeps } from '#features/runs/start/start.ts';
 import { startAssigned } from '#features/runs/start/start.ts';
 import { startWatcher } from '#services/watcher/start-watcher.ts';
 import type { Parts } from '../worlds/parts.ts';
 import { assignedStarter } from './start-assigned.ts';
-import type { StartDeps } from './start-deps.ts';
 import { boardsToWatch } from './starters.ts';
 
 export function watchBoards(parts: Parts, deps: StartDeps) {

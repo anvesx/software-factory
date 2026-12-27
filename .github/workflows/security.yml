@@ -1,0 +1,51 @@
+name: Security
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  schedule:
+    # New holes are found in old libraries, so this also runs when nobody changes the code.
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Secrets in the code or its history
+            run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --config /repo/config/gitleaks.toml --redact
+          - name: Known holes in libraries
+            run: docker run --rm -v "$PWD:/repo" ghcr.io/google/osv-scanner:v2.8.1 scan --lockfile /repo/pnpm-lock.yaml
+          - name: Unsafe code
+            # The designer's screens build HTML from text by hand, and escape it. That one rule is off
+            # for them and on everywhere else.
+            run: |
+              rules="--config p/typescript --config p/owasp-top-ten --error --metrics off"
+              pipx run semgrep==1.174.0 scan $rules --exclude apps/console/design
+              pipx run semgrep==1.174.0 scan $rules --exclude-rule javascript.browser.security.raw-html-concat.raw-html-concat apps/console/design
+          - name: Unsafe cloud set-up
+            run: docker run --rm -v "$PWD:/repo" ghcr.io/aquasecurity/trivy:0.77.0 config --severity HIGH,CRITICAL --exit-code 1 /repo/infra
+          - name: Unsafe workflows
+            run: pipx run zizmor==1.33.1 --offline --min-severity medium .github
+          - name: Python worker
+            run: pipx run ruff==0.15.14 check connectors
+          - name: Workflow syntax
+            run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: ${{ matrix.run }}

@@ -6,6 +6,29 @@ export class BadFactoryEnv extends Error {
   override name = 'BadFactoryEnv';
 }
 
+const GOOGLE_CLIENT = 'Find it at console.cloud.google.com, Google Auth platform, Clients.';
+const MODEL = 'Use a Gemini model id from Model Garden at console.cloud.google.com.';
+
+const WHERE_TO_GET = {
+  GOOGLE_CLIENT_ID: GOOGLE_CLIENT,
+  GOOGLE_CLIENT_SECRET: `${GOOGLE_CLIENT} It is shown once, when the client is made.`,
+  GCP_PROJECT: 'Run "gcloud projects list" and use a PROJECT_ID.',
+  GEMINI_FLASH_MODEL: MODEL,
+  GEMINI_PRO_MODEL: MODEL,
+  GEMINI_CHECK_MODEL: `${MODEL} Pick a third model: it writes the hidden tests.`,
+  PULSE_URLS: 'Use the address of your Pulse board. Put a comma between two addresses.',
+};
+
+/** Names every missing setting at once, so the file is fixed in one go. */
+export function refuseMissing(read: (name: string) => string, file: string): void {
+  const names = Object.keys(WHERE_TO_GET) as (keyof typeof WHERE_TO_GET)[];
+  const missing = names.filter((name) => read(name) === '');
+  if (missing.length > 0) {
+    const lines = missing.map((name) => `${name} is missing from ${file}. ${WHERE_TO_GET[name]}`);
+    throw new BadFactoryEnv(lines.join('\n'));
+  }
+}
+
 export async function refuseUnsafeFile(file: string): Promise<void> {
   const found = await stat(file).catch(() => null);
   if (!found) throw new BadFactoryEnv(`There is no ${file}. Copy .env.example there, fill it in.`);
@@ -37,13 +60,15 @@ export function refuseSameModel(read: (name: string) => string): void {
   }
 }
 
-/** Validate the daily Gemini limit in US dollars and return micros. */
-const DAILY_LIMIT_REGEX = /^\d{1,6}(\.\d{1,2})?$/;
+const DAILY_LIMIT = /^\d{1,6}(\.\d{1,2})?$/;
+const USUAL_LIMIT_MICROS = 1_000_000_000;
 
-export function validateDailyLimit(text: string): number {
-  if (!DAILY_LIMIT_REGEX.test(text)) {
+/** The daily Gemini limit is written in US dollars and counted in millionths. Blank means 1,000. */
+export function dailyLimitMicrosFrom(text: string): number {
+  if (text === '') return USUAL_LIMIT_MICROS;
+  if (!DAILY_LIMIT.test(text)) {
     throw new BadFactoryEnv(
-      'GEMINI_DAILY_LIMIT_USD must be a number like 10 or 2.50 (max 6 digits, 2 decimals).',
+      'GEMINI_DAILY_LIMIT_USD must be a number like 1000 or 2.50 (max 6 digits, 2 decimals).',
     );
   }
   return Math.round(Number(text) * 1_000_000);

@@ -22,13 +22,13 @@ export async function shop(folder: string, lock: string[]): Promise<string> {
   return repo;
 }
 
+export function run([program = '', ...args]: string[], cwd: string): string {
+  return execFileSync(program, args, { cwd, encoding: 'utf8', stdio: 'pipe' });
+}
+
 export async function filesOf(repo: string): Promise<Record<string, string>> {
   const entries = await readdir(repo, { withFileTypes: true });
   const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
   const texts = names.map(async (name) => [name, await readFile(path.join(repo, name), 'utf8')]);
   return Object.fromEntries(await Promise.all(texts));
-}
-
-export function run([program = '', ...args]: string[], cwd: string): string {
-  return execFileSync(program, args, { cwd, encoding: 'utf8', stdio: 'pipe' });
 }

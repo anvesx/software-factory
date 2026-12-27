@@ -1,7 +1,7 @@
+/** Server answers for the wire's tests. Times are easy to read: every stage starts on the minute. */
 import type { ConsoleStage, RunDetail, RunSummary, StageView } from '#contracts/api/console.ts';
 import type { Stages } from '../words/types.ts';
 
-/** Server answers for the wire's tests. Times are easy to read: every stage starts on the minute. */
 const IDS = ['intake', 'spec', 'plan', 'gate-plan', 'build', 'verify', 'review', 'gate-merge'];
 const ALL = [...IDS, 'merge', 'watch'];
 
@@ -16,8 +16,26 @@ export const stages: Stages = Object.fromEntries(
   }),
 );
 
-export const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 9, minute)).toISOString();
-export const seconds = (minute: number) => Date.parse(at(minute)) / 1000;
+export function seconds(minute: number): number {
+  return Date.parse(at(minute)) / 1000;
+}
+
+export function at(minute: number): string {
+  return new Date(Date.UTC(2026, 0, 1, 9, minute)).toISOString();
+}
+
+/** A run whose stages before `stage` are done, one minute each. */
+export function detail(over: Partial<RunDetail> = {}): RunDetail {
+  const base = summary(over);
+  const now = ALL.indexOf(base.stage);
+  return {
+    ...base,
+    ...{ stages: ALL.map((id, i) => stageView(id, i, now)), history: [], questions: [] },
+    ...{ plan: null, planHash: null, background: null, patchId: null, pullRequest: null },
+    ...{ tests: [], checks: [], findings: [], notes: [], diff: '' },
+    ...over,
+  };
+}
 
 export function summary(over: Partial<RunSummary> = {}): RunSummary {
   return {
@@ -28,30 +46,17 @@ export function summary(over: Partial<RunSummary> = {}): RunSummary {
   };
 }
 
-/** A run whose stages before `stage` are done, one minute each. */
-export function detail(over: Partial<RunDetail> = {}): RunDetail {
-  const base = summary(over);
-  const now = ALL.indexOf(base.stage);
-  const view = (id: string, i: number): StageView => ({
+function stageView(id: string, i: number, now: number): StageView {
+  return {
     id: id as ConsoleStage,
-    state: i < now ? 'done' : i === now ? 'active' : 'todo',
+    state: stateAt(i, now),
     tries: i <= now ? 1 : 0,
     startedAt: i <= now ? at(i) : null,
     seconds: i <= now ? 60 : 0,
-  });
-  return {
-    ...base,
-    ...{ stages: ALL.map(view), history: [], questions: [], plan: null, planHash: null },
-    ...{
-      background: null,
-      patchId: null,
-      tests: [],
-      checks: [],
-      findings: [],
-      notes: [],
-      pullRequest: null,
-      diff: '',
-    },
-    ...over,
   };
+}
+
+function stateAt(i: number, now: number): StageView['state'] {
+  if (i < now) return 'done';
+  return i === now ? 'active' : 'todo';
 }

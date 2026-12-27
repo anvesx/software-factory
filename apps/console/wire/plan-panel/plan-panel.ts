@@ -3,30 +3,17 @@ import type { RunDetail } from '#contracts/api/console.ts';
 import type { AccountsApp } from '../panels/design-panels.ts';
 import { safe } from '../words/rule.ts';
 
-const code = (piece: string): string =>
-  piece.includes('\n') ? `<pre>${safe(piece)}</pre>` : `<code>${safe(piece)}</code>`;
-
-/** Every second piece is what stood between two backticks. A lone backtick stays as it is. */
-const inline = (text: string): string =>
-  text
-    .split(/`([^`]+)`/)
-    .map((piece, i) => (i % 2 === 1 ? code(piece) : safe(piece)))
-    .join('');
-
-const para = (text: string): string => (text ? `<p>${inline(text)}</p>` : '');
-
-const list = (items: readonly string[]): string =>
-  `<ol class="steps">${items.map((s) => `<li><span>${inline(s)}</span></li>`).join('')}</ol>`;
-
-const section = (title: string, body: string): string =>
-  body ? `<div class="sec"><div class="lab"><span>${safe(title)}</span></div>${body}</div>` : '';
-
-function testSection(test: RunDetail['tests'][number]): string {
-  const hidden = test.set === 'hidden' ? '<p><small>Hidden from the builder</small></p>' : '';
-  return section(
-    'Test that must pass',
-    `<p><code>${safe(test.path)}</code></p>${hidden}<pre>${safe(test.content)}</pre>`,
-  );
+export function installPlanPanel(app: AccountsApp): void {
+  app.panels.plan = () => ({
+    icon: 'list',
+    title: 'The whole plan',
+    tag: app.cur()?.summary.ticketId ?? '',
+    body: bodyOf(app.cur()?.detail ?? undefined, app.cur()?.summary.id),
+  });
+  app.DO.plan = () => {
+    app.S.panel = { kind: 'plan' };
+    app.paint();
+  };
 }
 
 function bodyOf(run: RunDetail | undefined, id = ''): string {
@@ -49,15 +36,36 @@ function bodyOf(run: RunDetail | undefined, id = ''): string {
   return parts.join('');
 }
 
-export function installPlanPanel(app: AccountsApp): void {
-  app.panels.plan = () => ({
-    icon: 'list',
-    title: 'The whole plan',
-    tag: app.cur()?.summary.ticketId ?? '',
-    body: bodyOf(app.cur()?.detail ?? undefined, app.cur()?.summary.id),
-  });
-  app.DO.plan = () => {
-    app.S.panel = { kind: 'plan' };
-    app.paint();
-  };
+function para(text: string): string {
+  return text ? `<p>${inline(text)}</p>` : '';
+}
+
+/** Every second piece is what stood between two backticks. A lone backtick stays as it is. */
+function inline(text: string): string {
+  return text
+    .split(/`([^`]+)`/)
+    .map((piece, i) => (i % 2 === 1 ? code(piece) : safe(piece)))
+    .join('');
+}
+
+function code(piece: string): string {
+  return piece.includes('\n') ? `<pre>${safe(piece)}</pre>` : `<code>${safe(piece)}</code>`;
+}
+
+function list(items: readonly string[]): string {
+  return `<ol class="steps">${items.map((s) => `<li><span>${inline(s)}</span></li>`).join('')}</ol>`;
+}
+
+function section(title: string, body: string): string {
+  return body
+    ? `<div class="sec"><div class="lab"><span>${safe(title)}</span></div>${body}</div>`
+    : '';
+}
+
+function testSection(test: RunDetail['tests'][number]): string {
+  const hidden = test.set === 'hidden' ? '<p><small>Hidden from the builder</small></p>' : '';
+  return section(
+    'Test that must pass',
+    `<p><code>${safe(test.path)}</code></p>${hidden}<pre>${safe(test.content)}</pre>`,
+  );
 }

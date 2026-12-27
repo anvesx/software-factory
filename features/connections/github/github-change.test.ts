@@ -8,15 +8,15 @@ import { APP, GRANT, link } from '../test-rig/test-services.ts';
 const good = { installationId: 1, repositoryId: 11 };
 
 test('while a run is live the repo cannot be changed or dropped', async () => {
-  const { call, data, live } = setup();
-  data.app = APP;
-  data.grants.set('ann', GRANT);
-  data.github.set('ann', link(1, 12, 'other'));
+  const { call, saved, live } = setup();
+  saved.app = APP;
+  saved.grants.set('ann', GRANT);
+  saved.github.set('ann', link(1, 12, 'other'));
   live.add('ann');
   await assert.rejects(call('POST /github', { body: good }), ConnectionBusy);
   await assert.rejects(call('POST /github/drop'), ConnectionBusy);
-  assert.equal(data.github.get('ann')?.repo, 'other');
+  assert.equal(saved.github.get('ann')?.repo, 'other');
   live.clear();
   await call('POST /github/drop');
-  assert.deepEqual([data.github.size, data.grants.size], [0, 0]);
+  assert.deepEqual([saved.github.size, saved.grants.size], [0, 0]);
 });

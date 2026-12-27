@@ -1,10 +1,49 @@
-/** The two ways a build try ends: a patch is recorded, or the room goes back with feedback. */
+/** The ways a build try ends: the patch is recorded, reused, or sent back with feedback. */
+import type { TestFile } from '#contracts/handoff/evidence.ts';
+import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { StepContext, StepResult } from '#contracts/handoff/step.ts';
+import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { patchId } from '#packages/git-room/patch.ts';
 import type { GitRoom } from '#packages/git-room/room.ts';
 import { BASE_REF } from '#packages/run-rooms/run-rooms.ts';
+import { commitAside, problemsIn } from './commit.ts';
 
-export async function undo(
+type Change = {
+  room: GitRoom;
+  before: string;
+  worker: string;
+  repo: RepoProfile;
+  paths: string[];
+  visible: { files: TestFile[] };
+};
+
+export async function finishBuild(
+  { sandbox }: { sandbox: Sandbox },
+  context: StepContext,
+  change: Change,
+): Promise<StepResult> {
+  const { room, before, worker, repo, paths, visible } = change;
+  if (!(await room.git('status', '--porcelain'))) return unchangedBuild(context, room, before);
+  const commit = await commitAside(sandbox, repo, room, before);
+  const rules = { paths, tests: visible.files, protectedPaths: repo.protectedPaths };
+  const problems = await problemsIn(room, commit, rules);
+  if (problems.length > 0) return undo(context, room, before, problems);
+  await room.checkout(commit);
+  return record(context, room, commit, worker);
+}
+
+async function unchangedBuild(
+  context: StepContext,
+  room: GitRoom,
+  before: string,
+): Promise<StepResult> {
+  const earlier = await context.evidence.latest('patch');
+  if (!earlier) return undo(context, room, before, ['The agent changed no file']);
+  await context.evidence.add('patch', earlier);
+  return { kind: 'done', note: 'No new edit: the earlier patch stands' };
+}
+
+async function undo(
   { evidence }: StepContext,
   room: GitRoom,
   before: string,

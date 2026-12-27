@@ -1,4 +1,4 @@
-/** Escape & < > " ' in all text, including attribute values. */
+/** Makes text from the server safe to put into the page's HTML, attribute values included. */
 export const htmlEscape = (text: string): string =>
   text
     .replace(/&/g, '&amp;')
