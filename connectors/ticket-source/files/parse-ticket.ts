@@ -52,7 +52,7 @@ export function parseTicket(file: string, text: string): Ticket {
   const requester = field('requester').trim();
   if (!requester) bad(file, 'bad requester');
   const blockedBy = list(file, field('blockedBy'));
-  if (blockedBy.includes(id)) bad(file, 'blocks itself');
+  if (blockedBy.some((item) => item.toLowerCase() === id.toLowerCase())) bad(file, 'blocks itself');
   return {
     id,
     title,
