@@ -19,9 +19,31 @@ type Parts = {
 const RETRY_MS = 60_000;
 
 export function planPoster(parts: Parts) {
-  const { store, customerId, tickets, pageOf, now, log } = parts;
+  const { store, customerId, now, log } = parts;
   const retryAt = new Map<string, number>();
   let current: Promise<void> | null = null;
+
+  async function postOnce(run: Run): Promise<void> {
+    try {
+      const evidence = store.evidence(run);
+      const hash = await planHash(evidence);
+      if (!hash) return;
+      const posted = await evidence.all('plan-posted');
+      if (posted.some((each) => each.planHash === hash)) return;
+      await post(parts, run, evidence, hash);
+    } catch (error) {
+      retryAt.set(run.id, now() + RETRY_MS);
+      log(`Could not put the plan on ${run.ticketId}: ${message(error)}`);
+    }
+  }
+
+  async function look(): Promise<void> {
+    const runs = await store.list(customerId);
+    const waiting = runs.filter(
+      (run) => run.waitingFor === 'plan-approval' && now() >= (retryAt.get(run.id) ?? 0),
+    );
+    await Promise.all(waiting.map(postOnce));
+  }
 
   /** A second look while the first still runs waits for the first. It never throws. */
   function tick(): Promise<void> {
@@ -33,41 +55,21 @@ export function planPoster(parts: Parts) {
     return current;
   }
 
-  async function look(): Promise<void> {
-    const waiting = (await store.list(customerId)).filter(
-      (run) => run.waitingFor === 'plan-approval' && now() >= (retryAt.get(run.id) ?? 0),
-    );
-    await Promise.all(waiting.map(postOnce));
-  }
-
-  async function postOnce(run: Run): Promise<void> {
-    try {
-      const evidence = store.evidence(run);
-      const hash = await planHash(evidence);
-      if (!hash) return;
-      const posted = await evidence.all('plan-posted');
-      if (posted.some((each) => each.planHash === hash)) return;
-      await post(run, evidence, hash);
-    } catch (error) {
-      retryAt.set(run.id, now() + RETRY_MS);
-      log(`Could not put the plan on ${run.ticketId}: ${message(error)}`);
-    }
-  }
-
-  async function post(run: Run, evidence: EvidenceLog, hash: string): Promise<void> {
-    const source = await tickets(run);
-    const { title } = await source.get(run.ticketId);
-    const name = `${run.ticketId}-plan.md`;
-    const says = `The plan is ready. Read it, comment on it and approve it here: ${pageOf(run)}
-
-It waits for a person's approval. The same plan is in the attached file, ${name}.`;
-    const text = await planFile(run.ticketId, title, evidence);
-    await source.comment(run.ticketId, 'factory', says, { name, text });
-    await evidence.add('plan-posted', { planHash: hash });
-  }
-
   return { tick };
 }
 
-const message = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+async function post(parts: Parts, run: Run, evidence: EvidenceLog, hash: string): Promise<void> {
+  const source = await parts.tickets(run);
+  const { title } = await source.get(run.ticketId);
+  const name = `${run.ticketId}-plan.md`;
+  const says = `The plan is ready. Read it, comment on it and approve it here: ${parts.pageOf(run)}
+
+It waits for a person's approval. The same plan is in the attached file, ${name}.`;
+  const text = await planFile(run.ticketId, title, evidence);
+  await source.comment(run.ticketId, 'factory', says, { name, text });
+  await evidence.add('plan-posted', { planHash: hash });
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

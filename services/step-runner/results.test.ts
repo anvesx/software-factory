@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answer, world } from './world.ts';
+import { answer } from './steps.ts';
+import { world } from './world.ts';
 
 test('waiting is saved once, not on every tick', async () => {
   const w = await world('queued', {

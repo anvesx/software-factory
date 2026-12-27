@@ -7,7 +7,7 @@ import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
 import { sampleRepo, sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
 import { stepRunner } from './step-runner.ts';
-import { done, stepsWith } from './world.ts';
+import { done, stepsWith } from './steps.ts';
 
 /** Ticks once over `runs`; `refuse` maps an owner to the reason their world fails. */
 async function factory(runs: Partial<Run>[], step: Step, refuse: Record<string, string> = {}) {
@@ -21,8 +21,8 @@ async function factory(runs: Partial<Run>[], step: Step, refuse: Record<string, 
     const tickets: TicketSource = {
       list: async () => [],
       get: async (ticketId) => sampleTicket({ id: ticketId, title: `Card of ${ownerId}` }),
-      comment: async () => {},
-      close: async () => {},
+      comment: async () => undefined,
+      close: async () => undefined,
     };
     const repo = { ...sampleRepo(), name: `repo-of-${ownerId}` };
     return { tickets, repo, steps: stepsWith({ received: step }) };
@@ -32,12 +32,15 @@ async function factory(runs: Partial<Run>[], step: Step, refuse: Record<string, 
   await runner.idle();
   return { store, asked, state: async (id: string) => (await store.get(id))?.state };
 }
+
 test('two owners get their own tickets and repos at the same time', {
   timeout: 5_000,
 }, async () => {
   const seen: string[] = [];
-  let release = () => {};
-  const both = new Promise<void>((resolve) => (release = resolve));
+  let release: () => void = () => undefined;
+  const both = new Promise<void>((resolve) => {
+    release = () => resolve();
+  });
   const meet: Step = async ({ ticket, repo }) => {
     seen.push(`${ticket.title} in ${repo.name}`);
     if (seen.length === 2) release();
@@ -53,7 +56,6 @@ test('two owners get their own tickets and repos at the same time', {
   );
   assert.deepEqual(seen.sort(), ['Card of ana in repo-of-ana', 'Card of bo in repo-of-bo']);
 });
-
 test('a world that fails pauses only its own run, with the first line of the reason', async () => {
   const runs = [
     { id: 'a', ownerId: 'ana' },
@@ -64,7 +66,6 @@ test('a world that fails pauses only its own run, with the first line of the rea
   assert.equal((await f.store.events('a')).at(-1)?.note, 'Pulse is not connected');
   assert.equal(await f.state('b'), 'screened');
 });
-
 test('a world is asked for once per step, and never for a run with nothing to do', async () => {
   const f = await factory(
     [

@@ -13,8 +13,6 @@ export type People = {
 /** The commit the factory checked, and the newest commit on the pull request. */
 export type Heads = { checked: string; live: string };
 
-const short = (commit: string) => commit.slice(0, 7);
-
 export async function whoApproved(
   { people, userOfGitHub }: People,
   heads: Heads,
@@ -30,4 +28,8 @@ export async function whoApproved(
   if (!person.active || !person.role || !can(person.role, 'approve-merge'))
     return { why: 'Approving a merge needs the owner role in the factory.' };
   return { email: person.email };
+}
+
+function short(commit: string): string {
+  return commit.slice(0, 7);
 }
