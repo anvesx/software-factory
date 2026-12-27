@@ -1,7 +1,8 @@
-/** The last gate: merges the exact change a person approved, on the main commit it was tested on. */
+/** The last gate merges the exact approved change on the main commit where it was tested. */
+import type { EvidenceMap, Patch } from '#contracts/handoff/evidence.ts';
 import type { Step, StepContext, StepResult } from '#contracts/handoff/step.ts';
 import type { Signer } from '#contracts/ports/guards/signer.ts';
-import type { CodeHost } from '#contracts/ports/work/code-host.ts';
+import type { CodeHost, PullRequest } from '#contracts/ports/work/code-host.ts';
 import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { approvedMerge, approvedPlan, verifiedPatch } from '#packages/proofs/proofs.ts';
@@ -15,28 +16,45 @@ export function mergeStep(deps: Deps): Step {
     if (await context.evidence.latest('merge')) return close(deps, context);
     const { patch, record } = await proven(deps.signer, context);
     const pr = await deps.codeHost.getPullRequest(record.number);
-    // Checked even when merged: someone else's content must never be recorded as this run's.
-    if (pr.headCommit !== record.headCommit) {
-      return { kind: 'needs-access', what: `Someone else pushed to ${pr.url}` };
-    }
-    if (pr.state === 'closed') return { kind: 'needs-access', what: `${pr.url} was closed` };
+    const refused = pullRequestProblem(pr, record);
+    if (refused) return refused;
     const main = await deps.codeHost.mainCommit();
-    // Merging a merged pull request again gives its commit, which covers a crash before the record.
-    if (pr.state === 'merged' || main === patch.base) {
-      // The record is unsigned, so the commit it names proves nothing about the files.
-      if (!(await holdsTree(deps, context, pr.headCommit, patch.tree))) {
-        return { kind: 'needs-access', what: `${pr.url} does not hold the verified files` };
-      }
-      try {
-        const commit = await deps.codeHost.merge(pr.number, pr.headCommit);
-        await context.evidence.add('merge', { commit });
-        return close(deps, context);
-      } catch (error) {
-        if (!(error instanceof HeadMoved)) throw error;
-      }
-    }
+    const merged = await mergeCurrent(deps, context, { patch, pr, main });
+    if (merged) return merged;
     return moveOntoMain(deps, context, patch);
   };
+}
+
+/** Checked even when merged because another person's content must never count as this run's. */
+function pullRequestProblem(
+  pr: PullRequest,
+  record: EvidenceMap['pull-request'],
+): StepResult | null {
+  if (pr.headCommit !== record.headCommit) {
+    return { kind: 'needs-access', what: `Someone else pushed to ${pr.url}` };
+  }
+  if (pr.state === 'closed') return { kind: 'needs-access', what: `${pr.url} was closed` };
+  return null;
+}
+
+async function mergeCurrent(
+  deps: Deps,
+  context: StepContext,
+  { patch, pr, main }: { patch: Patch; pr: PullRequest; main: string },
+): Promise<StepResult | null> {
+  if (pr.state !== 'merged' && main !== patch.base) return null;
+  // The unsigned pull-request record proves nothing about the files.
+  if (!(await holdsTree(deps, context, pr.headCommit, patch.tree))) {
+    return { kind: 'needs-access', what: `${pr.url} does not hold the verified files` };
+  }
+  try {
+    const commit = await deps.codeHost.merge(pr.number, pr.headCommit);
+    await context.evidence.add('merge', { commit });
+    return close(deps, context);
+  } catch (error) {
+    if (!(error instanceof HeadMoved)) throw error;
+    return null;
+  }
 }
 
 async function proven(signer: Signer, { run, evidence }: StepContext) {

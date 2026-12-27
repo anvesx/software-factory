@@ -9,7 +9,7 @@ import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { sampleContext, sampleRepo, sampleTicket } from '#packages/test-kit/samples.ts';
 import { verifyStep } from './verify.ts';
 
-export const RIGHT = 'export const add = (a, b) => a + b;\n';
+const RIGHT = 'export const add = (a, b) => a + b;\n';
 
 export function testSet(file: string, name: string, a: number, b: number): TestSet {
   const content = `import assert from 'node:assert';

@@ -48,7 +48,9 @@ test('a ticket title with a line break adds no label', async () => {
 });
 
 test('a git hook in the room does not run', async () => {
-  let plant = () => {};
+  let plant = () => {
+    // The hook cannot be planted until the push room exists.
+  };
   const set = await setUp(undefined, () => plant());
   const ran = path.join(set.workDir, 'hook-ran');
   plant = () => {

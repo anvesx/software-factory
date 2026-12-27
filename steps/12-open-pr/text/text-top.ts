@@ -2,24 +2,7 @@
 import type { Facts } from './facts.ts';
 import { cell, clause } from './safe.ts';
 
-/** The ticket's own "Why" part, or the goal when that says more than the first line does. */
-const whyText = ({ ticket, intent, plan }: Facts): string => {
-  const own = `\n${ticket.body}`
-    .split(/\r?\n## Why[ \t]*\r?\n/)[1]
-    ?.split(/^## /m)[0]
-    ?.trim();
-  if (own) return own;
-  const goal = intent?.goal ?? '';
-  return clause(goal) === clause(plan?.summary ?? '') ? '' : goal;
-};
-
-const checksText = (checks: Facts['checks']): string => {
-  if (checks.length === 0) return 'none recorded';
-  const passed = checks.filter((c) => c.passed).length;
-  return `${passed} of ${checks.length} passed`;
-};
-
-export const topTable = (facts: Facts): string => {
+export function topTable(facts: Facts): string {
   const rows = [
     `| Ticket | ${cell(facts.ticket.id)}: ${cell(facts.ticket.title)} (${cell(facts.ticket.type)}) |`,
   ];
@@ -35,4 +18,21 @@ export const topTable = (facts: Facts): string => {
   rows.push(`| Checks | ${checksText(facts.checks)} |`);
   rows.push('| Your part | Follow "How to review this", then approve here or in the factory |');
   return `| At a glance | |\n|---|---|\n${rows.join('\n')}`;
-};
+}
+
+/** The ticket's own "Why" part, or the goal when that says more than the first line does. */
+function whyText({ ticket, intent, plan }: Facts): string {
+  const own = `\n${ticket.body}`
+    .split(/\r?\n## Why[ \t]*\r?\n/)[1]
+    ?.split(/^## /m)[0]
+    ?.trim();
+  if (own) return own;
+  const goal = intent?.goal ?? '';
+  return clause(goal) === clause(plan?.summary ?? '') ? '' : goal;
+}
+
+function checksText(checks: Facts['checks']): string {
+  if (checks.length === 0) return 'none recorded';
+  const passed = checks.filter((check) => check.passed).length;
+  return `${passed} of ${checks.length} passed`;
+}

@@ -26,7 +26,9 @@ export function testCodeHost(url: string) {
     getPullRequest,
     openPullRequest: () => getPullRequest(1),
     reviews: async () => [],
-    comment: async () => {},
+    comment: async () => {
+      // Merge tests do not inspect comments.
+    },
     async merge(number, expected) {
       const { headCommit: head } = await getPullRequest(number);
       if (head !== expected) throw new HeadMoved(number);

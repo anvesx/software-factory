@@ -31,4 +31,6 @@ test('a symlink that the agent makes is refused', () =>
   }, /src\/total\.mjs is a link/));
 
 test('an agent that does nothing on attempt 1 gives feedback', () =>
-  refused(async () => {}, /changed no file/));
+  refused(async () => {
+    // This case proves that an agent may return without editing.
+  }, /changed no file/));
