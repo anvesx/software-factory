@@ -6,6 +6,7 @@
   max-height: calc(100vh - 140px);
   overflow: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   align-content: start;
 }
@@ -25,6 +26,13 @@
 }
 .plan-page aside .chat-answer {
   white-space: normal;
+}
+.plan-page aside pre {
+  margin: 8px 0;
+  padding: 12px;
+  overflow-x: auto;
+  background: var(--bg1);
+  border-radius: 8px;
 }
 .plan-page aside .old {
   opacity: 0.62;
