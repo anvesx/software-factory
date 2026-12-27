@@ -49,6 +49,8 @@ export type EvidenceMap = {
   /** What the last failed check told the builder. Names and categories only. */
   feedback: { from: string; problems: string[] };
   merge: { commit: string };
+  /** The plan with this hash is in the ticket's comments, as a file. */
+  'plan-posted': { planHash: string };
 };
 
 export type EvidenceKind = keyof EvidenceMap;

@@ -15,11 +15,14 @@ export type Ticket = {
   allowedPaths: string[];
 };
 
+/** A text file that goes with a comment, for example `V1-900-plan.md`. */
+export type NoteFile = { name: string; text: string };
+
 export interface TicketSource {
   list(): Promise<Ticket[]>;
   /** Throws `TicketNotFound` when the id is unknown. */
   get(id: string): Promise<Ticket>;
-  comment(id: string, author: string, text: string): Promise<void>;
+  comment(id: string, author: string, text: string, file?: NoteFile): Promise<void>;
   close(id: string): Promise<void>;
 }
 

@@ -54,6 +54,8 @@ export type RunDetail = RunSummary & {
   history: { at: string; actor: string; stage: ConsoleStage; note: string }[];
   questions: string[];
   plan: Plan | null;
+  /** Why the plan is what it is: the goal and the cause the factory found. */
+  background: { goal: string; outOfScope: string[]; cause: string } | null;
   /** An approval sends back this hash, so nobody approves a plan they were not shown. */
   planHash: string | null;
   patchId: string | null;
