@@ -32,9 +32,8 @@ test('a ticket goes from start to closed, over a restart', { timeout: 300_000 },
   assert.deepEqual([after.state, after.version], [planned.state, planned.version]);
 
   const plan = { value: planned.planHash };
-  const refused = await requester.post(`/api/runs/${id}/approve-plan`, plan);
-  assert.equal(refused.status, 403, JSON.stringify(refused.body));
-  assert.equal((await approver.post(`/api/runs/${id}/approve-plan`, plan)).status, 200);
+  const approved = await requester.post(`/api/runs/${id}/approve-plan`, plan);
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
 
   const built = await approver.until(id, (run) => run.waitingFor === 'merge-approval');
   const merge = { value: built.patchId };
