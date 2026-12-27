@@ -42,3 +42,20 @@ test('every answer carries the security headers', async (t) => {
     assert.equal(headers['x-content-type-options'], 'nosniff');
   }
 });
+
+test('sends the two libraries of the plan page and no other package', async (t) => {
+  const { send } = await start(t);
+  for (const url of ['/lib/marked.js', '/lib/purify.js']) {
+    const reply = await send('GET', url);
+    assert.equal(reply.status, 200, url);
+    assert.equal(reply.headers['content-type'], 'text/javascript; charset=utf-8');
+    assert.match(reply.text, /export\s*\{/);
+  }
+  for (const url of [
+    '/lib/pg.js',
+    '/lib/../node_modules/pg/package.json',
+    '/node_modules/marked',
+  ]) {
+    assert.equal((await send('GET', url)).status, 404, url);
+  }
+});

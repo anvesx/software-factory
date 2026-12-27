@@ -7,6 +7,7 @@ import { honestActions, pageActions } from './other-actions.ts';
 import type { Wire } from './page.ts';
 import { installPlanPanel } from './plan-panel.ts';
 import { makeRefresh } from './refresh.ts';
+import { planToReturnTo } from './return-to.ts';
 import { runActions } from './run-actions.ts';
 import { installSeams } from './seams.ts';
 import { askSession, firstAnswer, sayOnPage, sayWhenSlow } from './session.ts';
@@ -29,6 +30,8 @@ async function start(): Promise<void> {
   const app = page.App;
   const api = makeApi((url, init) => fetch(url, init));
   const { me, signInAs, waiting } = await sayWhenSlow(askSession(api, sayOnPage, pause), sayOnPage);
+  const plan = me ? planToReturnTo(sessionStorage) : null;
+  if (plan) return location.replace(plan);
   const stages = page.Logic.STAGE;
   const wire: Wire = {
     ...{ app, api, stages, me, signInAs, tickets: [], busy: false },

@@ -29,11 +29,12 @@ function testSection(test: RunDetail['tests'][number]): string {
   );
 }
 
-function bodyOf(run: RunDetail | undefined): string {
+function bodyOf(run: RunDetail | undefined, id = ''): string {
   const plan = run?.plan;
   const background = run?.background;
   if (!plan) return '<p>There is no plan yet.</p>';
-  const parts: string[] = [];
+  const page = `/plan.html?run=${encodeURIComponent(id)}`;
+  const parts = [`<p><a class="btn" href="${page}">Open the plan page</a></p>`];
   if (background) {
     parts.push(section('Goal', para(background.goal)));
     parts.push(section('Cause', para(background.cause)));
@@ -53,7 +54,7 @@ export function installPlanPanel(app: AccountsApp): void {
     icon: 'list',
     title: 'The whole plan',
     tag: app.cur()?.summary.ticketId ?? '',
-    body: bodyOf(app.cur()?.detail ?? undefined),
+    body: bodyOf(app.cur()?.detail ?? undefined, app.cur()?.summary.id),
   });
   app.DO.plan = () => {
     app.S.panel = { kind: 'plan' };

@@ -2,6 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Agent, AgentTask } from '#contracts/ports/agent.ts';
+import { sampleStudy } from '#packages/test-kit/study.ts';
 
 const testOf = (name: string) => `import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -18,16 +19,27 @@ const tests = (file: string, name: string) => ({
 /** Real plans put code words inside a sentence. */
 const PLAN_STEP = 'In `greet.mjs`, export `wave` next to `greet`, so other files can call it';
 
+const PLAN = {
+  summary: 'Add wave()',
+  steps: [PLAN_STEP],
+  paths: ['greet.mjs'],
+  study: sampleStudy('greet.mjs', 1, "export const greet = () => 'hello';"),
+};
+
+/** Said in Markdown, as a real model does. */
+export const CHAT_ANSWER = 'Yes. `greet.mjs` line 1 has only **greet**, so nothing else breaks.';
+
 const ANSWERS: [string, unknown][] = [
   ['Judge whether', { verdict: 'clear', goal: 'Add wave()', outOfScope: ['Anything else'] }],
   ['find where the change', { cause: 'greet.mjs has no wave', files: ['greet.mjs'] }],
-  ['Write the plan', { summary: 'Add wave()', steps: [PLAN_STEP], paths: ['greet.mjs'] }],
+  ['Write the plan', PLAN],
   ['Write tests from the ticket alone', tests('test/wave-hidden.test.mjs', 'wave answers')],
   ['Write the tests for this ticket', tests('test/wave.test.mjs', 'wave waves')],
 ];
 
 /** What a model says to a prompt that asks for words, not for a change. */
 export function answerTo(prompt: string): string {
+  if (prompt.startsWith('You help a person improve the plan')) return CHAT_ANSWER;
   const found = ANSWERS.find(([words]) => prompt.includes(words))?.[1];
   return JSON.stringify(found ?? { blocks: false, findings: [] });
 }

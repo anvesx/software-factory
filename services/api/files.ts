@@ -4,6 +4,7 @@ import type { ServerResponse } from 'node:http';
 import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { NotFound } from '#contracts/api/http.ts';
+import { LIBRARY_FILES } from './library-files.ts';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -16,6 +17,8 @@ const TYPES: Record<string, string> = {
 
 /** Judged on the real path, so neither `..` nor a symlink can lead out. */
 async function read(consoleDir: string, pathname: string) {
+  const library = LIBRARY_FILES.get(pathname);
+  if (library) return { kind: '.js', bytes: await readFile(library) };
   try {
     const root = await realpath(consoleDir);
     const name = pathname === '/' ? 'index.html' : decodeURIComponent(pathname);

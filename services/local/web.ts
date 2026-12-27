@@ -13,6 +13,7 @@ import { apiServer } from '#services/api/server.ts';
 import { diffFrom } from './diff.ts';
 import { firstLook } from './first-look.ts';
 import type { Parts } from './parts.ts';
+import { planRoutes } from './plan-talk.ts';
 import type { StartDeps } from './start-deps.ts';
 import { newSecret } from './stores.ts';
 
@@ -35,6 +36,7 @@ export function webServer(parts: Parts, deps: StartDeps, origin: string) {
       ...runRoutes({ ...deps, diffOf: diffFrom(workDir) }),
       ...decisionRoutes({ store, signer: parts.signer, customerId, now }),
       ...controlRoutes({ store, customerId }),
+      ...planRoutes(parts),
       ...peopleRoutes({ people, sessions: stores.sessions }),
       ...connectionRoutes({
         store: stores.connections,

@@ -47,9 +47,9 @@ export async function up(settings: Settings, choices: Choices = {}) {
     const doors = await openDoors(settings, { models: accounts.models, spending }, choices);
     closers.push(doors.close);
     const parts = await makeParts({ settings, stores, accounts, doors, choices });
-    closers.push(startRunner(parts));
-    const version = await git(['rev-parse', '--short', 'HEAD'], settings.sourceDir);
     const origin = `http://localhost:${settings.port}`;
+    closers.push(startRunner(parts, origin));
+    const version = await git(['rev-parse', '--short', 'HEAD'], settings.sourceDir);
     const deps = startDeps(parts, version.trim());
     const server = webServer(parts, deps, origin);
     await listen(server, settings.port);
