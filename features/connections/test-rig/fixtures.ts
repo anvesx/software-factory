@@ -1,19 +1,20 @@
 /** The routes with stand-in ports: one Pulse, one GitHub, one store, and a list of every call. */
 import type { ApiRequest } from '#contracts/api/http.ts';
+import type { Assignments } from '#contracts/ports/work/assignments.ts';
 import { connectionRoutes } from '../routes.ts';
 import { testServices, URL_ONE } from './test-services.ts';
 import { testStore, testVault } from './test-store.ts';
 
+type TestStore = ReturnType<typeof testStore>;
+
 export const ann = { id: 'ann', email: 'ann@x.test', name: 'Ann', role: 'requester' as const };
 export const bob = { ...ann, id: 'bob', email: 'bob@x.test' };
-
-const notUsed = () => Promise.reject(new Error('not used'));
 
 export function setup(organization: string | null = null) {
   const calls: unknown[][] = [];
   const clock = { now: new Date('2026-01-01T00:00:00.000Z') };
   const live = new Set<string>();
-  const { store, data } = testStore();
+  const { store, saved } = testStore();
   const { pulse, github, broken } = testServices(calls);
   let secrets = 0;
   const routes = connectionRoutes({
@@ -21,13 +22,7 @@ export function setup(organization: string | null = null) {
     vault: testVault,
     pulse,
     github,
-    assignments: {
-      sync: notUsed,
-      started: notUsed,
-      refused: notUsed,
-      list: async (userId) => data.assignments.filter((one) => one.userId === userId),
-      forget: async (userId) => void calls.push(['forget', userId]),
-    },
+    assignments: standInAssignments(calls, saved),
     pulseUrls: [URL_ONE, 'https://pulse-uat.test'],
     origin: 'http://factory.test',
     organization,
@@ -43,5 +38,19 @@ export function setup(organization: string | null = null) {
     if (!route) throw new Error(`no route ${at}`);
     return route.handle({ me: ann, params: {}, query: {}, body: undefined, ...input });
   };
-  return { routes, call, calls, clock, live, data, store, broken };
+  return { routes, call, calls, clock, live, saved, store, broken };
+}
+
+function standInAssignments(calls: unknown[][], saved: TestStore['saved']): Assignments {
+  return {
+    sync: notUsed,
+    started: notUsed,
+    refused: notUsed,
+    list: async (userId) => saved.assignments.filter((one) => one.userId === userId),
+    forget: async (userId) => void calls.push(['forget', userId]),
+  };
+}
+
+function notUsed(): Promise<never> {
+  return Promise.reject(new Error('not used'));
 }

@@ -13,13 +13,6 @@ export const APP = {
   privateKey: 'PEM-key',
 };
 export const GRANT = { token: 'ghu-grant', expiresAt: '2026-01-01T08:00:00.000Z' };
-export const link = (installationId: number, repositoryId: number, repo: string) => ({
-  installationId,
-  repositoryId,
-  owner: 'org',
-  repo,
-});
-
 export function testServices(calls: unknown[][]) {
   const repos: OfferedRepo[] = [
     { ...link(1, 11, 'good'), problem: null },
@@ -62,4 +55,8 @@ export function testServices(calls: unknown[][]) {
     repoToken: (_app, repo) => outside('repoToken', [repo.repo], 'ghs-token'),
   };
   return { pulse, github, broken };
+}
+
+export function link(installationId: number, repositoryId: number, repo: string) {
+  return { installationId, repositoryId, owner: 'org', repo };
 }

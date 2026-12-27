@@ -4,17 +4,6 @@ import type { PersonEvent, User } from '#contracts/ports/accounts/people.ts';
 import { LastAdmin, NoSuchPerson } from '#contracts/ports/accounts/people.ts';
 import { peopleRoutes } from './routes.ts';
 
-export const user = (id: string, role: User['role'], changes: Partial<User> = {}): User => ({
-  id,
-  email: `${id}@x.test`,
-  name: null,
-  role,
-  active: true,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  lastSignInAt: null,
-  ...changes,
-});
-
 /** `calls` lists every write in the order it happened. */
 export function setup(rows: User[], events: PersonEvent[] = []) {
   const calls: unknown[][] = [];
@@ -50,4 +39,17 @@ export function setup(rows: User[], events: PersonEvent[] = []) {
     return route.handle({ me, params: {}, query: {}, body: undefined, ...input });
   };
   return { routes, call, calls };
+}
+
+export function user(id: string, role: User['role'], changes: Partial<User> = {}): User {
+  return {
+    id,
+    email: `${id}@x.test`,
+    name: null,
+    role,
+    active: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    lastSignInAt: null,
+    ...changes,
+  };
 }

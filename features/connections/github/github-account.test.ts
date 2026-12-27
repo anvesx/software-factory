@@ -16,20 +16,20 @@ async function signIn({ call }: Setup, me: typeof ann) {
 
 test('a second person signing in with the same GitHub account is refused, with no grant', async () => {
   const connections = setup();
-  connections.data.app = APP;
+  connections.saved.app = APP;
   await signIn(connections, ann);
   await assert.rejects(signIn(connections, bob), (error: Error) => {
     assert.ok(error instanceof BadRequest);
     assert.match(error.message, /ann-gh already belongs to another person/);
     return true;
   });
-  assert.deepEqual([...connections.data.grants], [['ann', GRANT]]);
+  assert.deepEqual([...connections.saved.grants], [['ann', GRANT]]);
 });
 
 test('the same person may sign in again', async () => {
   const connections = setup();
-  connections.data.app = APP;
+  connections.saved.app = APP;
   await signIn(connections, ann);
   await signIn(connections, ann);
-  assert.deepEqual([...connections.data.accounts], [['ann', { id: 501, login: 'ann-gh' }]]);
+  assert.deepEqual([...connections.saved.accounts], [['ann', { id: 501, login: 'ann-gh' }]]);
 });
