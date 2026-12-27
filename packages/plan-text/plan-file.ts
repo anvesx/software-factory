@@ -1,6 +1,6 @@
 /** Collects what a run knows about its plan, and writes it as one Markdown text. */
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
-import { planText } from '#packages/plan-text/plan-text.ts';
+import { planText } from './plan-text.ts';
 
 /** Call it only when the plan and both sets of tests are there. */
 export async function planFile(

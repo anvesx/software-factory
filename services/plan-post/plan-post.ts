@@ -4,7 +4,7 @@ import type { Run } from '#contracts/handoff/run.ts';
 import type { RunStore } from '#contracts/ports/run-store.ts';
 import type { TicketSource } from '#contracts/ports/ticket-source.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
-import { planFile } from './plan-file.ts';
+import { planFile } from '#packages/plan-text/plan-file.ts';
 
 type Parts = {
   store: RunStore;

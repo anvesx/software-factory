@@ -30,5 +30,8 @@ export type PlanTalk = {
   may: { talk: boolean; revise: boolean; approve: boolean };
 };
 
-export type NewComment = { section: string; quote: string; text: string };
-export type NewMessage = { text: string };
+/** `planHash` is the plan the person was reading. A remark on an older plan is refused. */
+export type NewComment = { planHash: string; section: string; quote: string; text: string };
+export type NewMessage = { planHash: string; text: string };
+/** Asks for a new plan that takes in every comment and the whole chat on this one. */
+export type NewPlan = { planHash: string };
