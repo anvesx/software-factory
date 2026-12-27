@@ -13,7 +13,7 @@ export function internet(remotePath: string, anasEmail: string) {
 
   const siteFor = (host: string) => {
     if (host === 'pulse.test') return pulse.answer;
-    if (host.endsWith('github.com')) return gitHub;
+    if (host.endsWith('github.com')) return gitHub.answer;
     if (host.endsWith('aiplatform.googleapis.com')) return models.answer;
     if (host.endsWith('googleapis.com')) return googleSignIn;
     return undefined;
@@ -28,5 +28,5 @@ export function internet(remotePath: string, anasEmail: string) {
     return Response.json({ message: 'Not Found' }, { status: 404 });
   };
 
-  return { fetch, pulse, models, unanswered };
+  return { fetch, pulse, gitHub, models, unanswered };
 }
