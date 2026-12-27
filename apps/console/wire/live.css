@@ -60,6 +60,10 @@ body.r-connectors .port .bars {
 
 /* The panel shows test code without scrolling sideways. */
 #panel pre {
+  font:
+    12px / 1.6 "SF Mono",
+    ui-monospace,
+    monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
