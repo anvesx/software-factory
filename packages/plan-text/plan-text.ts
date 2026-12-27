@@ -1,5 +1,6 @@
 /** The plan as one Markdown file that a person can read from start to end. */
 import type { Plan, TestFile } from '#contracts/handoff/evidence.ts';
+import { studyText } from './study-text.ts';
 
 export type PlanParts = {
   ticketId: string;
@@ -15,14 +16,20 @@ export type PlanParts = {
 export function planText(parts: PlanParts): string {
   const lines: string[] = [];
   lines.push(`# Plan for ${parts.ticketId}: ${parts.title}`, '');
-  if (parts.goal) lines.push('## Goal', '', parts.goal, '');
-  if (parts.cause) lines.push('## Cause', '', parts.cause, '');
-  lines.push('## What will change', '', parts.plan.summary, '');
-  lines.push('## Steps', '');
-  for (const [i, step] of parts.plan.steps.entries()) lines.push(`${i + 1}. ${step}`);
-  lines.push('');
-  lines.push('## Files that may change', '');
-  for (const p of parts.plan.paths) lines.push(`- \`${p}\``);
+
+  if (parts.plan.study) {
+    lines.push(...studyText(parts, parts.plan.study));
+  } else {
+    if (parts.goal) lines.push('## Goal', '', parts.goal, '');
+    if (parts.cause) lines.push('## Cause', '', parts.cause, '');
+    lines.push('## What will change', '', parts.plan.summary, '');
+    lines.push('## Steps', '');
+    for (const [i, step] of parts.plan.steps.entries()) lines.push(`${i + 1}. ${step}`);
+    lines.push('');
+    lines.push('## Files that may change', '');
+    for (const p of parts.plan.paths) lines.push(`- \`${p}\``);
+  }
+
   if (parts.outOfScope.length > 0) {
     lines.push('', '## Out of scope', '');
     for (const item of parts.outOfScope) lines.push(`- ${item}`);

@@ -11,7 +11,7 @@ test('answers from the ticket, the plan, the comments, the talk and the code', a
   assert.deepEqual((await chat()).at(-1), { author: null, text: 'Because of `a.ts:3`.' });
   const [task] = agent.tasks;
   assert.ok(task);
-  assert.deepEqual([task.mode, task.cwd, task.worker], ['read', '/room', 'reader']);
+  assert.deepEqual([task.mode, task.cwd, task.worker], ['read', '/room', 'gemini-pro']);
   for (const part of ['Round the total', 'First plan', 'Too wide', 'Why?']) {
     assert.ok(task.prompt.includes(part), part);
   }
@@ -49,4 +49,14 @@ test('a look does not wait for a slow answer', async () => {
   finish();
   await answerer.idle();
   assert.equal((await chat()).length, 2);
+});
+
+test('a second question is answered as well', async () => {
+  const { ask, look, chat, agent } = await rig(['One', 'Two']);
+  await ask('Why?');
+  await look();
+  await ask('And then?');
+  await look();
+  assert.equal(agent.tasks.length, 2);
+  assert.deepEqual((await chat()).at(-1), { author: null, text: 'Two' });
 });

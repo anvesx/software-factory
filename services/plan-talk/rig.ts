@@ -35,7 +35,7 @@ export async function rig(answers: string[], act: () => Promise<void> = async ()
     customerId: 'devx',
     helper: async () => ({
       ticket: sampleTicket({ id: 'V1-900', title: 'Round the total' }),
-      ...{ agent, worker: 'reader', cwd: '/room' },
+      ...{ agent, worker: 'gemini-pro' as const, cwd: '/room' },
     }),
     timeoutMs: 1000,
     log: (line) => lines.push(line),
