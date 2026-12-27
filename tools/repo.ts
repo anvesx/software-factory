@@ -7,10 +7,6 @@ import type { SourceFile } from './gates/types.ts';
 const GENERATED = new Set(['pnpm-lock.yaml']);
 const SKIPPED = new Set(['node_modules', '.git', '.factory', '.DS_Store']);
 
-function git(...args: string[]): string[] {
-  return execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean);
-}
-
 /** Walks the folder, not git's index: a run's room has no git data beside its files. */
 export function sourceFiles(): SourceFile[] {
   return globSync('**/*', { withFileTypes: true, exclude: (entry) => SKIPPED.has(entry.name) })
@@ -24,6 +20,10 @@ export function changedSince(base: string): string[] {
   const edited = git('diff', '--name-only', '--no-renames', '-z', start);
   const added = git('ls-files', '-z', '--others', '--exclude-standard');
   return [...new Set([...edited, ...added])];
+}
+
+function git(...args: string[]): string[] {
+  return execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean);
 }
 
 /** Reads the `paths:` line of a ticket, such as `paths: steps/06-plan, docs/plan.md`. */

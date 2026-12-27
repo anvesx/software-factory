@@ -39,12 +39,6 @@ function unit(name: string, at: Node, body: Node): Unit {
   return { name, start: at.start, isStep: !isClass(at), uses: new Set(namesUsedIn(body)) };
 }
 
-function methodsOf(node: Class): Unit[] {
-  return node.body.body.flatMap((member) =>
-    member.type === 'MethodDefinition' ? [unit(keyName(member.key), member, member.value)] : [],
-  );
-}
-
 /** Plain names, and `this.name` for methods. `other.name` and `{ name: … }` are not uses. */
 function namesUsedIn(node: Node): string[] {
   if (node.type === 'Identifier') return [node.name];
@@ -71,4 +65,10 @@ function isNode(value: unknown): value is Node {
 
 function isType(type: unknown): boolean {
   return String(type).startsWith('TSType');
+}
+
+function methodsOf(node: Class): Unit[] {
+  return node.body.body.flatMap((member) =>
+    member.type === 'MethodDefinition' ? [unit(keyName(member.key), member, member.value)] : [],
+  );
 }

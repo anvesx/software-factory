@@ -1,0 +1,16 @@
+# Weekly pull requests that update libraries. The seven days let a bad release be found first.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 reviews:
   profile: assertive
-  path_filters: ["!pnpm-lock.yaml", "!steps/07-specify/templates/**"]
+  path_filters: ["!pnpm-lock.yaml", "!packages/plan-text/spec-kit/**"]
   path_instructions:
     - path: "**/*.ts"
       instructions: >-
