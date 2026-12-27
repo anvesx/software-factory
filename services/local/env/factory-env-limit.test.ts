@@ -16,9 +16,9 @@ for (const [written, micros] of [
   });
 }
 
-test('a blank limit is the same as none: 10 dollars', async (t) => {
+test('a blank limit is the same as none: 1,000 dollars', async (t) => {
   const env = await factoryEnv(await envFile(t, { ...FULL, GEMINI_DAILY_LIMIT_USD: '' }));
-  assert.equal(env.dailyLimitMicros, 10_000_000);
+  assert.equal(env.dailyLimitMicros, 1_000_000_000);
 });
 
 for (const written of ['-1', 'ten', '1e3', '10.555', '$10', 'Infinity', '1,000', '9999999']) {

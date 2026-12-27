@@ -61,13 +61,14 @@ export function refuseSameModel(read: (name: string) => string): void {
 }
 
 const DAILY_LIMIT = /^\d{1,6}(\.\d{1,2})?$/;
+const USUAL_LIMIT_MICROS = 1_000_000_000;
 
-/** The daily Gemini limit is written in US dollars and counted in millionths. Blank means 10. */
+/** The daily Gemini limit is written in US dollars and counted in millionths. Blank means 1,000. */
 export function dailyLimitMicrosFrom(text: string): number {
-  if (text === '') return 10_000_000;
+  if (text === '') return USUAL_LIMIT_MICROS;
   if (!DAILY_LIMIT.test(text)) {
     throw new BadFactoryEnv(
-      'GEMINI_DAILY_LIMIT_USD must be a number like 10 or 2.50 (max 6 digits, 2 decimals).',
+      'GEMINI_DAILY_LIMIT_USD must be a number like 1000 or 2.50 (max 6 digits, 2 decimals).',
     );
   }
   return Math.round(Number(text) * 1_000_000);

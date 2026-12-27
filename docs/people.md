@@ -40,7 +40,7 @@ From then on, a card that is assigned to you in Pulse starts a run by itself, us
 
 ## Limit what Gemini may cost
 
-The factory stops calling Gemini when one day's calls could cost more than **$10**. The day is counted in UTC, and the limit covers everyone together.
+The factory stops calling Gemini when one day's calls could cost more than **$1,000**. The day is counted in UTC, and the limit covers everyone together.
 
 To change it, set `GEMINI_DAILY_LIMIT_USD` in `.factory/factory.env` and start the factory again. Zero stops every call.
 
