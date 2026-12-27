@@ -2,11 +2,11 @@
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { NotFound } from '#contracts/api/http.ts';
 import type { Deps } from './decisions.ts';
-import { answer, approveMerge, approvePlan, sendBack } from './decisions.ts';
+import { answer, approveMerge, approvePlan, sendBackTyped } from './decisions.ts';
 
 const DECISIONS = {
   answer,
-  'send-back': sendBack,
+  'send-back': sendBackTyped,
   'approve-plan': approvePlan,
   'approve-merge': approveMerge,
 } as const;

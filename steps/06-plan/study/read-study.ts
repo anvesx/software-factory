@@ -16,12 +16,14 @@ function refusalFor(issue: z.ZodError['issues'][number] | undefined): string {
   if (!issue) return 'Invalid study';
   const where = issue.path.join('.') || 'study';
   if (issue.code === 'too_small') {
-    return `"${where}" must hold ${issue.minimum} to ${maximumOf(issue)} entries`;
+    return `"${where}" must hold at least ${issue.minimum} ${countedIn(issue.origin)}`;
   }
-  if (issue.code === 'too_big') return `"${where}" must hold 0 to ${maximumOf(issue)} entries`;
+  if (issue.code === 'too_big') {
+    return `"${where}" must hold 0 to ${issue.maximum} ${countedIn(issue.origin)}`;
+  }
   return `"${where}" is ${issue.message}`;
 }
 
-function maximumOf(issue: object) {
-  return 'maximum' in issue && issue.maximum !== undefined ? issue.maximum : 12;
+function countedIn(origin: string): string {
+  return origin === 'string' ? 'characters' : 'entries';
 }

@@ -2,6 +2,7 @@
 import type { Me, RunDetail } from '#contracts/api/console.ts';
 import { ROLES } from '#contracts/api/console.ts';
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
+import { samePerson, shapedBy } from '#packages/shaped-work/shaped-by.ts';
 
 export async function shownTests(
   me: Me,
@@ -21,9 +22,6 @@ export async function shownTests(
 /** Hidden tests are for approvers who neither asked for the work nor shaped it. */
 async function maySeeHidden(me: Me, requester: string, evidence: EvidenceLog): Promise<boolean> {
   if (ROLES.indexOf(me.role) < ROLES.indexOf('approver')) return false;
-  const answers = await evidence.all('answer');
-  const notes = await evidence.all('plan-note');
-  const steers = await evidence.all('steer-note');
-  const authors = [requester, ...[...answers, ...notes, ...steers].map((record) => record.author)];
-  return !authors.some((email) => email.toLowerCase() === me.email.toLowerCase());
+  if (samePerson(requester, me.email)) return false;
+  return !(await shapedBy(evidence)).some((shaper) => samePerson(shaper.author, me.email));
 }

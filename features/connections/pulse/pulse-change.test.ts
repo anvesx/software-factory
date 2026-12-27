@@ -50,6 +50,17 @@ test('while a run is live only the token may change', async () => {
   assert.equal(saved.pulse.size, 0);
 });
 
+test('a run that starts while Pulse is still answering blocks the change', async () => {
+  const { call, live, saved, broken } = setup();
+  const runStartsDuringCall = () => {
+    live.add('ann');
+    return null;
+  };
+  Object.defineProperty(broken, 'with', { get: runStartsDuringCall });
+  await assert.rejects(call('POST /pulse', { body: choice }), ConnectionBusy);
+  assert.equal(saved.pulse.size, 0);
+});
+
 test('the test button says so when Pulse was never connected', async () => {
   const { call } = setup();
   assert.deepEqual(await call('POST /pulse/test'), {

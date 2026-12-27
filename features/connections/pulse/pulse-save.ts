@@ -27,11 +27,12 @@ export function saveRoute(d: SaveDeps): ApiRoute {
     needs: 'connect',
     handle: async ({ me, body }) => {
       const { token, ...board } = pickedIn(body, d.pulseUrls);
-      const same = sameBoard((await d.store.of(me.id)).pulse, board);
-      if (!same && (await d.hasLiveRuns(me.id))) throw new ConnectionBusy();
       const { url, projectId, personId } = board;
       const { projectName, personName } = await fetchPulseNames(d.pulse, { url, token }, board);
       const link = { url, projectId, projectName, personId, personName };
+      // Asked after the slow calls to Pulse, because a run can start while they are open.
+      const same = sameBoard((await d.store.of(me.id)).pulse, board);
+      if (!same && (await d.hasLiveRuns(me.id))) throw new ConnectionBusy();
       await d.store.savePulse(me.id, link, token);
       if (same) return;
       await d.assignments.forget(me.id);

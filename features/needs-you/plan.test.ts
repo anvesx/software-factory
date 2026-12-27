@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import { approvedPlan } from '#packages/proofs/proofs.ts';
+import { sendBack } from './decisions.ts';
 import { world } from './setup.ts';
 
 const waiting = { state: 'specified', waitingFor: 'plan-approval' } as const;
@@ -55,10 +56,18 @@ test('sending a plan back keeps the note and ends the wait', async () => {
   assert.equal((await now()).waitingFor, null);
 });
 
-test('an empty note is refused', async () => {
+test('an empty or too long note is refused', async () => {
   const { call, evidence, hash } = await world(waiting);
-  for (const text of ['', '  \n', undefined, 7]) {
+  for (const text of ['', '  \n', undefined, 7, 'x'.repeat(4001)]) {
     await assert.rejects(call('send-back', 'ben@example.com', { value: hash, text }), BadRequest);
   }
   assert.equal(await evidence.latest('plan-note'), null);
+});
+
+test('the plan page may join more remarks than one person can type', async () => {
+  const { store, signer, evidence, now, hash } = await world(waiting);
+  const text = 'x'.repeat(9000);
+  const by = { evidence, email: 'ben@example.com', value: hash, text };
+  await sendBack({ store, signer }, { run: await now(), ...by });
+  assert.equal((await evidence.latest('plan-note'))?.text, text);
 });
