@@ -1,7 +1,7 @@
 /** The part of the plan text about tests, when there is only one kind of test. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { planText } from './plan-text.ts';
+import { planText } from '../plan-text.ts';
 
 const PLAN = {
   ...{ ticketId: 'V1-900', title: 'Wave', goal: 'Wave', cause: 'No wave', outOfScope: [] },

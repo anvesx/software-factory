@@ -6,6 +6,16 @@ import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { MemoryEvidence } from './fakes.ts';
 import { traps } from './traps.ts';
 
+export function sampleContext(over: Partial<StepContext> = {}): StepContext {
+  return {
+    run: sampleRun(),
+    ticket: sampleTicket(),
+    repo: sampleRepo(),
+    evidence: new MemoryEvidence(),
+    ...over,
+  };
+}
+
 export const sampleRun = (over: Partial<Run> = {}): Run => ({
   id: 'run-1',
   customerId: 'devx',
@@ -50,13 +60,3 @@ export const sampleRepo = (over: Partial<RepoProfile> = {}): RepoProfile => ({
   protectedPaths: ['AGENTS.md', '.github'],
   ...over,
 });
-
-export function sampleContext(over: Partial<StepContext> = {}): StepContext {
-  return {
-    run: sampleRun(),
-    ticket: sampleTicket(),
-    repo: sampleRepo(),
-    evidence: new MemoryEvidence(),
-    ...over,
-  };
-}

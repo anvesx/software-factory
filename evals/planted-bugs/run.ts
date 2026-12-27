@@ -3,6 +3,12 @@ import type { Result } from './attempt.ts';
 import { attempt } from './attempt.ts';
 import { RIGHT_CASE, WRONG_CASES } from './cases.ts';
 
+export function report(results: Result[]) {
+  const verdicts = results.map(verdict);
+  const lines = [...verdicts.map((each) => each.line), `${results.length} cases`];
+  return { lines, passed: results.length > 0 && verdicts.every((each) => each.passed) };
+}
+
 /** A wrong case passes only when the named check stopped it: a crash elsewhere proves nothing. */
 function verdict({ planted, reached, reason }: Result) {
   const { name, stoppedBy } = planted;
@@ -14,12 +20,6 @@ function verdict({ planted, reached, reason }: Result) {
   const passed = stoppedBy.test(reason);
   const line = passed ? 'stopped by' : 'stopped by the WRONG check,';
   return { passed, line: `${name}: ${line} ${reason}` };
-}
-
-export function report(results: Result[]) {
-  const verdicts = results.map(verdict);
-  const lines = [...verdicts.map((each) => each.line), `${results.length} cases`];
-  return { lines, passed: results.length > 0 && verdicts.every((each) => each.passed) };
 }
 
 if (import.meta.main) {

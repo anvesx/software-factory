@@ -1,6 +1,6 @@
 /** Writes the study behind a plan in the shape of the Spec Kit templates, one section after the other. */
 import type { Finding, PlanStudy, Story } from '#contracts/handoff/plan-study.ts';
-import { formatFinding } from './findings-text.ts';
+import { formatFinding } from './parts/findings-text.ts';
 import type { PlanParts } from './plan-text.ts';
 
 const RULES_INTRO = "These are the project's own rules that this change must keep.\n\n";
@@ -26,6 +26,15 @@ export function studyText({ plan, goal, cause }: PlanParts, study: PlanStudy): s
   ];
 }
 
+const riskText = ({ risk, answer }: PlanStudy['risks'][number]) =>
+  `- **Risk**: ${risk}\n  - **Answer**: ${answer}`;
+
+const choiceText = ({ decision, why, rejected }: PlanStudy['choices'][number]) =>
+  `- **Decision**: ${decision}\n  - **Why**: ${why}\n  - **Not chosen**: ${rejected}`;
+
+const findings = (all: Finding[]) =>
+  all.length === 0 ? 'None found.\n' : all.map((f) => formatFinding(f.says, f.sources)).join('\n');
+
 function storyText(story: Story, index: number): string {
   const place = index + 1;
   return [
@@ -37,14 +46,8 @@ function storyText(story: Story, index: number): string {
   ].join('\n');
 }
 
-const riskText = ({ risk, answer }: PlanStudy['risks'][number]) =>
-  `- **Risk**: ${risk}\n  - **Answer**: ${answer}`;
-
-const choiceText = ({ decision, why, rejected }: PlanStudy['choices'][number]) =>
-  `- **Decision**: ${decision}\n  - **Why**: ${why}\n  - **Not chosen**: ${rejected}`;
-
-const findings = (all: Finding[]) =>
-  all.length === 0 ? 'None found.\n' : all.map((f) => formatFinding(f.says, f.sources)).join('\n');
+const withBoldWords = (scenario: string) =>
+  scenario.replace(/(^|,\s*)(Given|When|Then)\b/g, '$1**$2**');
 
 /** An empty part says so, so a reader never wonders whether it was forgotten. */
 const list = (items: string[], between = '\n') =>
@@ -54,6 +57,3 @@ const bullet = (text: string) => `- ${text}`;
 const number = (index: number) => String(index + 1).padStart(3, '0');
 const numbered = (kind: string) => (text: string, index: number) =>
   `- **${kind}-${number(index)}**: ${text}`;
-
-const withBoldWords = (scenario: string) =>
-  scenario.replace(/(^|,\s*)(Given|When|Then)\b/g, '$1**$2**');

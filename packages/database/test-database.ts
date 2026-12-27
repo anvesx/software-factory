@@ -7,16 +7,6 @@ const SERVER = 'postgres://localhost:5432';
 // Two test files may create the database at once; the loser gets one of these.
 const ALREADY_THERE = new Set(['42P04', '23505']);
 
-async function query(database: string, sql: string): Promise<void> {
-  const client = new pg.Client({ connectionString: `${SERVER}/${database}` });
-  await client.connect();
-  try {
-    await client.query(sql);
-  } finally {
-    await client.end();
-  }
-}
-
 export async function testDatabase() {
   await query('postgres', 'create database factory_test').catch((error) => {
     if (!ALREADY_THERE.has(error.code)) throw error;
@@ -35,4 +25,14 @@ export async function testDatabase() {
     now,
     drop: () => query('factory_test', `drop schema ${schema} cascade`),
   };
+}
+
+async function query(database: string, sql: string): Promise<void> {
+  const client = new pg.Client({ connectionString: `${SERVER}/${database}` });
+  await client.connect();
+  try {
+    await client.query(sql);
+  } finally {
+    await client.end();
+  }
 }

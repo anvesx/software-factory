@@ -8,23 +8,6 @@ export type Outcome = { name: string; result: 'passed' | 'failed' | 'not-run' };
 
 const TEN_MINUTES = 600_000;
 
-/** One command with no network. It may write only inside the room. */
-export function runInRoom(
-  sandbox: Sandbox,
-  room: string,
-  command: string[],
-): Promise<SandboxResult> {
-  const [program = '', ...args] = command;
-  return sandbox.run({
-    command: program,
-    args,
-    cwd: room,
-    writable: [room],
-    network: 'none',
-    timeoutMs: TEN_MINUTES,
-  });
-}
-
 /** `not-run` covers a file that would not load: that proves nothing about the behaviour. */
 export async function runTests(
   sandbox: Sandbox,
@@ -48,4 +31,21 @@ export async function runTestsWithOutput(
   const outcomes = tests.names.map((name) => ({ name, result: resultOf(name, output, repo) }));
   const failed = outcomes.filter((each) => each.result === 'failed').map((each) => each.name);
   return { outcomes, output, crashed: failed.filter((name) => crashed(name, output, repo)) };
+}
+
+/** One command with no network. It may write only inside the room. */
+export function runInRoom(
+  sandbox: Sandbox,
+  room: string,
+  command: string[],
+): Promise<SandboxResult> {
+  const [program = '', ...args] = command;
+  return sandbox.run({
+    command: program,
+    args,
+    cwd: room,
+    writable: [room],
+    network: 'none',
+    timeoutMs: TEN_MINUTES,
+  });
 }

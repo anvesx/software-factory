@@ -23,6 +23,12 @@ export class MemoryRunStore implements RunStore {
     return saved;
   }
 
+  #keep(run: Run, from: Run['state'] | null, actor: string, note: string): void {
+    this.#runs.set(run.id, run);
+    const { id: runId, customerId, version, state: to } = run;
+    this.#events.push({ runId, customerId, version, at: AT, from, to, actor, note });
+  }
+
   async get(runId: string): Promise<Run | null> {
     return this.#runs.get(runId) ?? null;
   }
@@ -46,11 +52,5 @@ export class MemoryRunStore implements RunStore {
     const log = this.#evidence.get(run.id) ?? new MemoryEvidence();
     this.#evidence.set(run.id, log);
     return log;
-  }
-
-  #keep(run: Run, from: Run['state'] | null, actor: string, note: string): void {
-    this.#runs.set(run.id, run);
-    const { id: runId, customerId, version, state: to } = run;
-    this.#events.push({ runId, customerId, version, at: AT, from, to, actor, note });
   }
 }

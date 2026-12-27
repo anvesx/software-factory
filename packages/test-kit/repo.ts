@@ -5,10 +5,6 @@ import path from 'node:path';
 import { git } from '#packages/git-room/git.ts';
 import { GitRoom } from '#packages/git-room/room.ts';
 
-export async function tempDir(): Promise<string> {
-  return realpath(await mkdtemp(path.join(tmpdir(), 'factory-test-')));
-}
-
 /** A bare repo whose `main` branch holds the given files. */
 export async function makeRemote(files: Record<string, string>) {
   const url = path.join(await tempDir(), 'remote.git');
@@ -19,4 +15,8 @@ export async function makeRemote(files: Record<string, string>) {
   const commit = await room.commit('Start');
   await git(['--git-dir', path.join(home, 'git'), 'push', '-q', url, `${commit}:refs/heads/main`]);
   return { url, commit };
+}
+
+export async function tempDir(): Promise<string> {
+  return realpath(await mkdtemp(path.join(tmpdir(), 'factory-test-')));
 }

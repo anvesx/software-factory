@@ -12,18 +12,23 @@ const args = ['--test', '--test-reporter=tap', ...process.argv.slice(2)];
 process.exit(spawnSync(process.execPath, args, { stdio: 'inherit' }).status ?? 1);
 `;
 
-const testFile = (name: string, fn: string, call: string, expected: string) =>
-  `import assert from 'node:assert';
-import { test } from 'node:test';
-import { ${fn} } from './src/total.mjs';
-test('${name}', () => assert.equal(${call}, ${expected}));
-`;
+export function profile(remoteUrl: string): RepoProfile {
+  const runner = [process.execPath, 'runner.mjs'];
+  return sampleRepo({ remoteUrl, testFiles: runner, fullCheck: runner });
+}
 
 const testSet = (path: string, name: string, call: string, expected: string): TestSet => ({
   worker: 'glm',
   names: [name],
   files: [{ path, content: testFile(name, 'total', call, expected) }],
 });
+
+const testFile = (name: string, fn: string, call: string, expected: string) =>
+  `import assert from 'node:assert';
+import { test } from 'node:test';
+import { ${fn} } from './src/total.mjs';
+test('${name}', () => assert.equal(${call}, ${expected}));
+`;
 
 export const VISIBLE = testSet('total.test.mjs', 'rounds 0.1 + 0.2', 'total(0.1, 0.2)', '0.3');
 export const HIDDEN = testSet('secret.test.mjs', 'rounds 0.2 + 0.4', 'total(0.2, 0.4)', '0.6');
@@ -33,8 +38,3 @@ export const FILES = {
   'older.test.mjs': testFile('counts items', 'count', 'count([1, 2])', '2'),
   'runner.mjs': RUNNER,
 };
-
-export function profile(remoteUrl: string): RepoProfile {
-  const runner = [process.execPath, 'runner.mjs'];
-  return sampleRepo({ remoteUrl, testFiles: runner, fullCheck: runner });
-}

@@ -6,10 +6,6 @@ import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { patchId, replay } from './patch.ts';
 import { GitRoom } from './room.ts';
 
-const LINES = Array.from({ length: 20 }, (_, i) => `line ${i}`);
-const text = (changes: Record<number, string>) =>
-  `${LINES.map((line, i) => changes[i] ?? line).join('\n')}\n`;
-
 /** One room where main moved on after the change was made. */
 async function twoEdits(ours: Record<number, string>, theirs: Record<number, string>) {
   const { url, commit: base } = await makeRemote({ 'a.txt': text({}) });
@@ -21,6 +17,10 @@ async function twoEdits(ours: Record<number, string>, theirs: Record<number, str
   };
   return { room, base, change: await save(text(ours)), newMain: await save(text(theirs)) };
 }
+
+const LINES = Array.from({ length: 20 }, (_, i) => `line ${i}`);
+const text = (changes: Record<number, string>) =>
+  `${LINES.map((line, i) => changes[i] ?? line).join('\n')}\n`;
 
 test('a change replayed on a newer main keeps its id and both edits', async () => {
   const { room, base, change, newMain } = await twoEdits({ 15: 'ours' }, { 1: 'theirs\nextra' });
