@@ -1,6 +1,6 @@
 // The plan page: reads one plan, takes comments and questions about it, and approves it.
 import { makeApi } from '../accounts/api.ts';
-import { askSession, sayOnPage } from '../sign-in/session.ts';
+import { askSession, sayOnPage, sayWhenBroken } from '../sign-in/session.ts';
 import { connectActs } from './acts.ts';
 import { makeCommentForm, offerQuotes } from './forms.ts';
 import { loadLibrary } from './library.ts';
@@ -30,5 +30,5 @@ function pause(): Promise<void> {
 }
 
 const { me, waiting } = await askSession(api, sayOnPage, pause);
-if (me) await openPlan();
+if (me) await sayWhenBroken(openPlan(), sayOnPage);
 else say(askToSignIn(waiting));

@@ -1,6 +1,7 @@
 /** Starts the console: finds out who is here, joins the design's scripts to the server, and keeps asking. */
 import { installAccounts } from './accounts/accounts.ts';
 import { makeApi } from './accounts/api.ts';
+import { addScript } from './add-script.ts';
 import type { Page } from './install.ts';
 import { installLogic, signIn } from './install.ts';
 import { installLive } from './live/live-screen.ts';
@@ -12,7 +13,13 @@ import { installPlanPanel } from './plan-panel/plan-panel.ts';
 import { runActions } from './runs/run-actions.ts';
 import { installSeams } from './seams.ts';
 import { planToReturnTo } from './sign-in/return-to.ts';
-import { askSession, firstAnswer, sayOnPage, sayWhenSlow } from './sign-in/session.ts';
+import {
+  askSession,
+  firstAnswer,
+  sayOnPage,
+  sayWhenBroken,
+  sayWhenSlow,
+} from './sign-in/session.ts';
 
 const EVERY_MS = 2000;
 
@@ -60,14 +67,6 @@ function connectDesign(wire: Wire, waiting: string | null): void {
   app.GATED.start = 'start';
 }
 
-function addScript(src: string): Promise<void> {
-  return new Promise((loaded, failed) => {
-    const script = document.createElement('script');
-    Object.assign(script, { src, onload: () => loaded(), onerror: () => failed(new Error(src)) });
-    document.body.append(script);
-  });
-}
-
 function keepFresh(app: App, wire: Wire, lookAgain: (() => Promise<void>) | null): void {
   setInterval(() => {
     app.S.t = Date.now() / 1000;
@@ -77,4 +76,4 @@ function keepFresh(app: App, wire: Wire, lookAgain: (() => Promise<void>) | null
   }, EVERY_MS);
 }
 
-void start();
+void sayWhenBroken(start(), sayOnPage);
