@@ -6,11 +6,8 @@ import type { AccountsApp, Drawn } from './design-panels.ts';
 import { fakeWire, settled } from './fake-wire.ts';
 import type { Wire } from './page.ts';
 
-type Conn = Record<'id' | 'product' | 'status', string> & {
-  core?: boolean;
-  rate?: number;
-  note?: string;
-};
+type Shown = Partial<{ core: boolean; rate: number; note: string }>;
+type Conn = Record<'id' | 'product' | 'status', string> & Shown;
 export interface PageResult {
   wire: Wire;
   app: AccountsApp;
