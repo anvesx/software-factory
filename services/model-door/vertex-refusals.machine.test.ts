@@ -2,14 +2,16 @@
 import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
 import { startModelDoor } from './model-door.ts';
+import { memorySpending } from './spending-rig.ts';
 
-const MODEL = '/gemini/v1beta/models/m-1:generateContent';
+const MODEL = '/gemini/v1beta/models/gemini-3.5-flash:generateContent';
 
 async function open(t: TestContext, options: { off?: boolean; fails?: 'token' | 'fetch' } = {}) {
   const calls: string[] = [];
   const google = {
     project: 'p1',
     location: 'global',
+    spending: memorySpending(),
     token: async () => {
       if (options.fails === 'token') throw new Error('Run gcloud auth login, then try again.');
       return 'real-token';
@@ -21,9 +23,7 @@ async function open(t: TestContext, options: { off?: boolean; fails?: 'token' | 
     },
   };
   const door = await startModelDoor({
-    allowedHosts: [],
-    port: 0,
-    log: () => {},
+    ...{ allowedHosts: [], port: 0, log: () => {} },
     ...(options.off ? {} : { google }),
   });
   t.after(() => door.close());
@@ -34,11 +34,11 @@ async function open(t: TestContext, options: { off?: boolean; fails?: 'token' | 
 
 const refused = [
   '/gemini/v1beta/models/m_1:generateContent',
-  '/gemini/v1beta/models/m-1%2F..%2Fx:generateContent',
+  '/gemini/v1beta/models/gemini-3.5-flash%2F..%2Fx:generateContent',
   '/gemini/v1beta/models/..:generateContent',
-  '/gemini/v1beta/models/m-1:countTokens',
-  '/gemini/v1beta/models/m-1:generateContent/more',
-  '/gemini/v1/models/m-1:generateContent',
+  '/gemini/v1beta/models/gemini-3.5-flash:countTokens',
+  '/gemini/v1beta/models/gemini-3.5-flash:generateContent/more',
+  '/gemini/v1/models/gemini-3.5-flash:generateContent',
   '/other',
 ];
 for (const path of refused) {

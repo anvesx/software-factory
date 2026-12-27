@@ -2,17 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { factoryEnv } from './factory-env.ts';
-import { envFile } from './factory-env-rig.ts';
-
-const FULL: Record<string, string> = {
-  GOOGLE_CLIENT_ID: 'client-id-value',
-  GOOGLE_CLIENT_SECRET: 'client-secret-value',
-  GCP_PROJECT: 'project-value',
-  GEMINI_FLASH_MODEL: 'flash-value',
-  GEMINI_PRO_MODEL: 'pro-value',
-  GEMINI_CHECK_MODEL: 'check-value',
-  PULSE_URLS: 'https://pulse.example, https://uat.pulse.example/',
-};
+import { envFile, FULL } from './factory-env-rig.ts';
 
 test('a full file is read, with the optional settings left out', async (t) => {
   assert.deepEqual(await factoryEnv(await envFile(t, FULL)), {
@@ -25,6 +15,7 @@ test('a full file is read, with the optional settings left out', async (t) => {
       check: 'check-value',
     },
     pulseUrls: ['https://pulse.example', 'https://uat.pulse.example'],
+    dailyLimitMicros: 10_000_000,
   });
 });
 

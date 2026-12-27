@@ -10,7 +10,10 @@ test('the answer comes back, and only the door knows the real token', async (t) 
   assert.equal(answer.text, 'hello');
   assert.equal(answer.worker, 'gemini-pro');
   assert.equal(asked.length, 1);
-  assert.match(asked[0]?.url ?? '', /^\/v1\/projects\/test-project\/.*\/models\/pro-model:/);
+  assert.match(
+    asked[0]?.url ?? '',
+    /^\/v1\/projects\/test-project\/.*\/models\/gemini-3\.1-pro-preview:/,
+  );
   assert.equal(asked[0]?.headers.authorization, 'Bearer real-token');
   assert.doesNotMatch(JSON.stringify(asked), /dummy-key/);
   assert.match(asked[0]?.body ?? '', /What is the answer\?/);

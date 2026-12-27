@@ -6,13 +6,18 @@ import type { AccountsApp, Drawn } from './design-panels.ts';
 import { fakeWire, settled } from './fake-wire.ts';
 import type { Wire } from './page.ts';
 
+type Conn = Record<'id' | 'product' | 'status', string> & {
+  core?: boolean;
+  rate?: number;
+  note?: string;
+};
 export interface PageResult {
   wire: Wire;
   app: AccountsApp;
   asked: string[];
   sent: Array<{ path: string; body?: unknown }>;
   pressed: string[];
-  conns: Array<{ id: string; product: string; status: string; rate?: number; note?: string }>;
+  conns: Conn[];
   panel: (kind: string, id: string) => Drawn | undefined;
   server: { connections: Partial<ConnectionsView>; down: boolean };
   lookAgain: () => Promise<void>;
@@ -50,15 +55,12 @@ export async function page(
     if (server.down) throw new Error('no answer');
     return { ...NOTHING, ...server.connections };
   }) as typeof wire.api.get;
-  const conns = ['tracker', 'code', 'chat'].map((id) => ({
-    ...{
-      id,
-      product: id === 'tracker' ? 'Linear' : 'GitHub',
-      status: 'warn',
-      rate: 9,
-      note: 'old',
-    },
-  }));
+  const old = { status: 'warn', rate: 9, note: 'old' };
+  const conns: PageResult['conns'] = [
+    { id: 'tracker', product: 'Linear', ...old },
+    { id: 'code', product: 'GitHub', ...old },
+    { id: 'chat', product: 'GitHub', ...old },
+  ];
   const design =
     (name: string) =>
     ({ id }: { id?: string }) => ({

@@ -3,8 +3,9 @@ import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { startModelDoor } from './model-door.ts';
+import { memorySpending } from './spending-rig.ts';
 
-export const MODEL = '/gemini/v1beta/models/gemini-2.5-flash:generateContent';
+export const MODEL = '/gemini/v1beta/models/gemini-3.5-flash:generateContent';
 
 export async function open(t: TestContext, google: RequestListener) {
   const server = createServer(google).listen(0, '127.0.0.1');
@@ -17,6 +18,7 @@ export async function open(t: TestContext, google: RequestListener) {
     google: {
       project: 'p1',
       location: 'global',
+      spending: memorySpending(),
       token: async () => 'token',
       fetch: (_url, init) => fetch(upstream, init),
     },

@@ -4,12 +4,17 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { startModelDoor } from '#services/model-door/model-door.ts';
+import { memorySpending } from '#services/model-door/spending-rig.ts';
 
 export type Part = Record<string, unknown>;
 export type Asked = { url: string; headers: Record<string, unknown>; body: string };
 
 /** `reply` gets the number of tool results the model has seen so far. */
-export async function startGoogle(t: TestContext, reply: (results: number) => Part[]) {
+export async function startGoogle(
+  t: TestContext,
+  reply: (results: number) => Part[],
+  spending = memorySpending(),
+) {
   const asked: Asked[] = [];
   const server = createServer(async (request, response) => {
     let body = '';
@@ -35,6 +40,7 @@ export async function startGoogle(t: TestContext, reply: (results: number) => Pa
     google: {
       project: 'test-project',
       location: 'global',
+      spending,
       token: async () => 'real-token',
       fetch: (url, init) => fetch(base + new URL(String(url)).pathname, init),
     },

@@ -13,21 +13,26 @@ export const skip = existsSync(python)
   ? false
   : 'Install the SDK first: see connectors/builder/antigravity/README.md';
 const models = {
-  'gemini-flash': 'flash-model',
-  'gemini-pro': 'pro-model',
-  'gemini-checker': 'check-model',
+  'gemini-flash': 'gemini-3.5-flash',
+  'gemini-pro': 'gemini-3.1-pro-preview',
+  'gemini-checker': 'gemini-3.5-flash-lite',
 };
 
 /** One agent in its own empty task folder, with a secret beside it. */
-export async function start(t: TestContext, plan: (cwd: string, outside: string) => Part[][]) {
+export async function start(
+  t: TestContext,
+  plan: (cwd: string, outside: string) => Part[][],
+  otherDoor?: number,
+) {
   const outside = await realpath(await mkdtemp(path.join(tmpdir(), 'agy-test-')));
   t.after(() => rm(outside, { recursive: true, force: true }));
   const cwd = path.join(outside, 'work');
   await mkdir(cwd);
   await writeFile(path.join(outside, 'secret.txt'), 'TOP-SECRET');
   const { port, asked } = await startFakeGemini(t, plan(cwd, outside));
-  const sandbox = localLock({ doorPort: port, homeDir: outside, privateDirs: [] });
-  const agent = antigravityAgent({ sandbox, doorPort: port, models, python, now: Date.now });
+  const doorPort = otherDoor ?? port;
+  const sandbox = localLock({ doorPort, homeDir: outside, privateDirs: [] });
+  const agent = antigravityAgent({ sandbox, doorPort, models, python, now: Date.now });
   const ask = () =>
     agent.ask({
       worker: 'gemini-pro',

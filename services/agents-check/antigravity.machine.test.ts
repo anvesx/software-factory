@@ -20,7 +20,7 @@ test('it creates a file, edits it, and answers', { skip }, async (t) => {
   const answer = await ask();
   assert.equal(answer.text, 'all done');
   assert.equal(await readFile(`${cwd}/hello.txt`, 'utf8'), 'goodbye\n');
-  assert.match(asked[0]?.url ?? '', /^\/gemini\/v1beta\/models\/pro-model:/);
+  assert.match(asked[0]?.url ?? '', /^\/gemini\/v1beta\/models\/gemini-3\.1-pro-preview:/);
   assert.match(asked[0]?.body ?? '', /Say hello in a file/);
   assert.deepEqual(offeredTools(asked[0]?.body), [
     'find_by_name',

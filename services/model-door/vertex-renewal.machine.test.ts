@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { startModelDoor } from './model-door.ts';
+import { memorySpending } from './spending-rig.ts';
 
 test('a rejected token that cannot be renewed says to sign in again', async (t) => {
   const door = await startModelDoor({
@@ -11,6 +12,7 @@ test('a rejected token that cannot be renewed says to sign in again', async (t) 
     google: {
       project: 'p1',
       location: 'global',
+      spending: memorySpending(),
       token: async (fresh) => {
         if (fresh) throw new Error('gcloud: login expired');
         return 'old-token';
@@ -19,7 +21,7 @@ test('a rejected token that cannot be renewed says to sign in again', async (t) 
     },
   });
   t.after(() => door.close());
-  const url = `http://127.0.0.1:${door.port}/gemini/v1beta/models/m-1:generateContent`;
+  const url = `http://127.0.0.1:${door.port}/gemini/v1beta/models/gemini-3.5-flash:generateContent`;
   const answer = await fetch(url, { method: 'POST', body: '{}' });
   assert.equal(answer.status, 502);
   assert.equal(await answer.text(), 'Run gcloud auth login, then try again.');

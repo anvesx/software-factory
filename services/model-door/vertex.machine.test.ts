@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
 import { startModelDoor } from './model-door.ts';
+import { memorySpending } from './spending-rig.ts';
 
-const MODEL = '/gemini/v1beta/models/gemini-2.5-flash:generateContent';
+const MODEL = '/gemini/v1beta/models/gemini-3.5-flash:generateContent';
 type Sent = { url: string; headers: Headers; body: string };
 
 async function open(t: TestContext, answers: (() => Response)[], location = 'global') {
@@ -13,6 +14,7 @@ async function open(t: TestContext, answers: (() => Response)[], location = 'glo
   const google = {
     project: 'p1',
     location,
+    spending: memorySpending(),
     token: async (fresh?: boolean) => `token-${tokens.push(fresh)}`,
     fetch: async (url: string | URL | Request, init?: RequestInit) => {
       const body = await new Response(init?.body).text();
@@ -21,10 +23,8 @@ async function open(t: TestContext, answers: (() => Response)[], location = 'glo
     },
   };
   const door = await startModelDoor({
-    allowedHosts: [],
-    port: 0,
+    ...{ allowedHosts: [], port: 0, google },
     log: (line) => lines.push(line),
-    google,
   });
   t.after(() => door.close());
   const post = (path: string, init: RequestInit = {}) =>
@@ -39,7 +39,7 @@ test('a model call goes to the project with the real token and none of the worke
   assert.deepEqual(await answer.json(), { ok: true });
   const base = 'https://aiplatform.googleapis.com/v1/projects/p1/locations/global';
   const [call] = sent;
-  assert.equal(call?.url, `${base}/publishers/google/models/gemini-2.5-flash:generateContent`);
+  assert.equal(call?.url, `${base}/publishers/google/models/gemini-3.5-flash:generateContent`);
   assert.equal(call?.headers.get('authorization'), 'Bearer token-1');
   assert.equal(call?.headers.get('x-goog-api-key'), null);
   assert.equal(call?.body, '{"a":1}');
@@ -48,10 +48,10 @@ test('a model call goes to the project with the real token and none of the worke
 
 test('a region has its own host, and streaming keeps its alt=sse', async (t) => {
   const { sent, post } = await open(t, [], 'us-east1');
-  await post('/gemini/v1beta/models/m-1:streamGenerateContent?alt=sse&key=dummy-key');
+  await post('/gemini/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse&key=dummy-key');
   const url = new URL(sent[0]?.url ?? '');
   assert.equal(url.host, 'us-east1-aiplatform.googleapis.com');
-  assert.match(url.pathname, /\/locations\/us-east1\/.*\/m-1:streamGenerateContent$/);
+  assert.match(url.pathname, /\/locations\/us-east1\/.*\/gemini-3.5-flash:streamGenerateContent$/);
   assert.equal(url.search, '?alt=sse');
 });
 

@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { localLock } from '#connectors/sandbox/local-lock/lock.ts';
 import type { Worker } from '#contracts/ports/agent.ts';
+import { memorySpending } from '#services/model-door/spending-rig.ts';
 import { makeAgent } from './agents.ts';
 import { openDoors } from './doors.ts';
 import { factoryEnv } from './factory-env.ts';
@@ -16,7 +17,7 @@ const skip = process.env.FACTORY_LIVE !== '1';
 async function ask(t: test.TestContext, worker: Worker, mode: 'read' | 'edit', prompt: string) {
   const chosen = { ...settings(), doorPort: 0 };
   const accounts = await factoryEnv(chosen.envFile);
-  const doors = await openDoors(chosen, accounts, {});
+  const doors = await openDoors(chosen, { ...accounts, spending: memorySpending(1_000_000) }, {});
   const cwd = await mkdtemp(path.join(tmpdir(), 'factory-live-'));
   t.after(async () => {
     await doors.close();
