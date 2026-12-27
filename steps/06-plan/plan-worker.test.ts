@@ -5,12 +5,11 @@ import type { Worker } from '#contracts/ports/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
 import { sampleContext, sampleRepo } from '#packages/test-kit/samples.ts';
+import { good, repoFiles } from './fixtures.ts';
 import { planStep } from './plan.ts';
 
-const good = { summary: 'Round the total', steps: ['Round it'], paths: ['src/a.ts'] };
-
 async function setUp(worker: Worker) {
-  const { url, commit } = await makeRemote({ 'src/a.ts': 'one' });
+  const { url, commit } = await makeRemote(repoFiles);
   const context = sampleContext({
     repo: sampleRepo({ remoteUrl: url, protectedPaths: ['src/keys'] }),
   });

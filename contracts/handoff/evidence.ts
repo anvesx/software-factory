@@ -1,8 +1,10 @@
 /** What steps leave for later steps. Records are added, never changed; the latest of a kind counts. */
 import type { SignedRecord } from '../ports/signer.ts';
+import type { PlanStudy } from './plan-study.ts';
 
 export type TestFile = { path: string; content: string };
-export type Plan = { summary: string; steps: string[]; paths: string[] };
+/** Plans made before V1-097 have no `study`. */
+export type Plan = { summary: string; steps: string[]; paths: string[]; study?: PlanStudy };
 /** `names` are the exact test names. A test counts only when the runner reports it by name. */
 export type TestSet = { worker: string; files: TestFile[]; names: string[] };
 export type CheckResult = { name: string; passed: boolean; detail: string };
@@ -33,6 +35,17 @@ export type EvidenceMap = {
   'plan-approval': SignedRecord<PlanApproval>;
   /** `planHash` is the plan the note is about. That plan can no longer be approved. */
   'plan-note': { author: string; text: string; planHash: string };
+  /** A remark on one part of a plan. It changes nothing until someone asks for a new plan. */
+  'plan-comment': {
+    id: string;
+    author: string;
+    section: string;
+    quote: string;
+    text: string;
+    planHash: string;
+  };
+  /** `author` is null when the agent speaks. */
+  'plan-chat': { author: string | null; text: string; planHash: string };
   patch: Patch;
   'verify-result': SignedRecord<VerifyResult>;
   checks: CheckResult[];

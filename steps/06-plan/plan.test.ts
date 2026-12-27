@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { good, setUp } from './fixtures.ts';
+import { good, repoFiles, setUp } from './fixtures.ts';
 
 test('a good answer becomes the plan record', async () => {
   const { context, agent, workDir, run } = await setUp(good);
@@ -12,7 +12,7 @@ test('a good answer becomes the plan record', async () => {
   assert.equal(task?.worker, 'sonnet');
   assert.equal(task?.mode, 'read');
   assert.equal(task?.cwd, path.join(workDir, 'run-1', 'read', 'files'));
-  assert.equal(await readFile(path.join(task.cwd, 'src/a.ts'), 'utf8'), 'one');
+  assert.equal(await readFile(path.join(task.cwd, 'src/a.ts'), 'utf8'), repoFiles['src/a.ts']);
 });
 
 test("a path outside the ticket's folders is refused and asked again", async () => {
