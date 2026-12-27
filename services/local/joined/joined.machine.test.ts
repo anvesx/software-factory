@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import pg from 'pg';
-import { signInWithGoogle } from '../server/google-sign-in.ts';
 import { up } from '../server/up.ts';
+import { signInWithGoogle } from '../test-rig/google-sign-in.ts';
 import {
   connectGitHub,
   connectPulse,

@@ -9,10 +9,6 @@ import { postgresRunStore } from '#connectors/run-store/postgres/postgres-run-st
 import { postgresSessions } from '#connectors/sessions/postgres/postgres-sessions.ts';
 import { localVault } from '#connectors/vault/local/local-vault.ts';
 
-export function newSecret(): string {
-  return randomBytes(32).toString('base64url');
-}
-
 export type Stores = Awaited<ReturnType<typeof openStores>>;
 
 export async function openStores(pool: Pool, dataDir: string) {
@@ -26,4 +22,8 @@ export async function openStores(pool: Pool, dataDir: string) {
     assignments: postgresAssignments({ pool, now }),
     vault,
   };
+}
+
+export function newSecret(): string {
+  return randomBytes(32).toString('base64url');
 }

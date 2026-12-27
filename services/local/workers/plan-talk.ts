@@ -10,16 +10,13 @@ import type { Parts } from '../worlds/parts.ts';
 
 const FIVE_MINUTES = 300_000;
 
-/** What the person who owns the run is connected to. */
-export async function worldOf(parts: Parts, run: Pick<Run, 'ownerId'>) {
-  if (!run.ownerId) throw new Error('This run has no owner');
-  return parts.worlds.full(run.ownerId);
-}
-
 export function planRoutes(parts: Parts) {
   const { store, signer, customerId } = parts;
   return planTalkRoutes({
-    ...{ store, customerId, can, newId: newSecret },
+    store,
+    customerId,
+    can,
+    newId: newSecret,
     titleOf: async (run) => {
       const { tickets } = await worldOf(parts, run);
       return (await tickets.get(run.ticketId)).title;
@@ -30,6 +27,12 @@ export function planRoutes(parts: Parts) {
         { run, evidence: store.evidence(run), email, value: planHash, text },
       ),
   });
+}
+
+/** What the person who owns the run is connected to. */
+export async function worldOf(parts: Parts, run: Pick<Run, 'ownerId'>) {
+  if (!run.ownerId) throw new Error('This run has no owner');
+  return parts.worlds.full(run.ownerId);
 }
 
 /** The agent reads the same code the plan was made from, in a folder of its own. */

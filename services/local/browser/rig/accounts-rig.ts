@@ -4,6 +4,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { Page } from 'playwright-core';
 
 export const NEWCOMER = 'newcomer@factory.local';
+export const SECONDS = 1000;
 
 export async function picture(page: Page, name: string) {
   const folder = process.env.FACTORY_PICTURES;
@@ -23,5 +24,3 @@ export async function finished(card: Record<string, unknown>) {
   for (let i = 0; i < 60 && card.status !== 'COMPLETED'; i++) await sleep(500);
   assert.equal(card.status, 'COMPLETED');
 }
-
-export const SECONDS = 1000;

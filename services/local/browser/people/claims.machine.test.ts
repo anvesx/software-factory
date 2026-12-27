@@ -21,12 +21,6 @@ const QUESTIONS = [
   'what changed',
 ];
 
-async function isTrue(page: Page, where: string): Promise<void> {
-  const words = await everything(page);
-  assert.doesNotMatch(words, FALSE, where);
-  assert.doesNotMatch(words, DEMO, where);
-}
-
 async function openEverything(page: Page, screen: string): Promise<number> {
   const names = await page
     .locator('[data-do]')
@@ -42,6 +36,12 @@ async function openEverything(page: Page, screen: string): Promise<number> {
     opened += 1;
   }
   return opened;
+}
+
+async function isTrue(page: Page, where: string): Promise<void> {
+  const words = await everything(page);
+  assert.doesNotMatch(words, FALSE, where);
+  assert.doesNotMatch(words, DEMO, where);
 }
 
 test('nothing on any screen claims what is not known', { timeout: 240_000 }, async (t) => {

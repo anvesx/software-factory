@@ -7,6 +7,16 @@ import { chromium } from 'playwright-core';
 
 const SIZE = { width: 1440, height: 900 };
 
+/** Films are for people to watch, so everything on them happens at a pace a person can follow. */
+const PACE_MS = process.env.FACTORY_FILMS ? 400 : 0;
+
+/** Only this machine can be reached, so no test ever talks to the real Google or GitHub. */
+const STAY_HOME = '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1';
+
+export function openBrowser() {
+  return chromium.launch({ executablePath: installed(), slowMo: PACE_MS, args: [STAY_HOME] });
+}
+
 /** The newest browser already on this machine. The tests never download one. */
 function installed(): string {
   const chosen = process.env.FACTORY_CHROMIUM;
@@ -26,16 +36,7 @@ function installed(): string {
   return path.join(folder, program);
 }
 
-/** Films are for people to watch, so everything on them happens at a pace a person can follow. */
-const PACE_MS = process.env.FACTORY_FILMS ? 400 : 0;
-
-/** Only this machine can be reached, so no test ever talks to the real Google or GitHub. */
-const STAY_HOME = '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1';
-
-export const openBrowser = () =>
-  chromium.launch({ executablePath: installed(), slowMo: PACE_MS, args: [STAY_HOME] });
-
-export type Person = { page: Page; errors: string[]; close(): Promise<void> };
+type Person = { page: Page; errors: string[]; close(): Promise<void> };
 type Who = { email?: string; film?: string };
 
 /**
