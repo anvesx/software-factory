@@ -29,6 +29,8 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | A builder cannot reach the internet or another run | [local lock](../connectors/sandbox/local-lock) | [files](../connectors/sandbox/local-lock/files.machine.test.ts), [network](../connectors/sandbox/local-lock/network.machine.test.ts) |
 | An approval cannot be forged | [signer](../connectors/signer/local-key), [proofs](../packages/proofs/proofs.ts) | [proofs test](../packages/proofs/proofs.test.ts) |
 | The person who asked cannot approve | [approvals](../features/needs-you/decisions.ts) | [plan](../features/needs-you/plan.test.ts), [merge](../features/needs-you/merge-answer.test.ts) |
+| A plan quotes real code, and names every file that uses a changed file | [plan checks](../steps/06-plan/check-study.ts) | [limits](../steps/06-plan/limits.test.ts), [users of a file](../steps/06-plan/imports.test.ts) |
+| Comments and chat on a plan reach the planner | [plan talk](../features/plan-talk), [the page](../apps/console/wire/plan-page) | [the page in a browser](../services/local/browser/plan-page.machine.test.ts) |
 | A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [ordinary cards](../connectors/ticket-source/pulse/ordinary-errors.test.ts) |
 | A wrong fix never becomes a pull request | [verify](../steps/11-verify/verify.ts) | [planted wrong fixes](../evals/planted-bugs/cases.ts) |
 | The console keeps the designer's exact files | [exact files](../tools/gates/exact-files.ts) | [exact files test](../tools/gates/exact-files.test.ts) |
@@ -71,9 +73,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 
 ## Not covered
 
-- Real Google sign-in, a real GitHub App and three small real Gemini calls worked by hand. No ticket has gone through all steps with them. The tests that use the real Gemini run with `FACTORY_LIVE=1`.
-- The daily limit has only met a stand-in for Google. Its prices were copied from Google's page by hand, so check them when Google changes a price.
-- Pulse was read for real. Assigning a card there has only been tried with a stand-in.
+- Sign-in, the GitHub App and a run started by a real Pulse card worked by hand, as far as plan approval. No ticket has gone through all steps with real services. The new plan checks, the plan page's chat and the card's link have only met stand-ins. Tests with the real Gemini need `FACTORY_LIVE=1`. Its prices were copied by hand, so check them when Google changes one.
 - Nothing has run on Google Cloud. The Terraform files were never planned and the image was never built.
 - The sandbox does not limit memory or processor use. A process that leaves its group outlives the time limit, still locked in.
 - The GitHub test button can say "works" for up to 50 minutes after the App was removed.
