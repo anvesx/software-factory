@@ -7,7 +7,7 @@ const PARTS: PlanParts = {
   ticketId: 'V1-900',
   title: 'Add a wave',
   goal: 'People can wave',
-  outOfScope: ['Bowing', 'Nodding'],
+  outOfScope: ['Bowing'],
   cause: 'greet.mjs has no wave',
   plan: {
     summary: 'Export wave next to greet',
@@ -48,7 +48,6 @@ Export wave next to greet
 ## Out of scope
 
 - Bowing
-- Nodding
 
 ## Tests that must pass
 
@@ -64,14 +63,8 @@ test('waves', () => {});
 });
 
 test('leaves out a part that has nothing in it', () => {
-  const text = planText({
-    ...PARTS,
-    goal: '',
-    cause: '',
-    outOfScope: [],
-    visible: [],
-    hiddenCount: 0,
-  });
+  const empty = { goal: '', cause: '', outOfScope: [], visible: [], hiddenCount: 0 };
+  const text = planText({ ...PARTS, ...empty });
   assert.doesNotMatch(text, /Goal|Cause|Out of scope|Tests that must pass|hidden/);
   assert.match(text, /- `index\.mjs`\n$/);
 });
@@ -82,6 +75,6 @@ test('counts one hidden test file in the singular', () => {
 
 test('a test with backticks in it does not end its own code block', () => {
   const content = 'const a = `x`;\n````\ninside\n````';
-  const text = planText({ ...PARTS, visible: [{ path: 'a.test.mjs', content }] });
-  assert.ok(text.includes(`\`\`\`\`\`\n${content}\n\`\`\`\`\`\n`));
+  const visible = [{ path: 'a.test.mjs', content }];
+  assert.ok(planText({ ...PARTS, visible }).includes(`\`\`\`\`\`\n${content}\n\`\`\`\`\`\n`));
 });
