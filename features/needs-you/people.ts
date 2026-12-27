@@ -1,4 +1,4 @@
-/** Who may approve: someone who neither asked for the work nor shaped it. */
+/** Who may approve a merge: someone who neither asked for the work nor shaped it. A plan needs only the role. */
 import { NotAllowed } from '#contracts/api/http.ts';
 import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
@@ -6,7 +6,7 @@ import type { RunStore } from '#contracts/ports/run-store.ts';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-export async function mayApprove(
+export async function mayApproveMerge(
   store: RunStore,
   run: Run,
   evidence: EvidenceLog,

@@ -14,7 +14,7 @@ An admin opens **Access** and invites a person by email with a role. Someone who
 | owner | Approve a merge |
 | admin | Manage people |
 
-Each role includes the ones above it. The person who asked for the work cannot approve it, so a run needs two people.
+Each role includes the ones above it. The person who asked for the work may approve its plan, but not its merge. So a run needs two people.
 
 ## Connect Pulse and GitHub
 

@@ -9,7 +9,9 @@ type View = { toHtml: ToHtml; startComment: (section: string) => void };
 
 function stateOf({ open, may }: PlanTalk): string {
   if (!open) return 'This plan is no longer waiting for an answer.';
-  return may.approve ? 'Waiting for your approval.' : 'Waiting for approval by someone else.';
+  return may.approve
+    ? 'Waiting for your approval.'
+    : 'Waiting for a person with the approver role.';
 }
 
 function show(id: string, visible: boolean): void {

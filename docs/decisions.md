@@ -8,7 +8,7 @@ Each row says what was chosen, why, and what would change it.
 | 2 | Fifteen step folders for sixteen states | The last state, Closed, does no work | The map gains a state |
 | 3 | Version 1 takes three work types: test-backfill, bug-fix, small-feature | The third was added so that the factory can build its own tickets | The map's own list changes |
 | 4 | A merge approval is tied to the change, not to the commit | When main moves, the same change gets a new commit. The approval stays valid only if the change is identical | Never without a security review |
-| 5 | The person who asked may not approve | One person alone must not bring a change to main | Never |
+| 5 | The person who asked may approve the plan, not the merge | One person alone must not bring a change to main. V1-103 opened up the plan, at the user's request | Never |
 | 6 | The builder never sees the hidden tests, only that one failed | It would write code for the test, not for the ticket | Never |
 | 7 | Tickets are Pulse cards, read from the board that each person connects (`V1-090`) | A run belongs to the person whose card it is | A second ticket system is needed |
 | 8 | The local sandbox is the lock built into macOS | Docker was not running, and the lock needs nothing installed | The factory moves to Cloud Run: `V1-051` |

@@ -1,7 +1,6 @@
 /** A run that waits for its plan to be approved, and a way to call the plan's routes, for the tests here. */
 import assert from 'node:assert/strict';
 import type { Role } from '#contracts/api/console.ts';
-import { NotAllowed } from '#contracts/api/http.ts';
 import type { PlanTalk } from '#contracts/api/plan-talk.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
@@ -35,9 +34,6 @@ export async function world(over: Partial<Run> = {}) {
     titleOf: async () => 'Round the total',
     newId: () => `c${++ids}`,
     can: (role, action) => action === 'answer' || role === 'owner',
-    mayApprove: async (_run, email) => {
-      if (email === 'asker@example.com') throw new NotAllowed('You asked for this work.');
-    },
     sendBack: async (_run, email, hash, text) => {
       sentBack.push({ email, planHash: hash, text });
     },

@@ -28,7 +28,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | Only allowed moves happen | [moves](../contracts/run-states/moves.ts) | [moves test](../contracts/run-states/moves.test.ts) |
 | A builder cannot reach the internet or another run | [local lock](../connectors/sandbox/local-lock) | [files](../connectors/sandbox/local-lock/files.machine.test.ts), [network](../connectors/sandbox/local-lock/network.machine.test.ts) |
 | An approval cannot be forged | [signer](../connectors/signer/local-key), [proofs](../packages/proofs/proofs.ts) | [proofs test](../packages/proofs/proofs.test.ts) |
-| The person who asked cannot approve | [approvals](../features/needs-you/decisions.ts) | [plan](../features/needs-you/plan.test.ts), [merge](../features/needs-you/merge-answer.test.ts) |
+| The person who asked may approve the plan, not the merge | [approvals](../features/needs-you/decisions.ts) | [plan](../features/needs-you/plan.test.ts), [merge](../features/needs-you/merge-answer.test.ts) |
 | A plan quotes real code, and names every file that uses a changed file | [plan checks](../steps/06-plan/check-study.ts) | [limits](../steps/06-plan/limits.test.ts), [users of a file](../steps/06-plan/imports.test.ts) |
 | Comments and chat on a plan reach the planner | [plan talk](../features/plan-talk), [the page](../apps/console/wire/plan-page) | [the page in a browser](../services/local/browser/plan-page.machine.test.ts) |
 | A broken Pulse card never starts a run | [card parser](../connectors/ticket-source/pulse/parse-card.ts) | [parser](../connectors/ticket-source/pulse/parse-card.test.ts), [ordinary cards](../connectors/ticket-source/pulse/ordinary-errors.test.ts) |
@@ -67,8 +67,6 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | Seen on this machine | How |
 |---|---|
 | The factory closed one of its own tickets, V1-045, with no manual change to the database | Its commit on main carries the labels Ticket, Requested-by, Approved-by, Run, Evidence and Model |
-| The person who asked cannot approve the plan | The console answered "You asked for this work." |
-| A person who sent the plan back cannot approve it | The console answered "You sent the plan back on this run." |
 | A run survives a restart | The factory was stopped during a run, and the run went on after the start |
 
 ## Not covered

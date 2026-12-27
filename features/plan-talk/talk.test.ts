@@ -40,8 +40,8 @@ test('a plan that no longer waits can be read and nothing else', async () => {
 test('offers only what this person may do', async () => {
   const { planned, look } = await world();
   await planned('First plan');
-  const asker = await look({ email: 'asker@example.com' });
-  assert.deepEqual(asker.may, { talk: true, revise: true, approve: false });
+  const approver = await look();
+  assert.deepEqual(approver.may, { talk: true, revise: true, approve: true });
   const requester = await look({ role: 'requester' });
   assert.deepEqual(requester.may, { talk: true, revise: false, approve: false });
 });

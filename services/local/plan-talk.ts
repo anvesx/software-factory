@@ -2,7 +2,6 @@
 import type { Run } from '#contracts/handoff/run.ts';
 import { can } from '#features/access/access.ts';
 import { sendBack } from '#features/needs-you/decisions.ts';
-import { mayApprove } from '#features/needs-you/people.ts';
 import { planTalkRoutes } from '#features/plan-talk/routes.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { planAnswerer } from '#services/plan-talk/answerer.ts';
@@ -21,7 +20,6 @@ export function planRoutes(parts: Parts) {
   const { store, signer, customerId } = parts;
   return planTalkRoutes({
     ...{ store, customerId, can, newId: newSecret },
-    mayApprove: (run, email) => mayApprove(store, run, store.evidence(run), email),
     titleOf: async (run) => {
       const { tickets } = await worldOf(parts, run);
       return (await tickets.get(run.ticketId)).title;

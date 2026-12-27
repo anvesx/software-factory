@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BadRequest, NotAllowed, NotFound } from '#contracts/api/http.ts';
+import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import { approvedPlan } from '#packages/proofs/proofs.ts';
 import { world } from './setup.ts';
 
@@ -24,23 +24,13 @@ test('an approval with an old plan hash is refused and adds no evidence', async 
   assert.equal(await evidence.latest('plan-approval'), null);
 });
 
-test('the requester cannot approve, also with other letter case', async () => {
-  const { call, evidence, hash } = await world(waiting);
-  await assert.rejects(call('approve-plan', 'ASHA@example.com', { value: hash }), NotAllowed);
-  assert.equal(await evidence.latest('plan-approval'), null);
-});
-
-test('nobody approves a run whose requester is not recorded', async () => {
-  const { call, hash } = await world(waiting, null);
-  await assert.rejects(call('approve-plan', 'ben@example.com', { value: hash }), NotAllowed);
-});
-
-test('a person who answered or sent the plan back cannot approve', async () => {
-  const { call, evidence, hash } = await world(waiting);
-  await evidence.add('answer', { author: 'Cara@example.com', text: 'yes' });
-  await evidence.add('plan-note', { author: 'dev@example.com', text: 'no', planHash: 'old' });
-  for (const email of ['cara@example.com', 'DEV@example.com']) {
-    await assert.rejects(call('approve-plan', email, { value: hash }), NotAllowed);
+test('the person who asked, answered or sent an older plan back may approve the plan', async () => {
+  for (const email of ['asha@example.com', 'cara@example.com', 'dev@example.com']) {
+    const { call, evidence, signer, hash } = await world(waiting);
+    await evidence.add('answer', { author: 'cara@example.com', text: 'yes' });
+    await evidence.add('plan-note', { author: 'dev@example.com', text: 'no', planHash: 'old' });
+    await call('approve-plan', email, { value: hash });
+    assert.equal((await approvedPlan({ runId: 'run-1', evidence, signer }))?.approver, email);
   }
 });
 

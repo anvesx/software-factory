@@ -4,8 +4,8 @@ import type { EvidenceLog, Patch } from '#contracts/handoff/evidence.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { type Moment, stageViews } from './timeline.ts';
 
-/** Hidden tests are for those who may still approve this plan: not anyone who shaped it. */
-async function mayApprove(me: Me, requester: string, evidence: EvidenceLog): Promise<boolean> {
+/** Hidden tests are for approvers who neither asked for the work nor shaped it. */
+async function maySeeHidden(me: Me, requester: string, evidence: EvidenceLog): Promise<boolean> {
   if (ROLES.indexOf(me.role) < ROLES.indexOf('approver')) return false;
   const answers = await evidence.all('answer');
   const notes = await evidence.all('plan-note');
@@ -22,7 +22,7 @@ export async function detail(
 ): Promise<RunDetail> {
   const patch = await evidence.latest('patch');
   const visible = (await evidence.latest('visible-tests'))?.files ?? [];
-  const hidden = (await mayApprove(me, summary.requester, evidence))
+  const hidden = (await maySeeHidden(me, summary.requester, evidence))
     ? ((await evidence.latest('hidden-tests'))?.files ?? [])
     : [];
   const pull = await evidence.latest('pull-request');

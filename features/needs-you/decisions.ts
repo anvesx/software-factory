@@ -6,7 +6,7 @@ import type { RunStore } from '#contracts/ports/run-store.ts';
 import type { Signer } from '#contracts/ports/signer.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { moveRun } from '#packages/run-moves/move.ts';
-import { mayApprove } from './people.ts';
+import { mayApproveMerge } from './people.ts';
 
 export type Deps = { store: RunStore; signer: Signer };
 export type Decision = {
@@ -39,9 +39,9 @@ async function endWait({ store }: Deps, { run, email }: Decision, note: string):
   await moveRun(store, run, { to: run.state, waitingFor: null, actor: email, note });
 }
 
+/** The person who asked may do this. A second person is needed for the merge. */
 export async function approvePlan(deps: Deps, of: Decision): Promise<void> {
   const hash = await currentPlan(of);
-  await mayApprove(deps.store, of.run, of.evidence, of.email);
   const approval = { runId: of.run.id, approver: of.email, planHash: hash };
   await of.evidence.add('plan-approval', await deps.signer.sign(approval));
   await endWait(deps, of, 'Plan approved');
@@ -58,7 +58,7 @@ export async function approveMerge(deps: Deps, of: Decision): Promise<void> {
   mustWait(of.run, 'merge-approval');
   const patchId = (await of.evidence.latest('patch'))?.patchId;
   if (!patchId || of.value !== patchId) throw new BadRequest('The change moved on, look again.');
-  await mayApprove(deps.store, of.run, of.evidence, of.email);
+  await mayApproveMerge(deps.store, of.run, of.evidence, of.email);
   const approval = { runId: of.run.id, approver: of.email, patchId };
   await of.evidence.add('merge-approval', await deps.signer.sign(approval));
   await endWait(deps, of, 'Merge approved');

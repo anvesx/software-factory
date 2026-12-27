@@ -6,8 +6,8 @@ import { world } from './setup.ts';
 
 const patch = { base: 'b', commit: 'c', tree: 't', patchId: 'p1', worker: 'codex' };
 
-async function merging() {
-  const it = await world({ state: 'in-review', waitingFor: 'merge-approval' });
+async function merging(requester?: null) {
+  const it = await world({ state: 'in-review', waitingFor: 'merge-approval' }, requester);
   await it.evidence.add('patch', patch);
   return it;
 }
@@ -26,6 +26,21 @@ test('a merge approval for an older patch or by the requester is refused', async
   await evidence.add('patch', { ...patch, patchId: 'p2' });
   await assert.rejects(call('approve-merge', 'ben@example.com', { value: 'p1' }), BadRequest);
   assert.equal(await evidence.latest('merge-approval'), null);
+});
+
+test('nobody who asked for the work or shaped it may approve the merge', async () => {
+  const { call, evidence } = await merging();
+  await evidence.add('answer', { author: 'Cara@example.com', text: 'yes' });
+  await evidence.add('plan-note', { author: 'dev@example.com', text: 'no', planHash: 'old' });
+  for (const email of ['ASHA@example.com', 'cara@example.com', 'DEV@example.com']) {
+    await assert.rejects(call('approve-merge', email, { value: 'p1' }), NotAllowed);
+  }
+  assert.equal(await evidence.latest('merge-approval'), null);
+});
+
+test('nobody approves the merge of a run whose requester is not recorded', async () => {
+  const { call } = await merging(null);
+  await assert.rejects(call('approve-merge', 'ben@example.com', { value: 'p1' }), NotAllowed);
 });
 
 const asking = { state: 'needs-input', resumeState: 'checked', waitingFor: 'answer' } as const;

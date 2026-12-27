@@ -15,9 +15,11 @@ test('two people take a ticket from start to merged', { timeout: 300_000 }, asyn
 
   const [run] = (await factory.api.get('/api/runs')) as [RunSummary];
   await press(owner.page, 'Approve the plan');
+  await factory.api.until(run.id, (now) => now.waitingFor === 'merge-approval');
+  await press(owner.page, 'Approve the merge');
   await sees(owner.page, 'You asked for this work.');
   const kept = await factory.api.until(run.id, () => true);
-  assert.equal(kept.waitingFor, 'plan-approval');
+  assert.equal(kept.waitingFor, 'merge-approval');
   assert.deepEqual(
     owner.errors.filter((line) => !line.includes('403')),
     [],
@@ -25,8 +27,6 @@ test('two people take a ticket from start to merged', { timeout: 300_000 }, asyn
   await owner.close();
 
   const approver = await factory.open('approver', 'approver');
-  await press(approver.page, 'Approve the plan');
-  await sees(approver.page, 'Approve the merge');
   await press(approver.page, 'Approve the merge');
   await factory.api.until(run.id, (now) => now.state === 'closed');
   await sees(approver.page, /merged/i);
