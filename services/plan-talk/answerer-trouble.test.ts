@@ -16,6 +16,16 @@ test('says why it could not answer, and does not try again', async () => {
   assert.match(lines[0] ?? '', /V1-900.*the daily limit is reached/);
 });
 
+test('a reason that ends its own sentence gets no second full stop', async () => {
+  const { ask, look, chat } = await rig(['Yes'], async () => {
+    throw new Error('Run gcloud auth login, then try again.');
+  });
+  await ask('Why?');
+  await look();
+  const text = 'I could not answer that: Run gcloud auth login, then try again. Ask again.';
+  assert.equal((await chat()).at(-1)?.text, text);
+});
+
 test('an empty answer counts as a failed one', async () => {
   const { ask, look, chat } = await rig([' \n']);
   await ask('Why?');

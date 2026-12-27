@@ -42,7 +42,7 @@ export function planAnswerer({ store, customerId, helper, timeoutMs, log }: Part
     if (hash === null || !newest?.author || newest.planHash !== hash) return;
     const text = await answer(run, hash).catch((error) => {
       log(`${run.ticketId}: ${reason(error)}`);
-      return `I could not answer that: ${reason(error)}. Ask again.`;
+      return `I could not answer that: ${reason(error).replace(/\.$/, '')}. Ask again.`;
     });
     await evidence.add('plan-chat', { author: null, text, planHash: hash });
   }
