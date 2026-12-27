@@ -46,3 +46,14 @@ test('someone who steered the work does not see the hidden tests', async () => {
   await evidence.add('steer-note', { id: 'n1', author: 'Eve@example.com', text: 'Hi', at });
   assert.doesNotMatch(JSON.stringify((await see(eve)).tests), /greet-hidden/);
 });
+
+test('someone whose remark went into a new plan does not see the hidden tests', async () => {
+  const { evidence, see } = await started();
+  const files = [{ path: 'greet-hidden.test.mjs', content: 'x' }];
+  await evidence.add('hidden-tests', { worker: 'w', names: ['greet'], files });
+  const eve = person('approver', 'eve@example.com');
+  await evidence.add('plan-chat', { author: 'Eve@example.com', text: 'Why?', planHash: 'old' });
+  assert.match(JSON.stringify((await see(eve)).tests), /greet-hidden/);
+  await evidence.add('plan-note', { author: 'cara@example.com', text: 'Redo', planHash: 'old' });
+  assert.doesNotMatch(JSON.stringify((await see(eve)).tests), /greet-hidden/);
+});

@@ -1,4 +1,4 @@
-/** Asks the two test writers in turn, and keeps only tests that pass the checks. */
+/** Asks each of the two test writers, and keeps only tests that pass the checks. */
 import type { EvidenceMap, TestSet } from '#contracts/handoff/evidence.ts';
 import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
 import type { Check } from '#packages/agent-kit/ask-json.ts';
@@ -14,15 +14,11 @@ type Question<T> = { worker: Worker; prompt: string; check: Check<T> };
 
 const TEN_MINUTES = 600_000;
 
-export async function writeTests(writers: Writers, bench: Bench, { plan, diagnosis }: Approved) {
-  const { agent, visibleAgent } = writers;
+export function writeVisible(writers: Writers, bench: Bench, { plan, diagnosis }: Approved) {
+  const { agent, visibleAgent: worker } = writers;
   const brief = { ticket: bench.ticket, repoFiles: bench.repoFiles };
-  const visible = await askWriter(agent, bench.root, {
-    worker: visibleAgent,
-    prompt: visiblePrompt(brief, plan, diagnosis),
-    check: newTests(bench, visibleAgent, null),
-  });
-  return { visible, hidden: await writeHidden(writers, bench, visible) };
+  const prompt = visiblePrompt(brief, plan, diagnosis);
+  return askWriter(agent, bench.root, { worker, prompt, check: newTests(bench, worker, null) });
 }
 
 function askWriter<T>(agent: Agent, cwd: string, { worker, prompt, check }: Question<T>) {
@@ -31,7 +27,8 @@ function askWriter<T>(agent: Agent, cwd: string, { worker, prompt, check }: Ques
 }
 
 /** A backfill's code already works, so its second writer breaks copies of it instead. */
-function writeHidden({ agent, hiddenAgent: worker }: Writers, bench: Bench, visible: TestSet) {
+export function writeHidden(writers: Writers, bench: Bench, visible: TestSet) {
+  const { agent, hiddenAgent: worker } = writers;
   const brief = { ticket: bench.ticket, repoFiles: bench.repoFiles };
   if (bench.ticket.type === 'test-backfill') {
     const check = brokenCopies(bench, worker, visible);

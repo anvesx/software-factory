@@ -6,8 +6,9 @@ import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import type { Bench } from './checks/checks.ts';
 import { cleanRoom } from './checks/clean-room.ts';
+import { keepOrWrite } from './keep-or-write.ts';
 import type { Writers } from './write-tests.ts';
-import { writeTests } from './write-tests.ts';
+import { writeHidden, writeVisible } from './write-tests.ts';
 
 type Deps = Writers & { sandbox: Sandbox; workDir: string };
 
@@ -18,9 +19,10 @@ export function specifyStep(deps: Deps): Step {
     const approved = await approvedWork(context.evidence);
     const bench = await openBench(deps, context, approved.diagnosis.base);
     try {
-      const { visible, hidden } = await writeTests(deps, bench, approved);
-      await context.evidence.add('visible-tests', visible);
-      await context.evidence.add('hidden-tests', hidden);
+      const visible = await keepOrWrite(context.evidence, 'visible-tests', () =>
+        writeVisible(deps, bench, approved),
+      );
+      await keepOrWrite(context.evidence, 'hidden-tests', () => writeHidden(deps, bench, visible));
       return { kind: 'done', note: `${visible.names.length} visible tests written` };
     } catch (error) {
       return refusedTests(error);

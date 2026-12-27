@@ -27,7 +27,7 @@ function shortList(from: Record<string, unknown>, name: string): string[] {
 }
 
 function checkPath(file: string, { type, allowedPaths, protectedPaths }: Bounds): void {
-  if (file === '' || file.endsWith('/') || file.includes('..') || /[*\s]/.test(file)) {
+  if (file === '' || file.endsWith('/') || hasParentStep(file) || /[*\s]/.test(file)) {
     throw new Error(`"${file}" is not a plain path: no trailing /, "..", "*" or spaces`);
   }
   if (!isInsideAny(file, allowedPaths)) throw new Error(`${file} is outside the ticket's folders`);
@@ -39,4 +39,9 @@ function checkPath(file: string, { type, allowedPaths, protectedPaths }: Bounds)
   if (type !== 'test-backfill' && isTestFile(file)) {
     throw new Error(`${file} is a test file: another step writes the tests, so leave it out`);
   }
+}
+
+/** `a..b.ts` is a fine name. Only a whole part of `..` climbs out of the folder. */
+function hasParentStep(file: string): boolean {
+  return file.split('/').includes('..');
 }

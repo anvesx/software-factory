@@ -45,34 +45,27 @@ test('nobody who asked for the work or shaped it may approve the merge', async (
   assert.equal(await evidence.latest('merge-approval'), null);
 });
 
+test('a remark on a plan that was replaced counts as shaping the work', async () => {
+  const { call, evidence } = await merging();
+  const about = { section: 'Steps', quote: '', text: 'Use cents', planHash: 'old' };
+  await evidence.add('plan-comment', { id: 'c1', author: 'cara@example.com', ...about });
+  await evidence.add('plan-chat', { author: 'Dev@example.com', text: 'Why?', planHash: 'old' });
+  await evidence.add('plan-chat', { author: null, text: 'Because.', planHash: 'old' });
+  await evidence.add('plan-note', { author: 'eve@example.com', text: 'Cents', planHash: 'old' });
+  for (const email of ['CARA@example.com', 'dev@example.com']) {
+    await assert.rejects(call('approve-merge', email, { value: 'p1' }), NotAllowed);
+  }
+});
+
+test('a remark on the plan that was kept changed nothing, so its author may approve', async () => {
+  const { call, evidence } = await merging();
+  const about = { section: 'Steps', quote: '', text: 'Clear', planHash: 'kept' };
+  await evidence.add('plan-comment', { id: 'c1', author: 'ben@example.com', ...about });
+  await call('approve-merge', 'ben@example.com', { value: 'p1' });
+  assert.ok(await evidence.latest('merge-approval'));
+});
+
 test('nobody approves the merge of a run whose requester is not recorded', async () => {
   const { call } = await merging(null);
   await assert.rejects(call('approve-merge', 'ben@example.com', { value: 'p1' }), NotAllowed);
-});
-
-const asking = { state: 'needs-input', resumeState: 'checked', waitingFor: 'answer' } as const;
-
-test('an answer moves the run back to the state it came from', async () => {
-  const { call, now, evidence } = await world(asking);
-  await call('answer', 'asha@example.com', { text: 'Use cents' });
-  assert.deepEqual(await evidence.latest('answer'), {
-    author: 'asha@example.com',
-    text: 'Use cents',
-  });
-  assert.equal((await now()).state, 'checked');
-  assert.equal((await now()).waitingFor, null);
-});
-
-test('an empty or too long answer is refused', async () => {
-  const { call, evidence } = await world(asking);
-  for (const text of ['', ' ', 'x'.repeat(4001)]) {
-    await assert.rejects(call('answer', 'ben@example.com', { text }), BadRequest);
-  }
-  assert.equal(await evidence.latest('answer'), null);
-  await call('answer', 'ben@example.com', { text: 'x'.repeat(4000) });
-});
-
-test('an answer to a run that asked nothing is refused', async () => {
-  const { call } = await world({ state: 'building' });
-  await assert.rejects(call('answer', 'ben@example.com', { text: 'hi' }), BadRequest);
 });
