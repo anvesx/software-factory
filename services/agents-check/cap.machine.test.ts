@@ -19,7 +19,7 @@ test('the ADK worker stops and says the limit is reached', async (t) => {
 test('the Antigravity worker stops and says the limit is reached', { skip }, async (t) => {
   const spending = memorySpending(0);
   const { doorPort, asked } = await startGoogle(t, () => [], spending);
-  const { ask } = await startAntigravity(t, () => [], doorPort);
+  const { ask } = await startAntigravity(t, () => [], { otherDoor: doorPort });
   await assert.rejects(ask(), REASON);
   assert.equal(asked.length, 0);
   assert.ok(spending.refused.length >= 1 && spending.refused.length <= 3);

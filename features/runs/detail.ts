@@ -9,7 +9,8 @@ async function maySeeHidden(me: Me, requester: string, evidence: EvidenceLog): P
   if (ROLES.indexOf(me.role) < ROLES.indexOf('approver')) return false;
   const answers = await evidence.all('answer');
   const notes = await evidence.all('plan-note');
-  const authors = [requester, ...[...answers, ...notes].map((record) => record.author)];
+  const steers = await evidence.all('steer-note');
+  const authors = [requester, ...[...answers, ...notes, ...steers].map((record) => record.author)];
   return !authors.some((email) => email.toLowerCase() === me.email.toLowerCase());
 }
 
@@ -33,6 +34,15 @@ export async function detail(
     intent && diagnosis
       ? { goal: intent.goal, outOfScope: intent.outOfScope, cause: diagnosis.cause }
       : null;
+  const steerNotes = await evidence.all('steer-note');
+  const readRecords = await evidence.all('steer-read');
+  const readIds = new Set(readRecords.flatMap((r) => r.ids));
+  const notes = steerNotes.map((note) => ({
+    at: note.at,
+    author: note.author,
+    text: note.text,
+    read: readIds.has(note.id),
+  }));
   return {
     ...summary,
     stages: stageViews(moments),
@@ -48,6 +58,7 @@ export async function detail(
     ],
     checks: (await evidence.latest('checks')) ?? [],
     findings: (await evidence.latest('review'))?.findings ?? [],
+    notes,
     pullRequest: pull ? { number: pull.number, url: pull.url } : null,
     diff: patch ? await diffOf(patch) : '',
   };

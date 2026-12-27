@@ -1,8 +1,7 @@
+/** What the real console adds to the Live screen: tickets to start, and who the bar speaks to. */
 import { guard } from './guard.ts';
-import { answer } from './other-actions.ts';
 import type { Command, Wire } from './page.ts';
-
-const OVER = ['done', 'failed', 'stopped'];
+import { OVER, speak } from './steer.ts';
 
 /** Only what is worth starting: ready, every blocker closed, and no run on it already. */
 export function startable(wire: Pick<Wire, 'tickets' | 'app'>) {
@@ -38,12 +37,23 @@ export function installLive(wire: Wire): void {
   live.left = (...args) => left.apply(live, args) + ticketRows(wire);
   live.cmd = (...args): Command => {
     const usual = cmd.apply(live, args);
-    if (wire.app.cur()?.summary.waitingFor === 'answer') {
+    const run = wire.app.cur();
+    if (run?.summary.waitingFor === 'answer') {
       const cl = 'The factory has a question for you';
       return { ...usual, cl, ph: 'Type your answer', big: 'Factory', quick: [] };
     }
+    if (run && !OVER.includes(run.summary.status)) {
+      const cl = 'Tell the builder';
+      const quick = [
+        'Keep the change smaller',
+        'Explain what you are doing',
+        'Add a test for the empty case',
+      ];
+      return { ...usual, cl, ph: 'Type a note for the builder', big: 'Builder', quick };
+    }
+    const cl = run ? 'This run is over' : 'No run is open';
     const ph = `Type a command, or press ${wire.app.MAC ? 'Cmd' : 'Ctrl'} K`;
-    return { ...usual, cl: 'Version 1 cannot steer an agent', ph, big: 'Nobody', quick: [] };
+    return { ...usual, cl, ph, big: 'Nobody', quick: [] };
   };
-  live.enter = (text) => answer(wire, text);
+  live.enter = (text) => speak(wire, text);
 }

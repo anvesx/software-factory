@@ -6,7 +6,7 @@ const SETTINGS = "the factory's settings";
 /** The command window opens on every screen, so its demo claims are corrected on every screen. */
 export const paletteRules: Rule[] = [
   [/Build starts with 3 agents/g, 'The build starts'],
-  [/Only one agent is working in this stage\./g, 'This version cannot steer a running agent.'],
+  [/Only one agent is working in this stage\./g, 'Your note goes to the builder.'],
   [/Planner answers here and on the ticket/g, 'factory keeps it with the run'],
 
   // Take over: nobody can in this version, whatever their role.

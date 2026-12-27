@@ -17,6 +17,13 @@ export function linesOf(run: RunDetail, stages: Stages, start: number): Line[] {
   const say = (said: Said) => line(lastSeen(said.stage), said);
 
   return [
+    ...run.notes.flatMap((note) =>
+      line(note.at, {
+        stage: 'build',
+        kind: 'note',
+        text: `${note.author} to the builder: ${note.text} (${note.read ? 'read' : 'not read yet'})`,
+      }),
+    ),
     ...run.history
       .filter((event) => event.note)
       .flatMap((event) => {

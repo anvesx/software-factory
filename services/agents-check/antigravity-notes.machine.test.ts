@@ -22,7 +22,7 @@ for (const after of [1, 3]) {
   test(`a note sent after model request ${after} reaches the model`, { skip }, async (t) => {
     const files = ['one.txt', 'two.txt'];
     const plan = (cwd: string) => files.map((name) => createFile(`${cwd}/${name}`, 'hello'));
-    const rig = await start(t, plan);
+    const rig = await start(t, plan, { thinkMs: 1500 });
     const { live, read } = noteAfter(after, rig.asked);
     const answer = await rig.ask(live);
     const heard = rig.asked.filter(({ body }) =>

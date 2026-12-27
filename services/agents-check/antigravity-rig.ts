@@ -23,14 +23,14 @@ const models = {
 export async function start(
   t: TestContext,
   plan: (cwd: string, outside: string) => Part[][],
-  otherDoor?: number,
+  { otherDoor, thinkMs }: { otherDoor?: number; thinkMs?: number } = {},
 ) {
   const outside = await realpath(await mkdtemp(path.join(tmpdir(), 'agy-test-')));
   t.after(() => rm(outside, { recursive: true, force: true }));
   const cwd = path.join(outside, 'work');
   await mkdir(cwd);
   await writeFile(path.join(outside, 'secret.txt'), 'TOP-SECRET');
-  const { port, asked } = await startFakeGemini(t, plan(cwd, outside));
+  const { port, asked } = await startFakeGemini(t, plan(cwd, outside), thinkMs);
   const doorPort = otherDoor ?? port;
   const sandbox = localLock({ doorPort, homeDir: outside, privateDirs: [] });
   const agent = antigravityAgent({ sandbox, doorPort, models, python, now: Date.now });

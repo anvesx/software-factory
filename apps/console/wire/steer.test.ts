@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Refusal } from './api.ts';
 import { fakeWire } from './fake-wire.ts';
+import { unguard } from './guard.ts';
 import { speak } from './steer.ts';
 
 test('words typed during a build go to the builder', async () => {
@@ -53,7 +54,8 @@ test('a run that is over takes no note, and the words stay', async () => {
 });
 
 test('a refused note goes back in the bar', async () => {
-  const { wire, bar } = fakeWire(new Refusal(403, 'You may not steer'));
+  const { wire, bar, toasts } = fakeWire(new Refusal(403, 'You may not steer'));
   await speak(wire, 'Keep it small');
   assert.equal(bar.value, 'Keep it small');
+  assert.match(unguard(toasts[0] ?? ''), /You may not steer/);
 });

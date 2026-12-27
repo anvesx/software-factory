@@ -9,6 +9,7 @@ import { controlRoutes } from '#features/controls/controls.ts';
 import { decisionRoutes } from '#features/needs-you/routes.ts';
 import { peopleRoutes } from '#features/people/routes.ts';
 import { runRoutes } from '#features/runs/routes.ts';
+import { steerRoutes } from '#features/steer/routes.ts';
 import { apiServer } from '#services/api/server.ts';
 import { diffFrom } from './diff.ts';
 import { firstLook } from './first-look.ts';
@@ -36,6 +37,7 @@ export function webServer(parts: Parts, deps: StartDeps, origin: string) {
       ...runRoutes({ ...deps, diffOf: diffFrom(workDir) }),
       ...decisionRoutes({ store, signer: parts.signer, customerId, now }),
       ...controlRoutes({ store, customerId }),
+      ...steerRoutes({ store, customerId, newId: newSecret, now }),
       ...planRoutes(parts),
       ...peopleRoutes({ people, sessions: stores.sessions }),
       ...connectionRoutes({

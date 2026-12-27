@@ -22,4 +22,7 @@ export async function mayApproveMerge(
   if ((await evidence.all('plan-note')).some((note) => same(note.author, email))) {
     throw new NotAllowed('You sent the plan back on this run.');
   }
+  if ((await evidence.all('steer-note')).some((note) => same(note.author, email))) {
+    throw new NotAllowed('You steered the work on this run.');
+  }
 }

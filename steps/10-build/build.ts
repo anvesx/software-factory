@@ -4,6 +4,7 @@ import type { Agent, Worker } from '#contracts/ports/agent.ts';
 import type { Sandbox } from '#contracts/ports/sandbox.ts';
 import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { commitAside, problemsIn } from './commit.ts';
+import { liveNotes } from './notes.ts';
 import { record, undo } from './outcome.ts';
 import { buildPrompt } from './prompt.ts';
 
@@ -33,9 +34,14 @@ export function buildStep(deps: Deps): Step {
     const worker = deps.workers[(run.attempt - 1) % deps.workers.length];
     if (!worker) throw new Error(`No worker for attempt ${run.attempt}`);
     const feedback = await evidence.latest('feedback');
-    const prompt = buildPrompt({ ticket, plan, tests: visible.files, feedback });
+    const written = await evidence.all('steer-note');
+    const ids = written.map(({ id }) => id);
+    const words = written.map(({ text }) => text);
+    const prompt = buildPrompt({ ticket, plan, tests: visible.files, feedback, notes: words });
+    if (ids.length > 0) await evidence.add('steer-read', { ids, worker });
     const { timeoutMs } = deps;
-    await deps.agent.ask({ worker, prompt, cwd: room.files, mode: 'edit', timeoutMs });
+    const notes = liveNotes(evidence, ids, worker);
+    await deps.agent.ask({ worker, prompt, cwd: room.files, mode: 'edit', timeoutMs, notes });
 
     if (!(await room.git('status', '--porcelain'))) {
       const earlier = await evidence.latest('patch');

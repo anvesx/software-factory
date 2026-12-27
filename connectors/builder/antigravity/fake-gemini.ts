@@ -2,11 +2,12 @@
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { TestContext } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 export type Part = Record<string, unknown>;
 type Body = { contents?: { parts?: Part[] }[] };
 
-export async function startFakeGemini(t: TestContext, plan: Part[][]) {
+export async function startFakeGemini(t: TestContext, plan: Part[][], thinkMs = 0) {
   const asked: { url: string; body: string }[] = [];
   const server = createServer(async (request, response) => {
     let body = '';
@@ -21,6 +22,7 @@ export async function startFakeGemini(t: TestContext, plan: Part[][]) {
     });
     const streams = request.url?.includes(':streamGenerateContent');
     const type = streams ? 'text/event-stream' : 'application/json';
+    await sleep(thinkMs);
     response.writeHead(200, { 'content-type': type });
     response.end(streams ? `data: ${answer}\r\n\r\n` : answer);
   });

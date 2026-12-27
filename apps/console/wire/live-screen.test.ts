@@ -43,7 +43,7 @@ test('a local factory offers its test people instead of Google', () => {
   assert.equal(signInPicker(html, { signInAs: [], waiting: null }), html);
 });
 
-test('the bar offers to answer a question, and never to steer an agent', () => {
+test('the bar speaks to the builder, answers a question, and rests when the run is over', () => {
   const { wire, run } = fakeWire();
   const cmd = () => ({
     cl: 'Speaking to',
@@ -64,4 +64,6 @@ test('the bar offers to answer a question, and never to steer an agent', () => {
   );
   run.waitingFor = 'answer';
   assert.deepEqual([bar()?.big, bar()?.ph], ['Factory', 'Type your answer']);
+  Object.assign(run, { waitingFor: null, status: 'failed' });
+  assert.deepEqual([bar()?.big, bar()?.cl], ['Nobody', 'This run is over']);
 });

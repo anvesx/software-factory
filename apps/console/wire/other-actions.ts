@@ -5,8 +5,7 @@ import { send } from './run-actions.ts';
 const NOT_YET: Record<string, string> = {
   takeover: 'Version 1 cannot hand you the sandbox. Pause or stop the run instead.',
   handback: 'Version 1 cannot hand you the sandbox. Pause or stop the run instead.',
-  ask: 'Version 1 has no chat with the Planner. Send the plan back with a note instead.',
-  chip: 'Version 1 cannot steer a running agent. Stop the run, or send its plan back with a note.',
+  ask: 'Version 1 cannot do this yet. Type a note for the builder in the bar.',
 };
 const NOT_ASKED =
   'The factory is not waiting for an answer, so nothing was sent. Your words are still in the bar.';
@@ -58,7 +57,7 @@ export function pageActions(
 }
 
 /** The page empties the bar before it sends, so words that did not go out are put back. */
-function putBack({ app }: Wire, text: string): void {
+export function putBack({ app }: Wire, text: string): void {
   const bar = app.$('cin') as HTMLInputElement;
   if (bar.value) return;
   bar.value = text;

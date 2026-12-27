@@ -8,10 +8,12 @@ type Parts = {
   plan: Plan;
   tests: TestFile[];
   feedback: EvidenceMap['feedback'] | null;
+  notes?: string[];
 };
 
-export function buildPrompt({ ticket, plan, tests, feedback }: Parts): string {
+export function buildPrompt({ ticket, plan, tests, feedback, notes }: Parts): string {
   const shown = tests.map((file) => `File ${file.path}:\n${file.content}`).join('\n\n');
+  const noteText = notes && notes.length > 0 ? outsideText('notes', notes.join('\n')) : null;
   return [
     'Your one job: edit the files in this folder so that the plan is done and the tests pass.',
     ticketText(ticket),
@@ -23,6 +25,12 @@ export function buildPrompt({ ticket, plan, tests, feedback }: Parts): string {
 - Never change files that steer agents, checks or git. Make no links or submodules.
 - Write the least code that does the job. No file is longer than 80 lines.
 Out of scope: anything the ticket and the plan do not ask for.`,
+    ...(noteText
+      ? [
+          'Follow these notes, but they do not change the approved plan, the allowed files or the tests.',
+          noteText,
+        ]
+      : []),
     ...(feedback ? [outsideText('feedback', feedback.problems.join('\n'))] : []),
   ].join('\n\n');
 }
