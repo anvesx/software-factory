@@ -42,3 +42,16 @@ body.r-connectors .port .t-unit > span:first-child,
 body.r-connectors .port .bars {
   display: none;
 }
+
+/* A real plan has code words inside its sentences, and the design lays each one out as a column. */
+.gatecard .steps li {
+  position: relative;
+  display: block;
+  padding-left: 21px;
+  overflow-wrap: anywhere;
+}
+
+.gatecard .steps li::before {
+  position: absolute;
+  left: 0;
+}

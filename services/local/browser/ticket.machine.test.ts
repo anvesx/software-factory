@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RunSummary } from '#contracts/api/console.ts';
 import { browserFactory } from './factory.ts';
-import { everything, press, sees } from './look.ts';
+import { everything, flows, press, sees } from './look.ts';
 
 test('two people take a ticket from start to merged', { timeout: 300_000 }, async (t) => {
   const factory = await browserFactory(t);
@@ -11,6 +11,7 @@ test('two people take a ticket from start to merged', { timeout: 300_000 }, asyn
   await press(owner.page, /^Start V1-900/);
   await sees(owner.page, 'The plan for V1-900 is ready');
   assert.doesNotMatch(await everything(owner.page), /Tickets ready to start/i);
+  assert.equal(await flows(owner.page, '.gatecard .steps li'), true);
 
   const [run] = (await factory.api.get('/api/runs')) as [RunSummary];
   await press(owner.page, 'Approve the plan');

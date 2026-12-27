@@ -17,7 +17,7 @@ function listens(): Agent {
       if (!task.prompt.includes(NOTE)) return answer;
       return {
         ...answer,
-        text: answer.text.replace('Export wave', 'Export a function named wave'),
+        text: answer.text.replace('next to `greet`', 'as a named function'),
       };
     },
   };
@@ -39,7 +39,7 @@ test('pause, resume, send back and stop reach the run', { timeout: 300_000 }, as
   await press(page, 'Send back with a note');
   await page.locator('#note').fill(NOTE);
   await press(page, /^Send/);
-  await sees(page, 'Export a function named wave');
+  await sees(page, 'as a named function');
   await waiting(id);
 
   await press(page, 'Stop');

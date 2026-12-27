@@ -15,10 +15,13 @@ const tests = (file: string, name: string) => ({
   names: [name],
 });
 
+/** Real plans put code words inside a sentence. */
+const PLAN_STEP = 'In `greet.mjs`, export `wave` next to `greet`, so other files can call it';
+
 const ANSWERS: [string, unknown][] = [
   ['Judge whether', { verdict: 'clear', goal: 'Add wave()', outOfScope: ['Anything else'] }],
   ['find where the change', { cause: 'greet.mjs has no wave', files: ['greet.mjs'] }],
-  ['Write the plan', { summary: 'Add wave()', steps: ['Export wave'], paths: ['greet.mjs'] }],
+  ['Write the plan', { summary: 'Add wave()', steps: [PLAN_STEP], paths: ['greet.mjs'] }],
   ['Write tests from the ticket alone', tests('test/wave-hidden.test.mjs', 'wave answers')],
   ['Write the tests for this ticket', tests('test/wave.test.mjs', 'wave waves')],
 ];

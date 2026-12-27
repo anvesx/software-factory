@@ -12,6 +12,13 @@ export const sees = (page: Page, words: string | RegExp) =>
 
 export const everything = (page: Page) => page.locator('body').innerText();
 
+/** Whether a sentence reads as one: its words stay inline, not split into columns of their own. */
+export const flows = (page: Page, place: string) =>
+  page
+    .locator(place)
+    .first()
+    .evaluate((line) => getComputedStyle(line).display === 'block');
+
 /** Names, tickets and repositories that exist only in the design's demo data. */
 export const DEMO = new RegExp(
   [

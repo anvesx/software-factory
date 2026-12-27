@@ -52,7 +52,10 @@ export async function person(browser: Browser, origin: string, { email, film }: 
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
-  page.on('console', (line) => line.type() === 'error' && errors.push(line.text()));
+  page.on(
+    'console',
+    (line) => line.type() === 'error' && errors.push(`${line.text()} ${line.location().url}`),
+  );
   await page.goto(email ? `${origin}/auth/start?as=${encodeURIComponent(email)}` : origin);
   const close = async () => {
     if (films) await page.waitForTimeout(PACE_MS * 4);
