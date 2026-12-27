@@ -6,7 +6,6 @@ import { memorySpending } from '../cap/spending-rig.ts';
 import { startModelDoor } from '../model-door.ts';
 
 const MODEL = '/gemini/v1beta/models/gemini-3.5-flash:generateContent';
-
 async function open(t: TestContext, options: { off?: boolean; fails?: 'token' | 'fetch' } = {}) {
   const calls: string[] = [];
   const google = {
@@ -24,7 +23,9 @@ async function open(t: TestContext, options: { off?: boolean; fails?: 'token' | 
     },
   };
   const door = await startModelDoor({
-    ...{ allowedHosts: [], port: 0, log: () => {} },
+    allowedHosts: [],
+    port: 0,
+    log: () => undefined,
     ...(options.off ? {} : { google }),
   });
   t.after(() => door.close());
@@ -57,12 +58,10 @@ test('only POST passes, and nothing passes without Google settings', async (t) =
   const closed = await open(t, { off: true });
   assert.equal((await closed.send(MODEL)).status, 403);
 });
-
 test('a body over 20 MB is refused and never sent on', async (t) => {
   const { calls, send } = await open(t);
-  const size = 20 * 1024 * 1024;
-  assert.equal((await send(MODEL, { body: 'x'.repeat(size) })).status, 200);
-  assert.equal((await send(MODEL, { body: 'x'.repeat(size + 1) })).status, 413);
+  assert.equal((await send(MODEL, { body: 'x'.repeat(20 * 1024 * 1024) })).status, 200);
+  assert.equal((await send(MODEL, { body: 'x'.repeat(20 * 1024 * 1024 + 1) })).status, 413);
   assert.equal(calls.length, 1);
 });
 

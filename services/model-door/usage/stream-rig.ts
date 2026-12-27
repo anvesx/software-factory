@@ -1,3 +1,4 @@
+/** Test set-up for streamed model answers and interrupted clients. */
 import { once } from 'node:events';
 import type { RequestListener } from 'node:http';
 import { createServer } from 'node:http';
@@ -6,7 +7,7 @@ import type { TestContext } from 'node:test';
 import { memorySpending } from '../cap/spending-rig.ts';
 import { startModelDoor } from '../model-door.ts';
 
-export const MODEL = '/gemini/v1beta/models/gemini-3.5-flash:generateContent';
+const MODEL = '/gemini/v1beta/models/gemini-3.5-flash:generateContent';
 
 export async function open(t: TestContext, google: RequestListener) {
   const server = createServer(google).listen(0, '127.0.0.1');
@@ -15,7 +16,9 @@ export async function open(t: TestContext, google: RequestListener) {
   const door = await startModelDoor({
     allowedHosts: [],
     port: 0,
-    log: () => {},
+    log: () => {
+      // Stream tests do not inspect connection records.
+    },
     google: {
       project: 'p1',
       location: 'global',

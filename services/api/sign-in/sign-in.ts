@@ -10,6 +10,19 @@ import { readTry, writeTry } from './sign-in-try.ts';
 
 const TRY_SECONDS = 600;
 
+export async function signInRoute(
+  deps: ApiDeps,
+  req: IncomingMessage,
+  res: ServerResponse,
+  url: URL,
+): Promise<void> {
+  const asked = `${req.method} ${url.pathname}`;
+  if (asked === 'GET /auth/start') return start(deps, res, url);
+  if (asked === 'GET /auth/callback') return finish(deps, req, res, url);
+  if (asked === 'POST /auth/end') return end(deps, req, res);
+  throw new NotFound('Not found');
+}
+
 function start(deps: ApiDeps, res: ServerResponse, url: URL): void {
   const attempt = deps.newAttempt();
   const location = deps.login.startUrl(attempt, url.searchParams.get('as') ?? undefined);
@@ -44,17 +57,4 @@ async function end(deps: ApiDeps, req: IncomingMessage, res: ServerResponse): Pr
   await deps.sessions.end(readCookie(req, 'factory_session') ?? '');
   res.setHeader('set-cookie', cookie(deps.origin, 'factory_session', ''));
   sendJson(res, 200, { ok: true });
-}
-
-export async function signInRoute(
-  deps: ApiDeps,
-  req: IncomingMessage,
-  res: ServerResponse,
-  url: URL,
-): Promise<void> {
-  const asked = `${req.method} ${url.pathname}`;
-  if (asked === 'GET /auth/start') return start(deps, res, url);
-  if (asked === 'GET /auth/callback') return finish(deps, req, res, url);
-  if (asked === 'POST /auth/end') return end(deps, req, res);
-  throw new NotFound('Not found');
 }

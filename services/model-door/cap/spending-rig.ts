@@ -2,7 +2,7 @@
 import type { Spending } from '#contracts/ports/guards/spending.ts';
 import { DailyLimitReached } from '#contracts/ports/guards/spending.ts';
 
-export type Counted = { model: string; held: number; real: number | null };
+type Counted = { model: string; held: number; real: number | null };
 
 export function memorySpending(limitMicros = Number.MAX_SAFE_INTEGER) {
   const calls: Counted[] = [];

@@ -24,21 +24,30 @@ export function gcloudToken(options: {
   return async (fresh = false) => {
     if (current && !fresh && now() < current.at + LIFETIME) return current.token;
     if (pending) return pending;
-    pending = (async () => {
-      try {
-        const result = await run('gcloud', ['auth', 'print-access-token']);
-        if (result.exitCode !== 0 || !result.output.trim()) throw new GoogleSignInNeeded();
-        current = { token: result.output.trim(), at: now() };
-        return current.token;
-      } catch (e) {
-        if (e instanceof GoogleSignInNeeded) throw e;
-        throw new GoogleSignInNeeded();
-      } finally {
+    pending = loadToken(run, now)
+      .then((loaded) => {
+        current = loaded;
+        return loaded.token;
+      })
+      .finally(() => {
         pending = null;
-      }
-    })();
+      });
     return pending;
   };
+}
+
+async function loadToken(
+  run: (command: string, args: string[]) => Promise<{ exitCode: number; output: string }>,
+  now: () => number,
+): Promise<{ token: string; at: number }> {
+  try {
+    const result = await run('gcloud', ['auth', 'print-access-token']);
+    if (result.exitCode !== 0 || !result.output.trim()) throw new GoogleSignInNeeded();
+    return { token: result.output.trim(), at: now() };
+  } catch (error) {
+    if (error instanceof GoogleSignInNeeded) throw error;
+    throw new GoogleSignInNeeded();
+  }
 }
 
 async function defaultRun(command: string, args: string[]) {
