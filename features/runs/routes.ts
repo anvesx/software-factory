@@ -1,4 +1,5 @@
 /** The console's routes for reading tickets and runs, and for starting a run. */
+import type { RunSummary } from '#contracts/api/console.ts';
 import { type ApiRoute, NotFound } from '#contracts/api/http.ts';
 import type { Patch } from '#contracts/handoff/evidence.ts';
 import { NotConnected } from '#contracts/ports/connections.ts';
@@ -46,7 +47,8 @@ export function runRoutes(
         const read = await Promise.all(
           runs.map(async (run) => summarize(store, (await sources.get(run.ownerId)) ?? null, run)),
         );
-        return read.map(({ summary }) => summary);
+        const latest = ({ updatedAt, id }: RunSummary) => updatedAt + id;
+        return read.map(({ summary }) => summary).sort((a, b) => (latest(a) < latest(b) ? 1 : -1));
       },
     },
     {
