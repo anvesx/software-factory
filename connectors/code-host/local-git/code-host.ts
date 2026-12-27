@@ -32,7 +32,11 @@ export function localCodeHost(options: { remotePath: string; pullsDir: string })
       inTurn(async () => {
         const all = await records.all();
         const open = all.find((each) => each.branch === branch && each.state === 'open');
-        if (open) return view(open);
+        if (open) {
+          const refreshed = { ...open, title, body };
+          await records.save(refreshed);
+          return view(refreshed);
+        }
         const headCommit = await refs.headOf(branch);
         const number = Math.max(0, ...all.map((each) => each.number)) + 1;
         const url = pathToFileURL(records.fileOf(number)).href;

@@ -8,6 +8,7 @@ import type { GitRoom } from '#packages/git-room/room.ts';
 import { approvedPlan, verifiedPatch } from '#packages/proofs/proofs.ts';
 import { freshRunRoom, openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { cleanCommit } from './commit.ts';
+import { readFacts } from './facts.ts';
 import { commitMessage, pullRequestText } from './text.ts';
 
 export class MissingEvidence extends Error {
@@ -67,9 +68,7 @@ export function openPrStep(deps: {
     // --force covers this one refspec. The room's git already turns every hook off.
     await room.git('push', '-q', '--force', remoteUrl, `${commit}:refs/heads/${branch}`);
 
-    const checks = (await evidence.latest('checks')) ?? [];
-    const plan = await evidence.latest('plan');
-    const text = pullRequestText({ ticket, approval, patch, changes, checks, plan });
+    const text = pullRequestText(await readFacts(context, { patch, changes }));
     const opened = await deps.codeHost.openPullRequest({ branch, ...text });
     const { number, url } = opened;
     const record = { number, url, headCommit: commit, base: patch.base, patchId: patch.patchId };

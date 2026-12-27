@@ -12,6 +12,15 @@ test('opening a pull request twice for one branch gives the same number', async 
   assert.deepEqual([first.number, again.number, other.number], [1, 1, 2]);
 });
 
+test('opening again gives the open pull request its new title and body', async () => {
+  const { host } = await setup();
+  await host.openPullRequest(request);
+  const again = await host.openPullRequest({ ...request, title: 'New title', body: 'New why' });
+  assert.deepEqual([again.title, again.body], ['New title', 'New why']);
+  const read = await host.getPullRequest(again.number);
+  assert.deepEqual([read.title, read.body], ['New title', 'New why']);
+});
+
 test('requests made at the same moment do not share or repeat a number', async () => {
   const { host, push } = await setup();
   await push('c.txt', 'other');

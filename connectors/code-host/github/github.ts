@@ -28,7 +28,10 @@ export async function gitHub(options: {
     async openPullRequest({ branch, title, body }: NewPullRequest) {
       const query = new URLSearchParams({ head: `${owner}:${branch}`, state: 'open' });
       const [open] = await call<GitHubPull[]>('GET', `${root}/pulls?${query}`);
-      if (open) return toPullRequest(open);
+      if (open) {
+        const text = { title, body };
+        return toPullRequest(await call<GitHubPull>('PATCH', `${root}/pulls/${open.number}`, text));
+      }
       const request = { head: branch, base: 'main', title, body };
       return toPullRequest(await call<GitHubPull>('POST', `${root}/pulls`, request));
     },
