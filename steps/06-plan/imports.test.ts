@@ -13,6 +13,7 @@ const yes: [string, string, string][] = [
   ['pay/bill.py', 'from pay import (\n  tax,\n)', 'pay/tax.py'],
   ['pay/eu/bill.py', 'from .. import tax', 'pay/tax.py'],
   ['bill.py', 'import pay.tax as t, os', 'pay/tax.py'],
+  ['app/bill.py', 'import pay.tax', 'app/pay/tax.py'],
 ];
 
 const no: [string, string, string][] = [
@@ -20,6 +21,7 @@ const no: [string, string, string][] = [
   ['src/a.ts', "import b from 'b';", 'src/b.ts'],
   ['src/a.ts', '// b.ts is described elsewhere', 'src/b.ts'],
   ['src/a.ts', "import { b } from './bb.ts';", 'src/b.ts'],
+  ['src/a.ts', "import { b } from './b.ts';", 'old/src/b.ts'],
   ['web/bill.py', 'import tax', 'pay/tax.py'],
 ];
 

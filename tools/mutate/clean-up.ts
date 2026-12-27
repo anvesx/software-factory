@@ -25,7 +25,8 @@ export function stopGroup(group: number): void {
   try {
     process.kill(-group, 'SIGKILL');
   } catch (error) {
-    // It ended by itself just before.
-    if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
+    // It ended by itself just before. macOS says EPERM while the ended run is still listed.
+    const code = (error as NodeJS.ErrnoException).code ?? '';
+    if (!['ESRCH', 'EPERM'].includes(code)) throw error;
   }
 }
