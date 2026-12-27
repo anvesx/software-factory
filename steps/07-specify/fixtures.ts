@@ -15,23 +15,28 @@ for (const f of fs.globSync('src/*.test.mjs')) {
   if (!text.includes('// tidied')) fs.writeFileSync(f, text + '// tidied\\n');
 }`;
 
-export const file = (path: string, name: string, expected: string) => ({
-  path,
-  content: `import assert from 'node:assert/strict';
+export const hiddenAnswer = answer('rounds too', [
+  file('src/hidden.test.mjs', 'rounds too', '0.3'),
+]);
+
+export function visibleAnswer(expected = '0.3', path = 'src/a.test.mjs') {
+  return answer('rounds', [file(path, 'rounds', expected)]);
+}
+
+export function file(path: string, name: string, expected: string) {
+  return {
+    path,
+    content: `import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { total } from './total.mjs';
 test('${name}', () => assert.equal(total(0.1, 0.2), ${expected}));
 `,
-});
+  };
+}
 
-export const answer = (names: string | string[], files: { path: string; content: string }[]) =>
-  JSON.stringify({ files, names: [names].flat() });
-
-export const visibleAnswer = (expected = '0.3', path = 'src/a.test.mjs') =>
-  answer('rounds', [file(path, 'rounds', expected)]);
-export const hiddenAnswer = answer('rounds too', [
-  file('src/hidden.test.mjs', 'rounds too', '0.3'),
-]);
+export function answer(names: string | string[], files: { path: string; content: string }[]) {
+  return JSON.stringify({ files, names: [names].flat() });
+}
 
 export async function setup(
   answers: string[],

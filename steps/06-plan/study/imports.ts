@@ -5,10 +5,7 @@ const SCRIPT = /\b(?:from|import|require)\s*\(?\s*['"]([^'"\n]+)['"]/g;
 const PYTHON_FROM = /^[ \t]*from[ \t]+(\.*)([\w.]*)[ \t]+import[ \t]+(\([^)]*\)|[^\n#]+)/gm;
 const PYTHON_IMPORT = /^[ \t]*import[ \t]+([\w., \t]+)$/gm;
 
-/** 'src/lib/index.ts' and 'src/lib' are the same thing to an import. */
-export function moduleName(path: string): string {
-  return path.replace(/\.(d\.ts|\w+)$/, '').replace(/\/(index|__init__)$/, '');
-}
+type Named = { path: string; exact: boolean };
 
 /** True when `code`, kept at `file`, imports the file at `target`. */
 export function importsFile(file: string, code: string, target: string): boolean {
@@ -20,7 +17,10 @@ export function importsFile(file: string, code: string, target: string): boolean
   });
 }
 
-type Named = { path: string; exact: boolean };
+/** 'src/lib/index.ts' and 'src/lib' are the same thing to an import. */
+export function moduleName(path: string): string {
+  return path.replace(/\.(d\.ts|\w+)$/, '').replace(/\/(index|__init__)$/, '');
+}
 
 function scriptNames(file: string, code: string): Named[] {
   return [...code.matchAll(SCRIPT)].map(([, spec = '']) => {
@@ -28,6 +28,11 @@ function scriptNames(file: string, code: string): Named[] {
     // '#packages/x.ts' and '@/x.ts' are short names for a path in the repository.
     return { path: moduleName(spec.replace(/^[#@~]?\/?/, '')), exact: false };
   });
+}
+
+function beside(file: string, path: string): Named {
+  const joined = posix.join(posix.dirname(file), path);
+  return { path: moduleName(joined.replace(/\/$/, '')), exact: true };
 }
 
 function pythonNames(file: string, code: string): Named[] {
@@ -46,9 +51,4 @@ function pythonNames(file: string, code: string): Named[] {
       add((part.trim().split(/\s/)[0] ?? '').replaceAll('.', '/'));
   }
   return names;
-}
-
-function beside(file: string, path: string): Named {
-  const joined = posix.join(posix.dirname(file), path);
-  return { path: moduleName(joined.replace(/\/$/, '')), exact: true };
 }

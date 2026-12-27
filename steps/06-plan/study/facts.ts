@@ -3,8 +3,6 @@ import type { GitRoom } from '#packages/git-room/room.ts';
 import { filesHolding } from './grep.ts';
 import { usersOf } from './users.ts';
 
-export { usersOf };
-
 export type PlanFacts = {
   usedBy: { path: string; by: string[] }[];
   history: string[];

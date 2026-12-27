@@ -8,6 +8,18 @@ import { brokenRules, isTestFile } from '#packages/change-rules/rules.ts';
 
 type Bounds = { type: WorkType; allowedPaths: string[]; protectedPaths: string[] };
 
+export function checkPlan(value: unknown, bounds: Bounds): Plan {
+  const answer = asObject(value);
+  const summary = textField(answer, 'summary');
+  if (summary.length > 600) throw new Error('"summary" must be at most 600 characters');
+  const steps = shortList(answer, 'steps');
+  const paths = shortList(answer, 'paths');
+  for (const file of paths) checkPath(file, bounds);
+  const study = answer.study;
+  if (study === undefined || study === null) return { summary, steps, paths };
+  return { summary, steps, paths, study: study as PlanStudy };
+}
+
 function shortList(from: Record<string, unknown>, name: string): string[] {
   const list = textList(from, name);
   if (list.length < 1 || list.length > 12) throw new Error(`"${name}" must hold 1 to 12 entries`);
@@ -27,16 +39,4 @@ function checkPath(file: string, { type, allowedPaths, protectedPaths }: Bounds)
   if (type !== 'test-backfill' && isTestFile(file)) {
     throw new Error(`${file} is a test file: another step writes the tests, so leave it out`);
   }
-}
-
-export function checkPlan(value: unknown, bounds: Bounds): Plan {
-  const answer = asObject(value);
-  const summary = textField(answer, 'summary');
-  if (summary.length > 600) throw new Error('"summary" must be at most 600 characters');
-  const steps = shortList(answer, 'steps');
-  const paths = shortList(answer, 'paths');
-  for (const file of paths) checkPath(file, bounds);
-  const study = answer.study;
-  if (study === undefined || study === null) return { summary, steps, paths };
-  return { summary, steps, paths, study: study as PlanStudy };
 }
