@@ -46,9 +46,9 @@ test('puts a new plan there as well', async () => {
 });
 
 test('waits until the plan and its tests are there', async () => {
-  const { poster, posted } = await rig();
+  const { poster, posted, logged } = await rig();
   await poster.tick();
-  assert.equal(posted.length, 0);
+  assert.deepEqual([posted, logged], [[], []]);
 });
 
 test('leaves a run alone that does not wait for this approval', async () => {

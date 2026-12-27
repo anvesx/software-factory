@@ -18,6 +18,7 @@ async function withStorage(t: TestContext, status = 200, address = STORAGE) {
       return globalThis.fetch(input, init);
     }
     asked.push(request.clone());
+    if (request.method === 'PUT' && status === 0) throw new Error(STORAGE);
     if (request.method === 'PUT') return new Response(`denied ${STORAGE}`, { status });
     return Response.json({ url: address, key: 'files/plan-1' });
   };
@@ -53,21 +54,22 @@ test('asks for an address, stores the file there and names it in the comment', a
 test('the storage never gets the Pulse token', async (t) => {
   const { source, asked } = await withStorage(t);
   await source.comment('A-1', 'factory', 'Ready', FILE);
-  const put = asked.find(({ method }) => method === 'PUT');
-  assert.ok(put);
+  const [, put] = asked;
+  assert.equal(put?.method, 'PUT');
   assert.doesNotMatch(JSON.stringify([...put.headers]), new RegExp(TOKEN));
 });
 
-test('a refused upload writes no comment and tells no secret', async (t) => {
-  const { source, writes } = await withStorage(t, 403);
-  await assert.rejects(source.comment('A-1', 'factory', 'Ready', FILE), (error) => {
-    assert.ok(error instanceof PulseFailed);
-    assert.match(error.message, /403/);
-    assert.doesNotMatch(error.message, /SIGNED|storage\.example|pulse_pat/);
-    return true;
+for (const [status, says] of Object.entries({ 403: /403/, 0: /no answer/ }))
+  test(`an upload that ends in ${status} writes no comment and tells no secret`, async (t) => {
+    const { source, writes } = await withStorage(t, Number(status));
+    await assert.rejects(source.comment('A-1', 'factory', 'Ready', FILE), (error) => {
+      assert.ok(error instanceof PulseFailed);
+      assert.match(error.message, says);
+      assert.doesNotMatch(error.message, /SIGNED|storage\.example|pulse_pat/);
+      return true;
+    });
+    assert.deepEqual(writes(), []);
   });
-  assert.deepEqual(writes(), []);
-});
 
 test('an address that is not https is not used', async (t) => {
   const { source, asked, writes } = await withStorage(t, 200, 'http://storage.example/plan');

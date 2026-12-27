@@ -30,3 +30,13 @@ test('a goal or cause with no words gets no heading', () => {
   assert.doesNotMatch(body, /Goal|Cause/);
   assert.match(body, /What will change/);
 });
+
+test('a list has a heading only when something is in it', () => {
+  const headings = /Steps|Files that may change|Out of scope/g;
+  const none = { goal: 'Wave', outOfScope: [], cause: 'No wave' };
+  const empty = { summary: 'Sum it up', steps: [], paths: [] };
+  assert.equal(bodyFor({ plan: empty, background: none }).match(headings), null);
+  const plan = { summary: 'Sum it up', steps: ['Write it'], paths: ['greet.mjs'] };
+  const body = bodyFor({ plan, background: { ...none, outOfScope: ['Bowing'] } });
+  assert.deepEqual(body.match(headings), ['Steps', 'Files that may change', 'Out of scope']);
+});
