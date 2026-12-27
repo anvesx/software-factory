@@ -14,7 +14,7 @@ const MUST_CHOOSE: ConnectionsView = {
 /** The page just loaded, and the server has not answered yet. */
 function waitingPage() {
   const { wire } = fakeWire();
-  let answer = () => {};
+  let answer: () => void = () => undefined;
   const answered = new Promise<void>((done) => {
     answer = done;
   });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RunDetail } from '#contracts/api/console.ts';
-import { at, detail, seconds, stages } from '../runs/sample.ts';
+import { at, detail, seconds, stages } from '../../runs/sample.ts';
 import { linesOf } from './lines.ts';
 
 const lines = (over: Partial<RunDetail>) => linesOf(detail(over), stages, seconds(0));

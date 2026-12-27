@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RunDetail } from '#contracts/api/console.ts';
-import { toConsoleRuns } from '../runs/runs.ts';
-import { at, detail, seconds, stages } from '../runs/sample.ts';
-import type { ConsoleRun } from '../words/types.ts';
+import { toConsoleRuns } from '../../runs/runs.ts';
+import { at, detail, seconds, stages } from '../../runs/sample.ts';
+import type { ConsoleRun } from '../../words/types.ts';
 import { stageRows, stateOf } from './state.ts';
 
 function made(over: Partial<RunDetail>): ConsoleRun {

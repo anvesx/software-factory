@@ -10,6 +10,17 @@ export type Connecting = {
   redraw: () => void;
 };
 
+/** Reads when a panel opens. A button pressed meanwhile knows better, so this reading then stops. */
+export async function readUnlessPressed(page: Connecting): Promise<void> {
+  const before = page.state.changes;
+  const isOld = () => page.state.changes !== before;
+  try {
+    await readConnections(page, isOld);
+  } catch (error) {
+    if (!isOld()) showRefusal(page.wire, error);
+  }
+}
+
 /** Reads the connections, and the repos of someone who just signed in at GitHub. */
 export async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
   const { wire, state, redraw } = page;
@@ -22,17 +33,6 @@ export async function readConnections(page: Connecting, isOld = () => false): Pr
   if (isOld()) return;
   Object.assign(state, { view, repos });
   redraw();
-}
-
-/** Reads when a panel opens. A button pressed meanwhile knows better, so this reading then stops. */
-export async function readUnlessPressed(page: Connecting): Promise<void> {
-  const before = page.state.changes;
-  const isOld = () => page.state.changes !== before;
-  try {
-    await readConnections(page, isOld);
-  } catch (error) {
-    if (!isOld()) showRefusal(page.wire, error);
-  }
 }
 
 /** Runs the work of one button. A second click waits, and a refusal is shown. */

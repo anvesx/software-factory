@@ -1,3 +1,4 @@
+/** Marks words that people wrote, so the wording rules leave them alone. */
 /** An invisible character that no demo sentence contains, so no wording rule matches across it. */
 const SEAL = '\u2060';
 

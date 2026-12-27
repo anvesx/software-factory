@@ -1,3 +1,4 @@
+/** Asks the server who is here, and says on the page when it does not answer. */
 import type { Api } from '../accounts/api.ts';
 import type { SessionAnswer } from '../words/types.ts';
 

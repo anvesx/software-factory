@@ -1,3 +1,4 @@
+/** The wording rules for the command window. */
 import type { Rule } from '../words/rule.ts';
 import { after } from './rules-time.ts';
 

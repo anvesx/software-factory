@@ -10,12 +10,6 @@ export type Send = (
   body: (planHash: string) => Body,
 ) => Promise<boolean>;
 
-const submitButton = (form: HTMLFormElement): HTMLButtonElement => {
-  const button = form.querySelector('button[type="submit"]');
-  if (!(button instanceof HTMLButtonElement)) throw new Error(`#${form.id} has no submit button`);
-  return button;
-};
-
 /** Written text stays in its form until the server has taken it. */
 export function connectActs(comment: CommentForm, send: Send): void {
   const commentForm = byId('comment-form', HTMLFormElement);
@@ -42,4 +36,10 @@ export function connectActs(comment: CommentForm, send: Send): void {
   approve.addEventListener('click', () =>
     send(approve, 'approve-plan', (value) => ({ value, text: '' })),
   );
+}
+
+function submitButton(form: HTMLFormElement): HTMLButtonElement {
+  const button = form.querySelector('button[type="submit"]');
+  if (!(button instanceof HTMLButtonElement)) throw new Error(`#${form.id} has no submit button`);
+  return button;
 }

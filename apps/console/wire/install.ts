@@ -1,4 +1,5 @@
-import { stageRows, stateOf } from './live/state.ts';
+/** Replaces the demo's script and clock with what the server says, and shows who signed in. */
+import { stageRows, stateOf } from './live/run-state/state.ts';
 import type { App, Wire } from './page.ts';
 import { correctStages } from './words/stage-words.ts';
 import type { ConsoleRun, RunState, Stages } from './words/types.ts';

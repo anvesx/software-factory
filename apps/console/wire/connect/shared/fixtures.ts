@@ -19,11 +19,6 @@ export const REPOS: ReposView = {
   installUrl: 'https://github.com/apps/factory/installations/new',
 };
 
-export const connections = (changes: Partial<ConnectionsView> = {}): ConnectionsView => ({
-  ...{ pulse: null, github: null, gitHubApp: 'ready', pickRepo: false },
-  ...{ pulseUrls: [URL_ONE], assignments: [], ...changes },
-});
-
 const POSTED: Record<string, unknown> = {
   '/api/connections/pulse/projects': { projects: [{ id: 'p1', name: 'Factory' }] },
   '/api/connections/pulse/people': { people: [{ id: 'u1', name: 'Ana Rao' }] },
@@ -67,4 +62,11 @@ export function connectPage(view = connections(), refusal?: Refusal, unread?: Re
   const actions = connectActions({ wire, state, redraw, postForm: (form) => forms.push(form) });
   const press = (name: string, arg = '') => actions[name]?.(arg);
   return { state, boxes, asked, sent, forms, toasts, drawn, press, slow };
+}
+
+export function connections(changes: Partial<ConnectionsView> = {}): ConnectionsView {
+  return {
+    ...{ pulse: null, github: null, gitHubApp: 'ready', pickRepo: false },
+    ...{ pulseUrls: [URL_ONE], assignments: [], ...changes },
+  };
 }

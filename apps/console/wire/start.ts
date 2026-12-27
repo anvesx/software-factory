@@ -1,10 +1,11 @@
+/** Starts the console: finds out who is here, joins the design's scripts to the server, and keeps asking. */
 import { installAccounts } from './accounts/accounts.ts';
 import { makeApi } from './accounts/api.ts';
 import type { Page } from './install.ts';
 import { installLogic, signIn } from './install.ts';
 import { installLive } from './live/live-screen.ts';
 import { makeRefresh } from './live/refresh.ts';
-import type { Wire } from './page.ts';
+import type { App, Wire } from './page.ts';
 import type { AccountsApp } from './panels/design-panels.ts';
 import { honestActions, pageActions } from './panels/other-actions.ts';
 import { installPlanPanel } from './plan-panel/plan-panel.ts';
@@ -17,27 +18,32 @@ const EVERY_MS = 2000;
 
 const page = globalThis as unknown as Page;
 
-function addScript(src: string): Promise<void> {
-  return new Promise((loaded, failed) => {
-    const script = document.createElement('script');
-    Object.assign(script, { src, onload: () => loaded(), onerror: () => failed(new Error(src)) });
-    document.body.append(script);
-  });
-}
-
-const pause = () => new Promise<void>((done) => setTimeout(done, EVERY_MS));
-
 async function start(): Promise<void> {
   const app = page.App;
   const api = makeApi((url, init) => fetch(url, init));
   const { me, signInAs, waiting } = await sayWhenSlow(askSession(api, sayOnPage, pause), sayOnPage);
   const plan = me ? planToReturnTo(sessionStorage) : null;
   if (plan) return location.replace(plan);
-  const stages = page.Logic.STAGE;
   const wire: Wire = {
-    ...{ app, api, stages, me, signInAs, tickets: [], busy: false },
+    ...{ app, api, stages: page.Logic.STAGE, me, signInAs, tickets: [], busy: false },
     refresh: async () => undefined,
   };
+  connectDesign(wire, waiting);
+  const first = firstAnswer(wire.refresh, () => app.S.feed === 'lost', pause);
+  await sayWhenSlow(first, sayOnPage);
+  // The design's last script draws the page, so it runs once there is something true to draw.
+  await addScript('design/scripts/panels.js');
+  installPlanPanel(app as AccountsApp);
+  keepFresh(app, wire, me ? installAccounts(wire) : null);
+}
+
+function pause(): Promise<void> {
+  return new Promise((done) => setTimeout(done, EVERY_MS));
+}
+
+/** Gives the design's scripts the server's answers and the buttons that reach the server. */
+function connectDesign(wire: Wire, waiting: string | null): void {
+  const { app, signInAs } = wire;
   installLogic(page);
   installSeams(app, { signInAs, waiting });
   installLive(wire);
@@ -52,12 +58,17 @@ async function start(): Promise<void> {
     },
   });
   app.GATED.start = 'start';
-  const first = firstAnswer(wire.refresh, () => app.S.feed === 'lost', pause);
-  await sayWhenSlow(first, sayOnPage);
-  // The design's last script draws the page, so it runs once there is something true to draw.
-  await addScript('design/scripts/panels.js');
-  installPlanPanel(app as AccountsApp);
-  const lookAgain = me ? installAccounts(wire) : null;
+}
+
+function addScript(src: string): Promise<void> {
+  return new Promise((loaded, failed) => {
+    const script = document.createElement('script');
+    Object.assign(script, { src, onload: () => loaded(), onerror: () => failed(new Error(src)) });
+    document.body.append(script);
+  });
+}
+
+function keepFresh(app: App, wire: Wire, lookAgain: (() => Promise<void>) | null): void {
   setInterval(() => {
     app.S.t = Date.now() / 1000;
     if (document.hidden) return;

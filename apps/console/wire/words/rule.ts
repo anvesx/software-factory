@@ -1,3 +1,4 @@
+/** What one wording rule looks like, and the pieces rules are written with. */
 import type { Facts } from '../runs/facts.ts';
 import { guard } from '../sign-in/guard.ts';
 
@@ -7,6 +8,12 @@ export type Rule = [RegExp, string | ((facts: Facts, ...found: string[]) => stri
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-export const escaped = (text: string) => text.replace(/[&<>"]/g, (one) => ESCAPES[one] ?? one);
+
 /** For words a person wrote: the wording rules leave them alone. */
-export const safe = (text: string) => escaped(guard(text));
+export function safe(text: string): string {
+  return escaped(guard(text));
+}
+
+export function escaped(text: string): string {
+  return text.replace(/[&<>"]/g, (one) => ESCAPES[one] ?? one);
+}
