@@ -46,7 +46,6 @@ test('a model call goes to the project with the real token and none of the worke
   assert.equal(call?.body, '{"a":1}');
   assert.deepEqual(lines, [{ host: 'aiplatform.googleapis.com', port: 443, allowed: true }]);
 });
-
 test('a region has its own host, and streaming keeps its alt=sse', async (t) => {
   const { sent, post } = await open(t, [], 'us-east1');
   await post('/gemini/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse&key=dummy-key');

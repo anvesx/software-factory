@@ -18,11 +18,8 @@ export function testPeople(now: () => Date) {
     createdAt: now().toISOString(),
     lastSignInAt: null,
   });
-  const rows: User[] = [
-    add('ann@x.test', 'requester'),
-    add('vic@x.test', 'viewer'),
-    add('root@x.test', 'admin'),
-  ];
+  const rows: User[] = [add('ann@x.test', 'requester'), add('vic@x.test', 'viewer')];
+  rows.push(add('root@x.test', 'admin'));
   const people: People = {
     list: async () => rows,
     get: async (id) => rows.find((user) => user.id === id) ?? null,

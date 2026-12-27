@@ -43,11 +43,6 @@ const STATUSES = [
 /** The console takes an empty answer for a broken one, so a route with nothing to say says ok. */
 const DONE = { ok: true };
 
-export function sendJson(res: ServerResponse, status: number, value: unknown): void {
-  const body = JSON.stringify(value === undefined ? DONE : value);
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }).end(body);
-}
-
 export function sendError(res: ServerResponse, error: unknown, asPage: boolean): void {
   const known = STATUSES.find(([type]) => error instanceof type)?.[1];
   if (!known) console.error(error);
@@ -58,4 +53,9 @@ export function sendError(res: ServerResponse, error: unknown, asPage: boolean):
   } else {
     sendJson(res, status, { error: message });
   }
+}
+
+export function sendJson(res: ServerResponse, status: number, value: unknown): void {
+  const body = JSON.stringify(value === undefined ? DONE : value);
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }).end(body);
 }

@@ -8,7 +8,9 @@ const getRoute = (path: string, handle: () => Promise<never>) =>
   ({ method: 'GET', path, needs: 'view', handle }) as const;
 
 test('errors from a route become the right status, and an unknown one shows no detail', async (t) => {
-  const stderr = t.mock.method(console, 'error', () => {});
+  const stderr = t.mock.method(console, 'error', () => {
+    // The test checks the call without printing the expected error.
+  });
   const fail = (error: Error) => async () => {
     throw error;
   };

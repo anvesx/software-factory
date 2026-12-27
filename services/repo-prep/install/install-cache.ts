@@ -6,13 +6,21 @@ import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { install } from './install.ts';
 import type { InstallFiles } from './install-files.ts';
 
-export async function cachedInstall(
-  sandbox: Sandbox,
-  cacheDir: string,
-  command: string[],
-  files: InstallFiles,
-  running: Map<string, Promise<string>>,
-): Promise<string> {
+export type CachedInstall = {
+  sandbox: Sandbox;
+  cacheDir: string;
+  command: string[];
+  files: InstallFiles;
+  running: Map<string, Promise<string>>;
+};
+
+export async function cachedInstall({
+  sandbox,
+  cacheDir,
+  command,
+  files,
+  running,
+}: CachedInstall): Promise<string> {
   const key = createHash('sha256')
     .update(JSON.stringify([command, files]))
     .digest('hex');
