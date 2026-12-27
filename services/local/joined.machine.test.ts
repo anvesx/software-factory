@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import pg from 'pg';
 import { signInWithGoogle } from './google-sign-in.ts';
 import {
   connectGitHub,
@@ -38,6 +39,7 @@ test('an assigned card starts a run and reaches its plan', { timeout: 240_000 },
   assert.deepEqual(outside.unanswered, [], 'every outside call was one we know');
   assert.ok(outside.models.paths.length >= 3, 'each step asked Gemini');
   assert.ok(outside.models.paths.every((path) => path.includes('/projects/test-project/')));
+  assert.equal(await savedCalls(made.settings.database), outside.models.paths.length);
 });
 
 test('a card assigned with nothing connected starts nothing', { timeout: 60_000 }, async (t) => {
@@ -52,3 +54,15 @@ test('a card assigned with nothing connected starts nothing', { timeout: 60_000 
   await sleep(11_000);
   assert.deepEqual(await owner.get('/api/runs'), []);
 });
+
+/** How many Gemini calls the spending record holds. */
+async function savedCalls(database: string): Promise<number> {
+  const client = new pg.Client({ database });
+  await client.connect();
+  try {
+    const { rows } = await client.query('select count(*)::int as calls from gemini_calls');
+    return rows[0].calls;
+  } finally {
+    await client.end();
+  }
+}
