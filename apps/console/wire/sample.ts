@@ -42,7 +42,15 @@ export function detail(over: Partial<RunDetail> = {}): RunDetail {
   return {
     ...base,
     ...{ stages: ALL.map(view), history: [], questions: [], plan: null, planHash: null },
-    ...{ patchId: null, tests: [], checks: [], findings: [], pullRequest: null, diff: '' },
+    ...{
+      background: null,
+      patchId: null,
+      tests: [],
+      checks: [],
+      findings: [],
+      pullRequest: null,
+      diff: '',
+    },
     ...over,
   };
 }

@@ -1,7 +1,13 @@
 /** Reads tickets and keeps mutable notes outside their source folder. */
 import { access, appendFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { type Ticket, TicketNotFound, type TicketSource } from '#contracts/ports/ticket-source.ts';
+import {
+  type NoteFile,
+  type Ticket,
+  TicketNotFound,
+  type TicketSource,
+} from '#contracts/ports/ticket-source.ts';
+import { writeNoteFile } from './note-file.ts';
 import { BadTicket, parseTicket } from './parse-ticket.ts';
 
 export { BadTicket } from './parse-ticket.ts';
@@ -41,13 +47,14 @@ export function fileTickets(options: Options): TicketSource {
       return tickets.sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
     },
     get: async (id) => load(await fileFor(id)),
-    async comment(id, author, text) {
+    async comment(id, author, text, file?: NoteFile) {
       await fileFor(id);
       await mkdir(options.notesDir, { recursive: true });
-      await appendFile(
-        path.join(options.notesDir, `${id}.jsonl`),
-        `${JSON.stringify({ at: options.now().toISOString(), author, text })}\n`,
-      );
+      if (file) await writeNoteFile(options.notesDir, file);
+      const note = file
+        ? { at: options.now().toISOString(), author, text, file: file.name }
+        : { at: options.now().toISOString(), author, text };
+      await appendFile(path.join(options.notesDir, `${id}.jsonl`), `${JSON.stringify(note)}\n`);
     },
     async close(id) {
       await fileFor(id);

@@ -59,7 +59,7 @@ test('says so when there is no plan yet', () => {
 
 test('the button opens the panel', () => {
   const { app } = page(PLANNED);
-  app.DO.plan?.();
+  app.DO.plan?.('');
   assert.deepEqual(app.S.panel, { kind: 'plan' });
 });
 

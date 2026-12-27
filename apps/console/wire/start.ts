@@ -1,9 +1,11 @@
 import { installAccounts } from './accounts.ts';
 import { makeApi } from './api.ts';
+import type { AccountsApp } from './design-panels.ts';
 import { installLogic, type Page, signIn } from './install.ts';
 import { installLive } from './live-screen.ts';
 import { honestActions, pageActions } from './other-actions.ts';
 import type { Wire } from './page.ts';
+import { installPlanPanel } from './plan-panel.ts';
 import { makeRefresh } from './refresh.ts';
 import { runActions } from './run-actions.ts';
 import { installSeams } from './seams.ts';
@@ -50,6 +52,7 @@ async function start(): Promise<void> {
   await sayWhenSlow(first, sayOnPage);
   // The design's last script draws the page, so it runs once there is something true to draw.
   await addScript('panels.js');
+  installPlanPanel(app as AccountsApp);
   const lookAgain = me ? installAccounts(wire) : null;
   setInterval(() => {
     app.S.t = Date.now() / 1000;

@@ -1,0 +1,69 @@
+/** Posts a waiting plan to its ticket once, as a Markdown file. */
+import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
+import type { Run } from '#contracts/handoff/run.ts';
+import type { RunStore } from '#contracts/ports/run-store.ts';
+import type { TicketSource } from '#contracts/ports/ticket-source.ts';
+import { planHash } from '#packages/fingerprint/hashes.ts';
+import { planFile } from './plan-file.ts';
+
+type Parts = {
+  store: RunStore;
+  customerId: string;
+  tickets: (run: { ownerId: string | null }) => Promise<TicketSource>;
+  now: () => number;
+  log: (line: string) => void;
+};
+
+const RETRY_MS = 60_000;
+
+export function planPoster(parts: Parts) {
+  const { store, customerId, tickets, now, log } = parts;
+  const retryAt = new Map<string, number>();
+  let current: Promise<void> | null = null;
+
+  /** A second look while the first still runs waits for the first. It never throws. */
+  function tick(): Promise<void> {
+    current ??= look()
+      .catch((error) => log(`Could not look for plans to post: ${message(error)}`))
+      .finally(() => {
+        current = null;
+      });
+    return current;
+  }
+
+  async function look(): Promise<void> {
+    const waiting = (await store.list(customerId)).filter(
+      (run) => run.waitingFor === 'plan-approval' && now() >= (retryAt.get(run.id) ?? 0),
+    );
+    await Promise.all(waiting.map(postOnce));
+  }
+
+  async function postOnce(run: Run): Promise<void> {
+    try {
+      const evidence = store.evidence(run);
+      const hash = await planHash(evidence);
+      if (!hash) return;
+      const posted = await evidence.all('plan-posted');
+      if (posted.some((each) => each.planHash === hash)) return;
+      await post(run, evidence, hash);
+    } catch (error) {
+      retryAt.set(run.id, now() + RETRY_MS);
+      log(`Could not put the plan on ${run.ticketId}: ${message(error)}`);
+    }
+  }
+
+  async function post(run: Run, evidence: EvidenceLog, hash: string): Promise<void> {
+    const source = await tickets(run);
+    const { title } = await source.get(run.ticketId);
+    const name = `${run.ticketId}-plan.md`;
+    const says = `The plan is ready. Read it in the attached file, ${name}. It waits for a person's approval.`;
+    const text = await planFile(run.ticketId, title, evidence);
+    await source.comment(run.ticketId, 'factory', says, { name, text });
+    await evidence.add('plan-posted', { planHash: hash });
+  }
+
+  return { tick };
+}
+
+const message = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);

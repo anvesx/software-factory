@@ -1,4 +1,5 @@
 import type { Facts } from './facts.ts';
+import { planRules } from './rules-plan.ts';
 import { count, type Rule, safe } from './words.ts';
 
 const files = (facts: Facts) => count(facts.files.length, 'file');
@@ -23,6 +24,7 @@ const inRow = (facts: Facts, row: string) =>
 
 /** Sentences whose honest version depends on the run. They go first: they match whole blocks. */
 export const runRules: Rule[] = [
+  ...planRules,
   [
     /(\S+): pull request #not opened is ready for a code owner in GitHub\./g,
     (facts, _all, id = '') =>

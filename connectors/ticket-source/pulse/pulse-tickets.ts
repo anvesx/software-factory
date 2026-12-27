@@ -1,13 +1,15 @@
-/** Reads tickets from one Pulse project. Writes only a comment and the done status. */
+/** Reads tickets from one Pulse project. Writes a comment, with or without a file, and the done status. */
 
 import type { AssignmentFeed } from '#contracts/ports/assignments.ts';
-import { type Ticket, TicketNotFound, type TicketSource } from '#contracts/ports/ticket-source.ts';
+import type { Ticket, TicketSource } from '#contracts/ports/ticket-source.ts';
 import { pulseApi } from './api.ts';
 import { assignedTo } from './assigned.ts';
 import { board } from './board.ts';
 import { idOf } from './card-id.ts';
 import { BadCard, type People } from './card-parts.ts';
 import type { Card } from './cards.ts';
+import { sendComment } from './comment-file.ts';
+import { findCard } from './find-card.ts';
 import { parseCard } from './parse-card.ts';
 
 export { PulseFailed } from './api.ts';
@@ -32,17 +34,10 @@ export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
     told.add(line);
   }
 
-  function find(id: string, cards: Card[]): Card {
-    const [card, ...more] = cards.filter((each) => idOf(each) === id);
-    if (!card) throw new TicketNotFound(id);
-    if (more.length > 0) throw new BadCard(id, `${more.length + 1} cards have this ticket id`);
-    return card;
-  }
-
   /** One card nobody can read must not hide the others, or stop every run. */
   function readable(id: string, cards: Card[]): Ticket[] {
     try {
-      return [parseCard(find(id, cards), people)];
+      return [parseCard(findCard(id, cards), people)];
     } catch (error) {
       if (error instanceof BadCard) {
         tell(error.message);
@@ -52,9 +47,10 @@ export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
     }
   }
 
-  async function write(method: string, id: string, rest: string, body: unknown): Promise<void> {
-    const card = find(id, await kept.recent());
-    await api(method, `/api/tasks/${encodeURIComponent(card.id)}${rest}`, body);
+  /** Finds the card, writes to it, and drops the kept cards because they are now old. */
+  async function write(id: string, send: (cardPath: string) => Promise<unknown>): Promise<void> {
+    const card = findCard(id, await kept.recent());
+    await send(`/api/tasks/${encodeURIComponent(card.id)}`);
     kept.forget();
   }
 
@@ -69,9 +65,10 @@ export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
       return tickets;
     },
     // A run starts and moves on this answer, so it is never a kept one.
-    get: async (id) => parseCard(find(id, await kept.fresh()), people),
-    comment: (id, author, text) => write('POST', id, '/comments', { body: `${author}: ${text}` }),
-    close: (id) => write('PATCH', id, '', { status: 'COMPLETED' }),
+    get: async (id) => parseCard(findCard(id, await kept.fresh()), people),
+    comment: (id, author, text, file) =>
+      write(id, (card) => sendComment(api, options.fetch, card, `${author}: ${text}`, file)),
+    close: (id) => write(id, (card) => api('PATCH', card, { status: 'COMPLETED' })),
     async assignedTo(personId) {
       const cards = await kept.fresh();
       return assignedTo(cards, personId, people, tell);

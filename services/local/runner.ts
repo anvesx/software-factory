@@ -1,5 +1,6 @@
 /** Ticks the step runner once a second, and stops it without cutting a step short too soon. */
 import { setTimeout as sleep } from 'node:timers/promises';
+import { planPoster } from '#services/plan-post/plan-post.ts';
 import { stepRunner } from '#services/step-runner/step-runner.ts';
 import type { Parts } from './parts.ts';
 import { steps } from './steps.ts';
@@ -20,13 +21,25 @@ export function startRunner(parts: Parts) {
       return { tickets: full.tickets, repo: full.repo, steps: steps({ ...parts, ...full }) };
     },
   });
-  let last = Promise.resolve();
+  const poster = planPoster({
+    store,
+    customerId,
+    tickets: async (run) => {
+      if (!run.ownerId) throw new Error('This run has no owner');
+      return (await parts.worlds.full(run.ownerId)).tickets;
+    },
+    now: Date.now,
+    log: (line) => console.error(line),
+  });
+  let lastRunner = Promise.resolve();
+  let lastPoster = Promise.resolve();
   const timer = setInterval(() => {
-    last = runner.tick().catch((error) => console.error(error));
+    lastRunner = runner.tick().catch((error) => console.error(error));
+    lastPoster = poster.tick();
   }, TICK);
   return async () => {
     clearInterval(timer);
-    const finished = last.then(() => runner.idle());
+    const finished = Promise.all([lastRunner.then(() => runner.idle()), lastPoster]);
     await Promise.race([finished, sleep(LONGEST_WAIT, undefined, { ref: false })]);
   };
 }

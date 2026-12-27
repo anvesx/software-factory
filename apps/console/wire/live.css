@@ -44,14 +44,22 @@ body.r-connectors .port .bars {
 }
 
 /* A real plan has code words inside its sentences, and the design lays each one out as a column. */
-.gatecard .steps li {
+.gatecard .steps li,
+#panel .steps li {
   position: relative;
   display: block;
   padding-left: 21px;
   overflow-wrap: anywhere;
 }
 
-.gatecard .steps li::before {
+.gatecard .steps li::before,
+#panel .steps li::before {
   position: absolute;
   left: 0;
+}
+
+/* The panel shows test code without scrolling sideways. */
+#panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

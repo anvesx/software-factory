@@ -27,12 +27,19 @@ export async function detail(
     : [];
   const pull = await evidence.latest('pull-request');
   const asking = summary.state === 'needs-input' ? (moments.at(-1)?.note ?? '') : '';
+  const intent = await evidence.latest('intent');
+  const diagnosis = await evidence.latest('diagnosis');
+  const background =
+    intent && diagnosis
+      ? { goal: intent.goal, outOfScope: intent.outOfScope, cause: diagnosis.cause }
+      : null;
   return {
     ...summary,
     stages: stageViews(moments),
     history: moments.map(({ at, actor, stage, note }) => ({ at, actor, stage, note })),
     questions: asking.split('\n').filter((line) => line.trim() !== ''),
     plan: await evidence.latest('plan'),
+    background,
     planHash: await planHash(evidence),
     patchId: patch?.patchId ?? null,
     tests: [
