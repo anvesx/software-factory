@@ -4,6 +4,7 @@ import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { Refusal } from '../accounts/api.ts';
 import { showRefusal } from '../accounts/refusal.ts';
 import type { Wire } from '../page.ts';
+import { runsInOrder } from '../runs/order.ts';
 import { toConsoleRuns } from '../runs/runs.ts';
 
 /** One question to the server at a time. A call made while one is running gets a fresh answer. */
@@ -53,7 +54,7 @@ async function read(wire: Wire): Promise<void> {
   const before = app.cur()?.summary.version;
   // The lists change together, in one step, so no paint sees half of an answer.
   wire.tickets = tickets;
-  app.DB.runs = toConsoleRuns(runs, detail, stages);
+  app.DB.runs = toConsoleRuns(runsInOrder(runs), detail, stages);
   const chosen = app.DB.runs.find((run) => run.serverId === picked);
   // A person may have picked another run while the server answered. Their pick stays.
   if (!app.DB.runs.some((run) => run.id === app.S.sel)) app.S.sel = chosen?.id ?? '';
