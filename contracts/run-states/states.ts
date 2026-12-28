@@ -22,7 +22,7 @@ export const RUN_STATES = [
 export const SIDE_EXITS = ['needs-input', 'paused', 'pr-pending', 'failed', 'cancelled'] as const;
 
 export type RunState = (typeof RUN_STATES)[number];
-export type SideExit = (typeof SIDE_EXITS)[number];
+type SideExit = (typeof SIDE_EXITS)[number];
 export type AnyState = RunState | SideExit;
 
 export function isRunState(value: string): value is RunState {

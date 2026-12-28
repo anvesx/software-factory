@@ -20,23 +20,23 @@ export type ConnectionsView = {
 export type Choice = { id: string; name: string };
 /** POST /api/connections/pulse/projects with `{ url, token }` */
 export type ProjectsView = { projects: Choice[] };
-/** POST /api/connections/pulse/people with `{ url, token, projectId }` */
+/**
+ * POST /api/connections/pulse/people with `{ url, token, projectId }`.
+ * The same with `personId`, sent to /api/connections/pulse, saves the choice.
+ */
 export type PulsePeopleView = { people: Choice[] };
-/** POST /api/connections/pulse */
-export type PulseBody = { url: string; token: string; projectId: string; personId: string };
 
 /** GET /api/connections/github/app-form. The page posts `manifest` to `action`, a GitHub address. */
 export type AppForm = { action: string; manifest: string };
 
 export type RepoChoice = GitHubLink & { problem: string | null };
-/** GET /api/connections/github/repos */
+/**
+ * GET /api/connections/github/repos. To change the list, POST to /api/connections/github:
+ * - itself with `{ installationId, repositoryId }` adds a repo
+ * - /branch with `{ repositoryId, branch }` sets its parent branch
+ * - /remove with `{ repositoryId }` takes it off
+ */
 export type ReposView = { repos: RepoChoice[]; installUrl: string };
-/** POST /api/connections/github */
-export type AddRepoBody = { installationId: number; repositoryId: number };
-/** POST /api/connections/github/branch */
-export type ParentBranchBody = { repositoryId: number; branch: string };
-/** POST /api/connections/github/remove and /api/connections/github/test */
-export type RepoBody = { repositoryId: number };
 
-/** POST /api/connections/pulse/test and /api/connections/github/test */
+/** POST /api/connections/pulse/test, and /api/connections/github/test with `{ repositoryId }` */
 export type TestView = { ok: boolean; note: string };
