@@ -67,7 +67,7 @@ export function connectPage(view = connections(), refusal?: Refusal, unread?: Re
   };
   const actions = connectActions({ wire, state, redraw, postForm: (form) => forms.push(form) });
   const press = (name: string, arg = '') => actions[name]?.(arg);
-  return { state, boxes, asked, sent, forms, toasts, drawn, press, slow };
+  return { wire, state, boxes, asked, sent, forms, toasts, drawn, press, slow };
 }
 
 export function connections(changes: Partial<ConnectionsView> = {}): ConnectionsView {

@@ -15,10 +15,11 @@ function repoRow(repo: GitHubLink, tested: GitHubTest | null): string {
   return section(name, branchBox(id, repo.parentBranch) + repoButtons(repo, name) + result);
 }
 
+/** `data-keep` keeps a typed branch when a late answer draws the panel again. */
 function branchBox(id: string, branch: string): string {
   return (
     `<label class="lab" for="${id}">Parent branch</label>` +
-    `<input class="note" id="${id}" value="${htmlEscape(branch)}" ` +
+    `<input class="note" id="${id}" data-keep="${id}" value="${htmlEscape(branch)}" ` +
     'autocomplete="off" style="min-height:0">'
   );
 }

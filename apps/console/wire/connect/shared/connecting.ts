@@ -35,6 +35,15 @@ export async function readConnections(page: Connecting, isOld = () => false): Pr
   redraw();
 }
 
+/**
+ * Reads the whole page again after a change, this panel last. Clicks are ignored while the page is
+ * busy, so a panel drawn before the rest would look ready and lose the person's next click.
+ */
+export async function readAfterChange(page: Connecting): Promise<void> {
+  await page.wire.refresh();
+  await readConnections(page);
+}
+
 /** Runs the work of one button. A second click waits, and a refusal is shown. */
 export async function oneAtATime(page: Connecting, work: () => Promise<void>): Promise<void> {
   const { wire, state } = page;

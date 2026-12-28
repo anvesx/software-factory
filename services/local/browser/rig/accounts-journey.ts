@@ -1,4 +1,5 @@
 /** The clicks of each leg of the walk from the first sign-in to a finished card, with pictures. */
+import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import { TOKEN } from '#connectors/ticket-source/pulse/fake-card.ts';
 import { finished, NEWCOMER, picture } from './accounts-rig.ts';
@@ -32,9 +33,22 @@ export async function connectGitHubRepo(page: Page) {
   await page.getByRole('link', { name: 'Authorize' }).click();
   await openPanel(page, 'Connectors', 'code');
   await picture(page, '6-github-repos');
-  await press(page, 'Connect repository');
-  await page.locator('[data-do="ctest:github"]').waitFor();
+  await press(page, 'Add repository');
+  await page.getByRole('button', { name: 'Test acme/greetings' }).click();
+  await sees(page, 'All offered repositories are already connected.');
   await picture(page, '7-github-connected');
+  await refuseMissingBranch(page);
+}
+
+/** A branch GitHub does not have is refused, and the saved one stays. */
+async function refuseMissingBranch(page: Page) {
+  const branch = page.getByRole('textbox', { name: 'Parent branch' });
+  await branch.fill('no-such-branch');
+  await press(page, 'Save parent branch for acme/greetings');
+  await sees(page, 'There is no branch no-such-branch in acme/greetings.');
+  await page.reload();
+  await openPanel(page, 'Connectors', 'code');
+  assert.equal(await branch.inputValue(), 'main');
 }
 
 export async function connectPulseBoard(page: Page) {

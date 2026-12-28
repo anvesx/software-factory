@@ -1,7 +1,7 @@
 /** The buttons that add, update, test, remove, or create GitHub connections. */
 import type { AppForm, TestView } from '#contracts/api/connections.ts';
 import type { Connecting } from '../shared/connecting.ts';
-import { boxValue, oneAtATime, readConnections } from '../shared/connecting.ts';
+import { boxValue, oneAtATime, readAfterChange } from '../shared/connecting.ts';
 
 type Parts = Connecting & { postForm: (form: AppForm) => void };
 type Actions = Record<string, (arg: string) => void>;
@@ -24,12 +24,7 @@ async function connectRepo(page: Parts): Promise<void> {
     installationId: Number(installationId),
     repositoryId: Number(repositoryId),
   });
-  await refreshConnections(page);
-}
-
-async function refreshConnections(page: Parts): Promise<void> {
-  await readConnections(page);
-  await page.wire.refresh();
+  await readAfterChange(page);
 }
 
 async function saveBranch(page: Parts, value: string): Promise<void> {
@@ -38,7 +33,7 @@ async function saveBranch(page: Parts, value: string): Promise<void> {
   const branch = boxValue(page.wire, `github-branch-${repositoryId}`);
   if (branch === '') return page.wire.app.toast('Enter a parent branch first.', 'amber');
   await page.wire.api.post('/api/connections/github/branch', { repositoryId, branch });
-  await refreshConnections(page);
+  await readAfterChange(page);
 }
 
 function numericId(value: string): number | null {
@@ -62,7 +57,7 @@ async function removeRepo(page: Parts, value: string): Promise<void> {
   if (repositoryId === null) return;
   await page.wire.api.post('/api/connections/github/remove', { repositoryId });
   if (page.state.tested.github?.repositoryId === repositoryId) page.state.tested.github = null;
-  await refreshConnections(page);
+  await readAfterChange(page);
 }
 
 /** GitHub takes over the page and sends the admin back when the app exists. */

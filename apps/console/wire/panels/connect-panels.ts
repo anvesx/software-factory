@@ -1,4 +1,5 @@
 /** Shows the real Pulse and GitHub connections in the Tracker and Code host panels. */
+import type { ConnectionsView } from '#contracts/api/connections.ts';
 import { connectActions } from '../connect/connect-actions.ts';
 import { connectPanel } from '../connect/panel.ts';
 import { postForm } from '../connect/pulse/post-form.ts';
@@ -40,15 +41,11 @@ export function installConnections(wire: Wire, app: AccountsApp): () => Promise<
 
   const firstRead = async () => {
     await readUnlessPressed({ wire, state, redraw });
-    if (state.view?.canAddRepos && !app.S.panel) openCodeHost(app);
+    if (state.view && choosesFirstRepo(state.view) && !app.S.panel) openCodeHost(app);
   };
   void firstRead();
 
-  const isOpen = () => {
-    const open = app.S.panel as { kind?: string; id?: string } | null;
-    return open?.kind === 'conn' && (open.id ?? '') in SERVICE_OF;
-  };
-  return lookAgain({ wire, state, redraw }, isOpen);
+  return lookAgain({ wire, state, redraw }, () => openService(app));
 }
 
 function updateTiles(app: AccountsApp, { view }: ConnectState): void {
@@ -59,8 +56,15 @@ function updateTiles(app: AccountsApp, { view }: ConnectState): void {
 }
 
 /** Back from signing in at GitHub, the person still has to choose a repo. */
+const choosesFirstRepo = (view: ConnectionsView) => view.canAddRepos && view.repos.length === 0;
+
 function openCodeHost(app: AccountsApp): void {
   app.go('connectors');
   app.S.panel = { kind: 'conn', id: 'code' };
   app.paint();
+}
+
+function openService(app: AccountsApp): Service | null {
+  const open = app.S.panel as { kind?: string; id?: string } | null;
+  return open?.kind === 'conn' ? (SERVICE_OF[open.id ?? ''] ?? null) : null;
 }

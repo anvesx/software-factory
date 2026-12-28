@@ -2,7 +2,7 @@
 import type { ProjectsView, PulsePeopleView } from '#contracts/api/connections.ts';
 import type { Wire } from '../../../page.ts';
 import type { Connecting } from '../../shared/connecting.ts';
-import { boxValue, readConnections } from '../../shared/connecting.ts';
+import { boxValue, readAfterChange } from '../../shared/connecting.ts';
 import type { PulseForm } from '../../shared/state.ts';
 
 export async function readProjects(page: Connecting, form: PulseForm): Promise<void> {
@@ -48,6 +48,5 @@ export async function connectPulse(page: Connecting, form: PulseForm): Promise<v
   await wire.api.post('/api/connections/pulse', { url, token, projectId, personId });
   state.form = null;
   state.tested.pulse = null;
-  await readConnections(page);
-  await wire.refresh();
+  await readAfterChange(page);
 }

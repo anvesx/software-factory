@@ -25,8 +25,8 @@ function repoChoices(repos: readonly RepoChoice[]): string {
 
 function repoOption(repo: RepoChoice): string {
   const value = `${repo.installationId}:${repo.repositoryId}`;
-  const problem = repo.problem === null ? '' : ` — ${repo.problem}`;
-  const text = `${repo.owner}/${repo.repo} — ${repo.parentBranch}${problem}`;
+  const problem = repo.problem === null ? '' : `: ${repo.problem}`;
+  const text = `${repo.owner}/${repo.repo} (${repo.parentBranch})${problem}`;
   const disabled = repo.problem === null ? '' : ' disabled';
   return `<option value="${htmlEscape(value)}"${disabled}>${htmlEscape(text)}</option>`;
 }
@@ -35,7 +35,7 @@ function repoOption(repo: RepoChoice): string {
 function install(value: string): string {
   const url = githubUrl(value);
   if (url === null) return '';
-  return buttons(link(url, 'Install the App in another organisation'));
+  return buttons(link(url, 'Install the App in another organization'));
 }
 
 function githubUrl(value: string): string | null {

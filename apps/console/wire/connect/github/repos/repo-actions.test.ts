@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { Refusal } from '../../../accounts/api.ts';
 import { settled } from '../../../fake-wire.ts';
 import { connections, connectPage, GITHUB } from '../../shared/fixtures.ts';
+import { repoRows } from './repo-row.ts';
 
 test('saving a branch sends the branch and its repository id', async () => {
   const page = connectPage(connections({ repos: [GITHUB] }));
@@ -50,4 +51,18 @@ test('a refused branch keeps the typed branch and shows the sentence', async () 
   assert.equal(page.boxes['github-branch-42']?.value, 'still-typed');
   assert.equal(page.toasts.join().replaceAll('\u2060', ''), 'The branch does not exist.');
   assert.equal(page.drawn.times, 0);
+});
+
+test('the panel is drawn last, so the next click on it is not lost', async () => {
+  const page = connectPage(connections({ repos: [GITHUB] }));
+  const drawnBeforeTheRest: number[] = [];
+  page.wire.refresh = async () => void drawnBeforeTheRest.push(page.drawn.times);
+  page.press('cremove', '42');
+  await settled();
+  assert.deepEqual(drawnBeforeTheRest, [0]);
+  assert.equal(page.drawn.times, 1);
+});
+
+test('a typed branch is kept when the panel is drawn again', () => {
+  assert.match(repoRows([GITHUB], null), /id="github-branch-42" data-keep="github-branch-42"/);
 });

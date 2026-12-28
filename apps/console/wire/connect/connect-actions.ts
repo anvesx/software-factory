@@ -3,7 +3,7 @@ import type { AppForm, TestView } from '#contracts/api/connections.ts';
 import { githubActions } from './github/github-actions.ts';
 import { pulseActions } from './pulse/pulse-actions.ts';
 import type { Connecting } from './shared/connecting.ts';
-import { oneAtATime, readConnections, readUnlessPressed } from './shared/connecting.ts';
+import { oneAtATime, readAfterChange, readUnlessPressed } from './shared/connecting.ts';
 import type { Service } from './shared/state.ts';
 
 type Parts = Connecting & { postForm: (form: AppForm) => void };
@@ -25,8 +25,7 @@ export function connectActions(page: Parts): Record<string, (arg: string) => voi
     await wire.api.post(`/api/connections/${service}/drop`);
     state.asking = null;
     state.tested[service] = null;
-    await readConnections(page);
-    await wire.refresh();
+    await readAfterChange(page);
   };
 
   return {

@@ -42,14 +42,14 @@ test('the picker excludes connected repos and disables a problem with its reason
   const html = draw({ view: connections({ repos: [GITHUB], canAddRepos: true }), repos: REPOS });
   assert.doesNotMatch(html, /value="7:42"/);
   assert.match(html, /<option[^>]*disabled>acme\/old.*main.*It is archived\./);
-  assert.match(html, /Install the App in another organisation/);
+  assert.match(html, /Install the App in another organization/);
 });
 
 test('all offered repos connected says so and keeps the install link', () => {
   const offered = { ...REPOS, repos: [{ ...GITHUB, problem: null }] };
   const html = draw({ view: connections({ repos: [GITHUB], canAddRepos: true }), repos: offered });
   assert.match(html, /All offered repositories are already connected\./);
-  assert.match(html, /Install the App in another organisation/);
+  assert.match(html, /Install the App in another organization/);
 });
 
 test('connected repos without a valid sign-in offer sign-in to add another', () => {
