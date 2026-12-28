@@ -17,8 +17,8 @@ export async function testPool() {
 export async function addRunOne(pool: Pool, at: Date): Promise<void> {
   await pool.query(
     `insert into runs
-     (id, customer_id, ticket_id, repo, state, version, attempt, factory_version, updated_at)
-     values ('run-1', 'devx', 'V1-900', 'demo', 'building', 1, 1, 'abc', $1)`,
+     (id, customer_id, ticket_id, repo, parent_branch, state, version, attempt, factory_version, updated_at)
+     values ('run-1', 'devx', 'V1-900', 'demo', 'main', 'building', 1, 1, 'abc', $1)`,
     [at],
   );
 }
