@@ -61,12 +61,12 @@ function repositories(api: GitHubServer, token: string, installationId: number) 
 
 function offer(installationId: number, repo: Repository): OfferedRepo {
   const [owner = '', name = ''] = repo.full_name.split('/');
-  return { installationId, repositoryId: repo.id, owner, repo: name, problem: problemOf(repo) };
-}
-
-function problemOf(repo: Repository): string | null {
-  if (repo.archived) return 'This repository is archived.';
-  if (repo.default_branch !== 'main')
-    return `The default branch is ${repo.default_branch}, not main.`;
-  return null;
+  return {
+    installationId,
+    repositoryId: repo.id,
+    owner,
+    repo: name,
+    parentBranch: repo.default_branch,
+    problem: repo.archived ? 'This repository is archived.' : null,
+  };
 }

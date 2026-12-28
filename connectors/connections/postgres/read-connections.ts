@@ -1,42 +1,43 @@
-/** Read connections: of, complete. */
+/** Reads what a person has connected: their Pulse project and their repos. */
 import type { Pool } from 'pg';
 import type {
   Connection,
   FullConnection,
-  GitHubLink,
   PulseLink,
 } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 
 export async function of(pool: Pool, userId: string): Promise<Connection> {
-  const { rows } = await pool.query(
-    `select u.id, p.url, p.project_id, p.project_name, p.person_id, p.person_name,
-            g.installation_id, g.repository_id, g.owner, g.repo
-     from users u
-     left join pulse_links p on u.id = p.user_id
-     left join github_links g on u.id = g.user_id
-     where u.id = $1`,
+  const pulse = await pool.query<PulseRow>(`select * from pulse_links where user_id = $1`, [
+    userId,
+  ]);
+  const repos = await pool.query<RepoRow>(
+    `select * from github_links where user_id = $1 order by owner, repo`,
     [userId],
   );
-  const row = rows[0];
-  if (!row) return { userId, pulse: null, github: null };
-  const pulse = row.url ? convertPulse(row) : null;
-  const github = row.installation_id ? convertGitHub(row) : null;
-  return { userId, pulse, github };
+  const link = pulse.rows[0];
+  return { userId, pulse: link ? toPulse(link) : null, repos: repos.rows.map(toRepo) };
 }
 
-type Row = {
+type PulseRow = {
+  user_id: string;
   url: string;
   project_id: string;
   project_name: string;
   person_id: string;
   person_name: string;
-  installation_id: string | null;
-  repository_id: string | null;
-  owner: string;
-  repo: string;
 };
 
-function convertPulse(row: Row): PulseLink {
+type RepoRow = {
+  user_id: string;
+  installation_id: string;
+  repository_id: string;
+  owner: string;
+  repo: string;
+  parent_branch: string;
+};
+
+function toPulse(row: PulseRow): PulseLink {
   return {
     url: row.url,
     projectId: row.project_id,
@@ -46,28 +47,28 @@ function convertPulse(row: Row): PulseLink {
   };
 }
 
-function convertGitHub(row: Row): GitHubLink {
+function toRepo(row: RepoRow): GitHubLink {
   return {
     installationId: Number(row.installation_id),
     repositoryId: Number(row.repository_id),
     owner: row.owner,
     repo: row.repo,
+    parentBranch: row.parent_branch,
   };
 }
 
 export async function complete(pool: Pool): Promise<FullConnection[]> {
-  const { rows } = await pool.query(
-    `select u.id, p.url, p.project_id, p.project_name, p.person_id, p.person_name,
-            g.installation_id, g.repository_id, g.owner, g.repo
+  // One row for each repo, so a person with three repos comes back three times.
+  const { rows } = await pool.query<PulseRow & RepoRow>(
+    `select p.*, g.installation_id, g.repository_id, g.owner, g.repo, g.parent_branch
      from users u
      inner join pulse_links p on u.id = p.user_id
      inner join github_links g on u.id = g.user_id
      where u.role is not null and u.active = true
-     order by u.id`,
+     order by u.id, g.owner, g.repo`,
   );
-  return rows.map((row) => ({
-    userId: row.id,
-    pulse: convertPulse(row),
-    github: convertGitHub(row),
-  }));
+  const people = Map.groupBy(rows, (row) => row.user_id);
+  return [...people].flatMap(([userId, [first, ...rest]]) =>
+    first ? { userId, pulse: toPulse(first), repos: [toRepo(first), ...rest.map(toRepo)] } : [],
+  );
 }

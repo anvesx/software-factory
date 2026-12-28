@@ -4,11 +4,11 @@ import type {
   ConnectionStore,
   GitHubApp,
   GitHubGrant,
-  GitHubLink,
   GitHubPerson,
   PulseLink,
 } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
 import { VaultFailed } from '#contracts/ports/accounts/vault.ts';
 import type { Assignment } from '#contracts/ports/work/assignments.ts';
@@ -35,7 +35,7 @@ export const testVault: Vault = {
 export function testStore() {
   const saved = {
     pulse: new Map<string, { link: PulseLink; token: string }>(),
-    github: new Map<string, GitHubLink>(),
+    repos: new Map<string, GitHubLink[]>(),
     grants: new Map<string, GitHubGrant>(),
     accounts: new Map<string, GitHubPerson>(),
     app: null as GitHubApp | null,
@@ -46,7 +46,7 @@ export function testStore() {
     of: async (userId) => ({
       userId,
       pulse: saved.pulse.get(userId)?.link ?? null,
-      github: saved.github.get(userId) ?? null,
+      repos: saved.repos.get(userId) ?? [],
     }),
     complete: async () => [],
     savePulse: async (userId, link, token) => void saved.pulse.set(userId, { link, token }),

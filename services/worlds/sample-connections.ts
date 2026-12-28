@@ -6,7 +6,6 @@ import type {
 } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 
-const PULSE = 'https://pulse.example';
 export const app: GitHubApp = {
   id: 7,
   slug: 'f',
@@ -15,11 +14,10 @@ export const app: GitHubApp = {
   privateKey: 'k',
 };
 
-export function connected(
-  userId: string,
-  changes: { url?: string; repo?: string; projectId?: string } = {},
-) {
-  const { url = PULSE, repo = 'shop', projectId = 'p1' } = changes;
+type Changes = { url?: string; repo?: string; projectId?: string };
+
+export function connected(userId: string, changes: Changes = {}) {
+  const { url = 'https://pulse.example', repo = 'shop', projectId = 'p1' } = changes;
   const pulse = {
     url,
     projectId,
@@ -27,8 +25,8 @@ export function connected(
     personId: `pulse-${userId}`,
     personName: userId,
   };
-  const github = { installationId: 1, repositoryId: 2, owner: 'ana', repo };
-  return { userId, pulse, github } satisfies FullConnection;
+  const github = { installationId: 1, repositoryId: 2, owner: 'ana', repo, parentBranch: 'main' };
+  return { userId, pulse, repos: [github] } satisfies FullConnection;
 }
 
 export type RigState = {
@@ -44,12 +42,14 @@ export function rigConnections(state: RigState) {
     state.connections.find((each) => each.userId === userId) ?? {
       userId,
       pulse: null,
-      github: null,
+      repos: [],
     };
   return {
     of,
     complete: async () =>
-      state.connections.filter((each): each is FullConnection => !!each.pulse && !!each.github),
+      state.connections.filter(
+        (each): each is FullConnection => !!each.pulse && each.repos.length > 0,
+      ),
     pulseToken: async (userId: string) => {
       if (!(await of(userId)).pulse) throw new NotConnected('Pulse');
       return state.token;

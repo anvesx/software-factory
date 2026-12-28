@@ -16,8 +16,8 @@ export function connectActions(page: Parts): Record<string, (arg: string) => voi
     redraw();
   };
 
-  const testNow = async (service: Service) => {
-    state.tested[service] = await wire.api.post<TestView>(`/api/connections/${service}/test`);
+  const testPulse = async () => {
+    state.tested.pulse = await wire.api.post<TestView>('/api/connections/pulse/test');
     redraw();
   };
 
@@ -33,7 +33,7 @@ export function connectActions(page: Parts): Record<string, (arg: string) => voi
     ...pulseActions(page),
     ...githubActions(page),
     connections: () => void readUnlessPressed(page),
-    ctest: whenService((service) => void oneAtATime(page, () => testNow(service))),
+    ctest: whenPulse(() => void oneAtATime(page, testPulse)),
     cdis: whenService(ask),
     cdisno: () => ask(null),
     cdisyes: whenService((service) => void oneAtATime(page, () => disconnect(service))),
@@ -43,4 +43,8 @@ export function connectActions(page: Parts): Record<string, (arg: string) => voi
 /** A button names its service in the page's HTML, so the name is checked before it is used. */
 const whenService = (act: (service: Service) => void) => (name: string) => {
   if (name === 'pulse' || name === 'github') act(name);
+};
+
+const whenPulse = (act: () => void) => (name: string) => {
+  if (name === 'pulse') act();
 };

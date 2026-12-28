@@ -1,17 +1,7 @@
-/** GitHub link operations: save, drop, grant. */
+/** A person's GitHub sign-in: keep it sealed, read it while it is valid, forget all of GitHub. */
 import type { Pool } from 'pg';
-import type { GitHubGrant, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubGrant } from '#contracts/ports/accounts/connections.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
-
-export async function saveGitHub(pool: Pool, userId: string, link: GitHubLink): Promise<void> {
-  await pool.query(
-    `insert into github_links (user_id, installation_id, repository_id, owner, repo)
-     values ($1, $2, $3, $4, $5)
-     on conflict (user_id) do update set
-       installation_id = $2, repository_id = $3, owner = $4, repo = $5`,
-    [userId, link.installationId, link.repositoryId, link.owner, link.repo],
-  );
-}
 
 export async function dropGitHub(pool: Pool, userId: string): Promise<void> {
   await pool.query(`delete from github_grants where user_id = $1`, [userId]);

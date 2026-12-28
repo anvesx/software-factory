@@ -25,9 +25,9 @@ export async function readUnlessPressed(page: Connecting): Promise<void> {
 export async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
   const { wire, state, redraw } = page;
   const view = await wire.api.get<ConnectionsView>('/api/connections');
-  // Connecting a repo uses up the sign-in, so an old answer must not ask for repos.
+  // An old answer must not replace work started after this read.
   if (isOld()) return;
-  const repos = view.pickRepo
+  const repos = view.canAddRepos
     ? await wire.api.get<ReposView>('/api/connections/github/repos')
     : null;
   if (isOld()) return;

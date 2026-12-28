@@ -37,15 +37,15 @@ test('the picked address is used by every later step', async () => {
 });
 
 test('after choosing a repo the panel reads the connections again', async () => {
-  const page = await opened(connections({ pickRepo: true }));
+  const page = await opened(connections({ canAddRepos: true }));
   page.boxes['github-repo'] = { value: '7:42' };
   page.press('cgithub');
   await settled();
   assert.equal(page.asked.filter((path) => path === '/api/connections').length, 2);
 });
 
-test('signing in again to change the repo shows the choice beside the current one', () => {
-  const view = connections({ github: GITHUB, pickRepo: true });
+test('signing in again shows the choice beside the current repos', () => {
+  const view = connections({ repos: [GITHUB], canAddRepos: true });
   const { body } = connectPanel('github', { ...notConnectedYet(), view, repos: REPOS });
   assert.match(body, /Connection[\s\S]*acme\/shop[\s\S]*id="github-repo"/);
 });

@@ -1,6 +1,7 @@
 /** Hands out a token that works on one repo only, and remembers it while it is fresh. */
 import { z } from 'zod';
-import type { GitHubApp, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubApp } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import { appLogin } from '../app-login.ts';
 import type { GitHubServer } from '../call.ts';
 import { call } from '../call.ts';

@@ -5,7 +5,7 @@ import { settled } from '../../fake-wire.ts';
 import { connections, connectPage, REPOS } from '../shared/fixtures.ts';
 
 test('someone signed in at GitHub gets the repos to choose from', async () => {
-  const page = connectPage(connections({ pickRepo: true }));
+  const page = connectPage(connections({ canAddRepos: true }));
   page.press('connections');
   await settled();
   assert.deepEqual(page.asked, ['/api/connections', '/api/connections/github/repos']);
@@ -21,7 +21,7 @@ test('nobody else asks for repos', async () => {
 });
 
 test('choosing a repo sends its two numbers', async () => {
-  const page = connectPage(connections({ pickRepo: true }));
+  const page = connectPage(connections({ canAddRepos: true }));
   page.press('connections');
   await settled();
   page.boxes['github-repo'] = { value: '7:42' };
@@ -46,14 +46,10 @@ test('creating the GitHub App posts the form the server made', async () => {
   assert.deepEqual(page.forms, [{ action: 'https://github.com/x', manifest: '{}' }]);
 });
 
-for (const [service, ok] of [
-  ['pulse', true],
-  ['github', false],
-] as const)
-  test(`testing ${service} keeps the answer`, async () => {
-    const page = connectPage();
-    page.press('ctest', service);
-    await settled();
-    assert.deepEqual(page.sent, [{ path: `/api/connections/${service}/test` }]);
-    assert.equal(page.state.tested[service]?.ok, ok);
-  });
+test('testing Pulse keeps the answer', async () => {
+  const page = connectPage();
+  page.press('ctest', 'pulse');
+  await settled();
+  assert.deepEqual(page.sent, [{ path: '/api/connections/pulse/test' }]);
+  assert.equal(page.state.tested.pulse?.ok, true);
+});

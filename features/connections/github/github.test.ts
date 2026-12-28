@@ -28,7 +28,7 @@ test('sign-in goes to GitHub and back, and keeps the grant for this person', asy
   assert.deepEqual(calls, asked);
   assert.deepEqual([...saved.grants], [['ann', GRANT]]);
   assert.deepEqual([...saved.accounts], [['ann', { id: 501, login: 'ann-gh' }]]);
-  assert.equal(((await call('GET ')) as ConnectionsView).pickRepo, true);
+  assert.equal(((await call('GET ')) as ConnectionsView).canAddRepos, true);
 });
 
 test('a person who said no at GitHub gets a refusal and no grant', async () => {
@@ -52,6 +52,7 @@ test('the repo list needs a sign-in and shows why a repo cannot be used', async 
   assert.deepEqual(view.repos, [
     { ...link(1, 11, 'good'), problem: null },
     { ...link(2, 22, 'old'), problem: 'This repo is archived' },
+    { ...link(3, 33, 'other', 'dev'), problem: null },
   ]);
   assert.match(view.installUrl, /^https:\/\/github\.com\/apps\/fab\?state=./);
 });
@@ -70,8 +71,8 @@ test('only a repo GitHub offered to this person, with no problem, is saved', asy
     null,
   ];
   for (const body of bad) await assert.rejects(call('POST /github', { body }), BadRequest);
-  assert.equal(saved.github.size, 0);
+  assert.equal(saved.repos.size, 0);
   await call('POST /github', { body: { ...good, owner: 'evil', repo: 'evil' } });
-  assert.deepEqual([...saved.github], [['ann', link(1, 11, 'good')]]);
-  assert.equal(saved.grants.size, 0);
+  assert.deepEqual([...saved.repos], [['ann', [link(1, 11, 'good')]]]);
+  assert.equal(saved.grants.size, 1, 'the sign-in is kept, so another repo can be added');
 });

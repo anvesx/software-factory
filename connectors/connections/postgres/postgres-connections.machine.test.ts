@@ -13,7 +13,7 @@ after(() => t?.close());
 
 test('a new person has no connections', async () => {
   const userId = await t.addUser('new');
-  assert.deepEqual(await t.store.of(userId), { userId, pulse: null, github: null });
+  assert.deepEqual(await t.store.of(userId), { userId, pulse: null, repos: [] });
 });
 
 test('a saved Pulse token comes back, and no column holds it', async () => {
@@ -60,15 +60,15 @@ test('complete lists only active people with a role who connected both', async (
   const both = async (id: string, role: string | null, active = true) => {
     await t.addUser(id, role, active);
     await t.store.savePulse(id, PULSE, 'token');
-    await t.store.saveGitHub(id, GITHUB);
+    await t.store.saveRepo(id, GITHUB);
   };
   await both('full-requester', 'requester');
   await both('full-viewer', 'viewer');
   await both('full-no-role', null);
   await both('full-turned-off', 'admin', false);
-  await t.store.saveGitHub(await t.addUser('only-github'), GITHUB);
+  await t.store.saveRepo(await t.addUser('only-github'), GITHUB);
   const full = await t.store.complete();
   assert.deepEqual(full.map((one) => one.userId).sort(), ['full-requester', 'full-viewer']);
-  assert.deepEqual(full[0]?.github, GITHUB);
+  assert.deepEqual(full[0]?.repos, [GITHUB]);
   assert.deepEqual(full[0]?.pulse, PULSE);
 });

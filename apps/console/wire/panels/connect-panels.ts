@@ -40,7 +40,7 @@ export function installConnections(wire: Wire, app: AccountsApp): () => Promise<
 
   const firstRead = async () => {
     await readUnlessPressed({ wire, state, redraw });
-    if (state.view?.pickRepo && !app.S.panel) openCodeHost(app);
+    if (state.view?.canAddRepos && !app.S.panel) openCodeHost(app);
   };
   void firstRead();
 
@@ -55,7 +55,7 @@ function updateTiles(app: AccountsApp, { view }: ConnectState): void {
   if (!view) return;
   showSystem(app, 'signin', 'Google', true);
   showSystem(app, 'tracker', 'Pulse', view.pulse !== null);
-  showSystem(app, 'code', 'GitHub', view.github !== null);
+  showSystem(app, 'code', 'GitHub', view.repos.length > 0);
 }
 
 /** Back from signing in at GitHub, the person still has to choose a repo. */

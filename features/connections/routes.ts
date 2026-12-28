@@ -19,7 +19,8 @@ export type ConnectionsDeps = {
   origin: string;
   organization: string | null;
   firstLook(userId: string): Promise<void>;
-  hasLiveRuns(userId: string): Promise<boolean>;
+  /** With `repo`, as `owner/name`, it looks only at runs on that repo. */
+  hasLiveRuns(userId: string, repo?: string): Promise<boolean>;
   now(): Date;
   newSecret(): string;
 };
@@ -39,9 +40,9 @@ function viewRoute({ store, assignments, pulseUrls }: ConnectionsDeps): ApiRoute
       const grant = await store.grant(me.id);
       return {
         pulse: connection.pulse,
-        github: connection.github,
+        repos: connection.repos,
         gitHubApp: app ? 'ready' : 'none',
-        pickRepo: grant !== null,
+        canAddRepos: grant !== null,
         pulseUrls,
         assignments: await assignments.list(me.id),
       };

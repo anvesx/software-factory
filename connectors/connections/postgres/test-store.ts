@@ -1,5 +1,6 @@
 /** A real test database and a stand-in vault for the connection store tests. */
-import type { GitHubLink, PulseLink } from '#contracts/ports/accounts/connections.ts';
+import type { PulseLink } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
 import { VaultFailed } from '#contracts/ports/accounts/vault.ts';
 import { testDatabase } from '#packages/database/test-database.ts';
@@ -18,6 +19,7 @@ export const GITHUB: GitHubLink = {
   repositoryId: 9_876_543_210,
   owner: 'devx',
   repo: 'demo-repo',
+  parentBranch: 'main',
 };
 
 /** Hides the text as the real vault does, and opens it only for the same purpose. */

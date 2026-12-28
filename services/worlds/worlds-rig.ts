@@ -1,5 +1,6 @@
 /** Worlds over a stand-in Pulse and GitHub, which note what they were asked. */
-import type { Connection, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { Connection } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import { sampleRepo } from '#packages/test-kit/samples.ts';
 import type { RigState } from './sample-connections.ts';
 import { app, rigConnections, rigFetch } from './sample-connections.ts';

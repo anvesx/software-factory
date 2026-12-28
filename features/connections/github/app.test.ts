@@ -22,7 +22,9 @@ test('only an admin creates the App, and every other route needs connect', () =>
     'GET /github/repos',
     'GET /github/start',
     'POST /github',
+    'POST /github/branch',
     'POST /github/drop',
+    'POST /github/remove',
     'POST /github/test',
     'POST /pulse',
     'POST /pulse/drop',
@@ -30,7 +32,7 @@ test('only an admin creates the App, and every other route needs connect', () =>
     'POST /pulse/projects',
     'POST /pulse/test',
   ]);
-  assert.equal(routes.length, 14);
+  assert.equal(routes.length, 16);
 });
 
 test('the form asks GitHub for exactly the rights the factory uses', async () => {

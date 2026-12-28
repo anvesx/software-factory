@@ -13,6 +13,7 @@ export const bob = { ...ann, id: 'bob', email: 'bob@x.test' };
 export function setup(organization: string | null = null) {
   const calls: unknown[][] = [];
   const clock = { now: new Date('2026-01-01T00:00:00.000Z') };
+  /** Holds `ann` for any run of Ann's, and `ann org1/good` for a run on that repo. */
   const live = new Set<string>();
   const { store, saved } = testStore();
   const { pulse, github, broken } = testServices(calls);
@@ -27,7 +28,7 @@ export function setup(organization: string | null = null) {
     origin: 'http://factory.test',
     organization,
     firstLook: async (userId) => void calls.push(['firstLook', userId]),
-    hasLiveRuns: async (userId) => live.has(userId),
+    hasLiveRuns: async (userId, repo) => live.has(repo ? `${userId} ${repo}` : userId),
     now: () => clock.now,
     newSecret: () => `verifier${++secrets}`,
   });

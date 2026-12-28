@@ -2,6 +2,9 @@
 import type { z } from 'zod';
 import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
 
+/** GitHub answered 404: it does not exist, or this token may not see it. */
+export class NotOnGitHub extends GitHubRefused {}
+
 const TIMEOUT_MS = 15_000;
 
 export type GitHubServer = { url: string; fetch: typeof globalThis.fetch };
@@ -22,6 +25,7 @@ export async function call<Answer>(
 ): Promise<Answer> {
   const response = await send(server, request);
   const shown = `GitHub ${request.method} ${request.shownPath ?? request.path}`;
+  if (response.status === 404) throw new NotOnGitHub(`${shown} answered 404. Try again later.`);
   if (response.status === 401)
     throw new GitHubRefused(`${shown} answered 401. Connect GitHub again.`);
   if (!response.ok)

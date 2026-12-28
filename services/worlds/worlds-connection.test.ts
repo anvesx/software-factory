@@ -17,13 +17,13 @@ test('nothing connected: the person is told to connect Pulse', async () => {
 });
 
 test('only Pulse connected: the person is told to connect GitHub', async () => {
-  const { worlds } = rig([{ ...connected('ana'), github: null }]);
+  const { worlds } = rig([{ ...connected('ana'), repos: [] }]);
   await assert.rejects(worlds.board('ana'), says('GitHub'));
   await assert.rejects(worlds.full('ana'), says('GitHub'));
 });
 
 test('only Pulse connected: the cards can already be read', async () => {
-  const { worlds } = rig([{ ...connected('ana'), github: null }]);
+  const { worlds } = rig([{ ...connected('ana'), repos: [] }]);
   assert.equal((await (await worlds.tickets('ana')).list()).length, 2);
 });
 
