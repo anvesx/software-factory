@@ -31,6 +31,12 @@ test('there is no cost per solved ticket when none was solved', () => {
   assert.equal(microsPerSolved([failed]), null);
 });
 
+test('a solved ticket with no saved cost does not make the others look cheaper', () => {
+  const old = runUsage({ micros: 0 });
+  assert.equal(microsPerSolved([old]), null);
+  assert.equal(microsPerSolved([old, closed]), 100);
+});
+
 test('costs add up field by field and carry nothing else along', () => {
   assert.deepEqual(sumCosts([closed, failed]), {
     micros: 200,

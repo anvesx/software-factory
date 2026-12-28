@@ -21,6 +21,13 @@ test('a running run with unknown files says so, and an estimate is marked about'
   assert.ok(html.includes('about $2.50'));
 });
 
+test('a run with no saved calls says so instead of showing a cost of zero', () => {
+  const old = run({ micros: 0, inputTokens: 0, outputTokens: 0 });
+  const html = shown({ view: usage({ runs: [old] }) });
+  assert.equal(html.split('None recorded').length - 1, 2);
+  assert.ok(!html.includes('$0.0000'));
+});
+
 test('an open run shows each question with its exact prompt', () => {
   const failed = call({ id: 'c2', models: [], tookMs: null, failed: 'timed out' });
   const html = shown({ open: 'r1', calls: [call(), failed] });

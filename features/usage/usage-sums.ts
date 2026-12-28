@@ -17,10 +17,14 @@ export function notSolved(runs: RunUsage[]): number {
   return runs.filter((run) => isFinal(run.state) && run.state !== 'closed').length;
 }
 
-/** Failed runs cost money too, so a solved ticket carries its share of them. */
+/**
+ * Failed runs cost money too, so a solved ticket carries its share of them.
+ * Runs from before costs were saved show zero. Counting them would make a ticket look cheaper.
+ */
 export function microsPerSolved(runs: RunUsage[]): number | null {
-  if (solved(runs) === 0) return null;
-  return Math.round(sumCosts(runs).micros / solved(runs));
+  const solvedWithCost = solved(runs.filter((run) => run.micros > 0));
+  if (solvedWithCost === 0) return null;
+  return Math.round(sumCosts(runs).micros / solvedWithCost);
 }
 
 const NOTHING: Cost = {

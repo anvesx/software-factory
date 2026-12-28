@@ -6,7 +6,7 @@ import type { UsageState } from '../state.ts';
 import { questions } from './calls.ts';
 import { cell, numberCell, said, section, table } from './html.ts';
 import { STATE_WORDS } from './names.ts';
-import { cost, duration, tokens } from './numbers.ts';
+import { cost, duration, NOT_RECORDED, tokens } from './numbers.ts';
 
 type Run = UsageView['runs'][number];
 
@@ -30,13 +30,21 @@ function row(run: Run, open: boolean): string {
   const ticket =
     `<button type="button" class="btn" data-do="urun:${htmlEscape(run.runId)}" ` +
     `aria-expanded="${open}">${said(run.ticketId)}</button>`;
-  const total = tokens(run.inputTokens + run.outputTokens, run);
   return (
     `<tr>${cell(ticket)}${cell(STATE_WORDS[run.state])}${cell(files(run))}` +
-    `${numberCell(String(run.attempts))}${numberCell(total)}` +
-    `${numberCell(cost(run))}${numberCell(taken(run))}</tr>`
+    `${numberCell(String(run.attempts))}${numberCell(tokensOf(run))}` +
+    `${numberCell(costOf(run))}${numberCell(taken(run))}</tr>`
   );
 }
+
+const tokensOf = (run: Run) =>
+  hasNoCalls(run) ? NOT_RECORDED : tokens(run.inputTokens + run.outputTokens, run);
+
+/** True for runs from before calls were saved, and for runs that ended before the first one. */
+const hasNoCalls = (run: Run) =>
+  run.micros + run.inputTokens + run.outputTokens + run.callsWithoutTokens === 0;
+
+const costOf = (run: Run) => (hasNoCalls(run) ? NOT_RECORDED : cost(run));
 
 function files({ filesExpected, filesChanged }: Run): string {
   const part = (count: number | null, word: string) =>

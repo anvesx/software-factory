@@ -2,6 +2,7 @@
 import type { Cost } from '#contracts/ports/accounts/usage.ts';
 
 export const NOT_KNOWN = 'Not known yet';
+export const NOT_RECORDED = 'None recorded';
 const MICROS_PER_DOLLAR = 1_000_000;
 /** Below this, four decimals would show a real cost as nothing. */
 const SMALLEST_SHOWN = 100;
