@@ -7,7 +7,7 @@ import { installConnections } from '../panels/connect-panels.ts';
 import type { AccountsApp } from '../panels/design-panels.ts';
 
 const MUST_CHOOSE: ConnectionsView = {
-  ...{ pulse: null, github: null, gitHubApp: 'ready', pickRepo: true },
+  ...{ pulse: null, repos: [], gitHubApp: 'ready', canAddRepos: true },
   ...{ pulseUrls: ['https://pulse.test'], assignments: [] },
 };
 

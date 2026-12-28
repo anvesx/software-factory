@@ -5,7 +5,7 @@ import { settled } from '../../fake-wire.ts';
 import { connections, connectPage } from '../shared/fixtures.ts';
 
 test('repos that come after a button was pressed draw nothing', async () => {
-  const page = connectPage(connections({ pickRepo: true }));
+  const page = connectPage(connections({ canAddRepos: true }));
   const repos = Promise.withResolvers<void>();
   page.press('connections');
   page.slow.until = repos.promise;

@@ -19,6 +19,11 @@ export function connectPanel(service: Service, state: ConnectState): Panel {
 }
 
 const disconnectQuestion = (service: Service, name: string): Part => ({
-  body: words(`Disconnect ${name}?`) + words('New runs cannot start until you connect it again.'),
+  body: words(`Disconnect ${name}?`) + words(disconnectEffect(service)),
   foot: buttons(button(`cdisyes:${service}`, 'Disconnect', 'btn pri'), button('cdisno', 'Keep it')),
 });
+
+const disconnectEffect = (service: Service): string =>
+  service === 'github'
+    ? 'All repositories are forgotten. New runs cannot start until you connect one again.'
+    : 'New runs cannot start until you connect it again.';

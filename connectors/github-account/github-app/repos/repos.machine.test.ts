@@ -40,9 +40,10 @@ function listed(installations: Installations, asked: Asked, base: string) {
 
 test('each repo comes with its own installation, and nothing GitHub adds', async (t) => {
   const { account } = await connected(t, boards({ 7: [repo(1, 'ana')], 8: [repo(2, 'team')] }));
+  const same = { parentBranch: 'main', problem: null };
   assert.deepEqual(await account.repos(grant), [
-    { installationId: 7, repositoryId: 1, owner: 'ana', repo: 'repo-1', problem: null },
-    { installationId: 8, repositoryId: 2, owner: 'team', repo: 'repo-2', problem: null },
+    { installationId: 7, repositoryId: 1, owner: 'ana', repo: 'repo-1', ...same },
+    { installationId: 8, repositoryId: 2, owner: 'team', repo: 'repo-2', ...same },
   ]);
 });
 
@@ -64,14 +65,13 @@ test('a repo the person may only read is left out', async (t) => {
   assert.deepEqual(names, ['repo-3']);
 });
 
-test('a repo the factory cannot work on says why', async (t) => {
+test('an archived repo says why, and any default branch may be the parent branch', async (t) => {
   const archived = repo(1, 'ana', { archived: true });
   const master = repo(2, 'ana', { default_branch: 'master' });
   const { account } = await connected(t, boards({ 7: [archived, master] }));
-  const problems = (await account.repos(grant)).map(({ problem }) => problem ?? '');
-  assert.match(problems[0] ?? '', /archived/i);
-  assert.match(problems[1] ?? '', /main/);
-  assert.match(problems[1] ?? '', /master/);
+  const [first, second] = await account.repos(grant);
+  assert.match(first?.problem ?? '', /archived/i);
+  assert.deepEqual([second?.problem, second?.parentBranch], [null, 'master']);
 });
 
 test('nothing installed gives an empty list', async (t) => {

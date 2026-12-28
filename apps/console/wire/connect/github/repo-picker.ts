@@ -1,42 +1,48 @@
-/** The repositories a person can connect, and why the others cannot be. */
+/** Repositories available to add, including disabled choices and the installation link. */
 import type { RepoChoice, ReposView } from '#contracts/api/connections.ts';
-import { button, buttons, choice, facts, link, section, words } from '../shared/pieces.ts';
+import { htmlEscape } from '../../words/escape.ts';
+import { button, buttons, link, section, words } from '../shared/pieces.ts';
 
-const NONE =
-  'The GitHub App has no repository of yours to work on. Install it on one, then sign in again.';
+const ALL_CONNECTED = 'All offered repositories are already connected.';
 
-export function repoPicker(view: ReposView | null): string {
-  if (view === null) return words('Reading your repositories…');
-  const usable = view.repos.filter(({ problem }) => problem === null);
-  const others = view.repos.filter(({ problem }) => problem !== null);
+export function repoPicker(view: ReposView | null, connected: ReadonlySet<number>): string {
+  if (view === null) return section('Add a repository', words('Reading your repositories…'));
+  const offered = view.repos.filter((repo) => !connected.has(repo.repositoryId));
+  const choices = offered.length === 0 ? words(ALL_CONNECTED) : repoChoices(offered);
+  return section('Add a repository', choices + install(view.installUrl));
+}
+
+function repoChoices(repos: readonly RepoChoice[]): string {
+  const usable = repos.some(({ problem }) => problem === null);
   return (
-    section('Choose a repository', usable.length > 0 ? choose(usable) : words(NONE)) +
-    (others.length > 0 ? section('Not usable', facts(others.map(whyNot))) : '') +
-    install(view.installUrl)
+    '<label class="lab" for="github-repo">Repository</label>' +
+    '<select class="note" id="github-repo" style="min-height:0">' +
+    repos.map(repoOption).join('') +
+    '</select>' +
+    (usable ? buttons(button('cgithub', 'Add repository', 'btn pri')) : '')
   );
 }
 
-function whyNot(repo: RepoChoice) {
-  return [nameOf(repo), repo.problem ?? ''] as const;
+function repoOption(repo: RepoChoice): string {
+  const value = `${repo.installationId}:${repo.repositoryId}`;
+  const problem = repo.problem === null ? '' : `: ${repo.problem}`;
+  const text = `${repo.owner}/${repo.repo} (${repo.parentBranch})${problem}`;
+  const disabled = repo.problem === null ? '' : ' disabled';
+  return `<option value="${htmlEscape(value)}"${disabled}>${htmlEscape(text)}</option>`;
 }
 
-function nameOf({ owner, repo }: RepoChoice): string {
-  return `${owner}/${repo}`;
+/** The address comes from the server, but only an HTTPS GitHub page may become a link. */
+function install(value: string): string {
+  const url = githubUrl(value);
+  if (url === null) return '';
+  return buttons(link(url, 'Install the App in another organization'));
 }
 
-function choose(repos: readonly RepoChoice[]): string {
-  const options = repos.map((repo) => ({
-    id: `${repo.installationId}:${repo.repositoryId}`,
-    name: nameOf(repo),
-  }));
-  return (
-    choice('github-repo', 'Repository', options) +
-    buttons(button('cgithub', 'Connect repository', 'btn pri'))
-  );
-}
-
-/** The address comes from the server, but only a GitHub page may become a link. */
-function install(url: string): string {
-  if (!url.startsWith('https://github.com/')) return '';
-  return section('Another repository', buttons(link(url, 'Install the GitHub App')));
+function githubUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname === 'github.com' ? url.href : null;
+  } catch {
+    return null;
+  }
 }

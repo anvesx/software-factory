@@ -6,7 +6,7 @@ import { settled } from '../fake-wire.ts';
 import { connections, connectPage, GITHUB, PULSE } from './shared/fixtures.ts';
 
 test('disconnecting asks first, then drops the connection and reads again', async () => {
-  const page = connectPage(connections({ pulse: PULSE, github: GITHUB }));
+  const page = connectPage(connections({ pulse: PULSE, repos: [GITHUB] }));
   page.press('cdis', 'github');
   assert.deepEqual([page.state.asking, page.sent], ['github', []]);
   page.press('cdisno');

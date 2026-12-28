@@ -1,6 +1,8 @@
 /** GitHub as one person sees it while connecting: the App, their sign-in, and the repos they may pick. */
-import type { GitHubApp, GitHubGrant, GitHubLink, GitHubPerson } from './connections.ts';
+import type { GitHubApp, GitHubGrant, GitHubPerson } from './connections.ts';
+import type { GitHubLink } from './repos.ts';
 
+/** `parentBranch` is the repo's default branch on GitHub. */
 export type OfferedRepo = GitHubLink & {
   /** Why the factory cannot work on this repo, or null. */
   problem: string | null;
@@ -21,6 +23,7 @@ export interface GitHubAccount {
   installUrl(app: GitHubApp, state: string): string;
   /** A token for this one repo, for at most an hour. It is made fresh, or taken from memory while it still has 10 minutes. */
   repoToken(app: GitHubApp, link: GitHubLink): Promise<string>;
+  branchExists(app: GitHubApp, link: GitHubLink, branch: string): Promise<boolean>;
 }
 
 export class GitHubRefused extends Error {

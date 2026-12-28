@@ -2,6 +2,7 @@
 import type { Choice, ConnectionsView, ReposView, TestView } from '#contracts/api/connections.ts';
 
 export type Service = 'pulse' | 'github';
+export type GitHubTest = TestView & { repositoryId: number };
 
 /** Connecting Pulse, step by step. Closing the form throws the token away with it. */
 export type PulseForm = {
@@ -23,7 +24,7 @@ export type ConnectState = {
   repos: ReposView | null;
   /** The service whose "Disconnect?" question is open. */
   asking: Service | null;
-  tested: Record<Service, TestView | null>;
+  tested: { pulse: TestView | null; github: GitHubTest | null };
   /** Changes when a button starts and when it ends, so that a slower reading knows it is old. */
   changes: number;
   /** Only an admin may create the GitHub App. */

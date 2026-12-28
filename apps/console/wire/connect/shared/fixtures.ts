@@ -10,7 +10,13 @@ export const PULSE = {
   ...{ url: URL_ONE, projectId: 'p1', projectName: 'Factory' },
   ...{ personId: 'u1', personName: 'Ana Rao' },
 };
-export const GITHUB = { installationId: 7, repositoryId: 42, owner: 'acme', repo: 'shop' };
+export const GITHUB = {
+  installationId: 7,
+  repositoryId: 42,
+  owner: 'acme',
+  repo: 'shop',
+  parentBranch: 'main',
+};
 export const REPOS: ReposView = {
   repos: [
     { ...GITHUB, problem: null },
@@ -61,12 +67,12 @@ export function connectPage(view = connections(), refusal?: Refusal, unread?: Re
   };
   const actions = connectActions({ wire, state, redraw, postForm: (form) => forms.push(form) });
   const press = (name: string, arg = '') => actions[name]?.(arg);
-  return { state, boxes, asked, sent, forms, toasts, drawn, press, slow };
+  return { wire, state, boxes, asked, sent, forms, toasts, drawn, press, slow };
 }
 
 export function connections(changes: Partial<ConnectionsView> = {}): ConnectionsView {
   return {
-    ...{ pulse: null, github: null, gitHubApp: 'ready', pickRepo: false },
+    ...{ pulse: null, repos: [], gitHubApp: 'ready', canAddRepos: false },
     ...{ pulseUrls: [URL_ONE], assignments: [], ...changes },
   };
 }

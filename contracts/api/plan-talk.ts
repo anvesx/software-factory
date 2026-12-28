@@ -20,6 +20,7 @@ export type PlanTalk = {
   title: string;
   /** The whole plan in Markdown. The same text is in the file on the ticket. */
   text: string;
+  /** The page sends this back with each remark, so a remark on an older plan is refused. */
   planHash: string;
   /** True while the run waits for a person's approval of this plan. */
   open: boolean;
@@ -29,9 +30,3 @@ export type PlanTalk = {
   answering: boolean;
   may: { talk: boolean; revise: boolean; approve: boolean };
 };
-
-/** `planHash` is the plan the person was reading. A remark on an older plan is refused. */
-export type NewComment = { planHash: string; section: string; quote: string; text: string };
-export type NewMessage = { planHash: string; text: string };
-/** Asks for a new plan that takes in every comment and the whole chat on this one. */
-export type NewPlan = { planHash: string };

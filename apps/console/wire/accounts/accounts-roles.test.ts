@@ -21,7 +21,7 @@ test('anyone else sees the role as before, and the people are never asked for', 
 });
 
 test('back from GitHub, the page opens where the repo is chosen', async () => {
-  const { app } = await page('requester', { pickRepo: true });
+  const { app } = await page('requester', { canAddRepos: true });
   assert.equal(app.S.route, 'connectors');
   assert.deepEqual(app.S.panel, { kind: 'conn', id: 'code' });
 });
