@@ -10,7 +10,6 @@ export const CALLBACK = new URL('http://localhost/callback?code=test-code&state=
 const pair = () => generateKeyPairSync('rsa', { modulusLength: 2048 });
 const published = pair();
 export const strangerKey = pair().privateKey;
-const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 export function idToken(claims: object = {}, header: object = {}, key?: KeyObject): string {
   const head = encode({ alg: 'RS256', kid: 'key-1', ...header });
@@ -29,6 +28,10 @@ export function idToken(claims: object = {}, header: object = {}, key?: KeyObjec
   const data = `${head}.${body}`;
   const signature = sign('RSA-SHA256', Buffer.from(data), key ?? published.privateKey);
   return `${data}.${signature.toString('base64url')}`;
+}
+
+function encode(value: object): string {
+  return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
 export function fakeGoogle(token: string, tokenStatus = 200) {

@@ -5,7 +5,7 @@ import { inspect } from 'node:util';
 import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
 import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
 import { gitHubAccount } from './github-app.ts';
-import { app, clock, connected, link } from './test-rig/fixtures.ts';
+import { app, connected, link, makeClock } from './test-rig/fixtures.ts';
 
 const grant = { token: 'ghu_PERSON', expiresAt: '2026-05-01T18:00:00.000Z' };
 const attempt = { code: 'CODE-ONCE', verifier: 'VERIFIER-ONLY', callback: 'http://localhost/cb' };
@@ -51,7 +51,7 @@ for (const [name, call] of Object.entries(calls)) {
 
   test(`${name}: GitHub cannot be reached`, async () => {
     const closed = 'http://127.0.0.1:9';
-    const account = gitHubAccount({ now: clock().now, apiUrl: closed, webUrl: closed });
+    const account = gitHubAccount({ now: makeClock().now, apiUrl: closed, webUrl: closed });
     await assert.rejects(call(account), refusal(/reach/i));
   });
 }

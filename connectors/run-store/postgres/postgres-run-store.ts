@@ -17,7 +17,7 @@ export function postgresRunStore({ pool, now }: { pool: Pool; now: () => Date })
 
   return {
     create: (run) => createRun(pool, run, now()),
-    save: (run, change, actor, note) => saveRun(pool, run, change, actor, note, now()),
+    save: (run, change, actor, note) => saveRun({ pool, run, change, actor, note, at: now() }),
     get: async (runId) => (await runsWhere('id', runId))[0] ?? null,
     list: (customerId) => runsWhere('customer_id', customerId),
     async events(runId) {

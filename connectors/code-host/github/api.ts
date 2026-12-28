@@ -12,15 +12,6 @@ export class GitHubFailed extends Error {
   }
 }
 
-/** The parser's own error quotes the text, cut where it likes, so it is replaced. */
-function parse(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error('the answer was not JSON');
-  }
-}
-
 export type ApiOptions = {
   apiUrl: string;
   fetch: typeof globalThis.fetch;
@@ -56,4 +47,13 @@ export function restApi({ apiUrl, fetch, token }: ApiOptions) {
       throw new GitHubFailed(status, path, message);
     }
   };
+}
+
+/** The parser's own error quotes the text, cut where it likes, so it is replaced. */
+function parse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error('the answer was not JSON');
+  }
 }

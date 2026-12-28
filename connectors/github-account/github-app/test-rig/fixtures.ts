@@ -28,7 +28,13 @@ export const link = (repo: string, repositoryId: number): GitHubLink => ({
   repo,
 });
 
-export function clock(start = '2026-05-01T10:00:00Z') {
+export async function connected(t: TestContext, handler: (base: string) => Handler) {
+  const { now, pass } = makeClock();
+  const { asked, url } = await fakeGitHub(t, handler);
+  return { asked, now, pass, url, account: gitHubAccount({ now, apiUrl: url, webUrl: url }) };
+}
+
+export function makeClock(start = '2026-05-01T10:00:00Z') {
   let at = Date.parse(start);
   return {
     now: () => new Date(at),
@@ -36,10 +42,4 @@ export function clock(start = '2026-05-01T10:00:00Z') {
       at += minutes * 60_000;
     },
   };
-}
-
-export async function connected(t: TestContext, handler: (base: string) => Handler) {
-  const { now, pass } = clock();
-  const { asked, url } = await fakeGitHub(t, handler);
-  return { asked, now, pass, url, account: gitHubAccount({ now, apiUrl: url, webUrl: url }) };
 }

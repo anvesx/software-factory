@@ -9,9 +9,6 @@ import { transaction } from '#packages/database/transaction.ts';
 import type { RunRow } from './rows.ts';
 import { addEvent, RUN_COLUMNS, toRun } from './rows.ts';
 
-const isSecondLiveRun = (error: unknown) =>
-  error instanceof pg.DatabaseError && error.constraint === 'one_live_run_per_ticket';
-
 export async function createRun(
   pool: Pool,
   run: Omit<Run, 'version' | 'updatedAt'>,
@@ -38,7 +35,7 @@ export async function createRun(
         ],
       );
       const saved = toRun(rows[0] as RunRow);
-      await addEvent(client, saved, null, 'factory', 'Run opened');
+      await addEvent({ client, run: saved, from: null, actor: 'factory', note: 'Run opened' });
       return saved;
     });
   } catch (error) {
@@ -47,14 +44,18 @@ export async function createRun(
   }
 }
 
-export async function saveRun(
-  pool: Pool,
-  run: Run,
-  change: RunChange,
-  actor: string,
-  note: string,
-  at: Date,
-): Promise<Run> {
+const isSecondLiveRun = (error: unknown) =>
+  error instanceof pg.DatabaseError && error.constraint === 'one_live_run_per_ticket';
+
+export async function saveRun(options: {
+  pool: Pool;
+  run: Run;
+  change: RunChange;
+  actor: string;
+  note: string;
+  at: Date;
+}): Promise<Run> {
+  const { pool, run, change, actor, note, at } = options;
   return transaction(pool, async (client) => {
     const { rows } = await client.query<RunRow>(
       `update runs set state = $1, resume_state = $2, waiting_for = $3, attempt = $4,
@@ -72,7 +73,7 @@ export async function saveRun(
     );
     if (!rows[0]) throw new StaleRun(run.id, run.version);
     const saved = toRun(rows[0]);
-    await addEvent(client, saved, run.state, actor, note);
+    await addEvent({ client, run: saved, from: run.state, actor, note });
     return saved;
   });
 }
