@@ -1,21 +1,10 @@
 /** Connecting Pulse: a token, then a project, then a person. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refusal } from '../../accounts/api.ts';
-import { settled } from '../../fake-wire.ts';
-import { connections, connectPage, URL_ONE } from '../shared/fixtures.ts';
-
-const TOKEN = 'secret-token';
-
-async function withToken(page = connectPage()) {
-  page.press('connections');
-  await settled();
-  page.press('cform');
-  page.boxes['pulse-token'] = { value: ` ${TOKEN} ` };
-  page.press('cprojects');
-  await settled();
-  return page;
-}
+import { Refusal } from '../../../accounts/api.ts';
+import { settled } from '../../../fake-wire.ts';
+import { connections, connectPage, URL_ONE } from '../../shared/fixtures.ts';
+import { TOKEN, withToken } from './pulse-form-rig.ts';
 
 test('the token is sent once it is typed, and its box is emptied', async () => {
   const page = await withToken();

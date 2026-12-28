@@ -2,23 +2,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { PersonExists } from '#contracts/ports/accounts/people.ts';
-import { testDatabase } from '#packages/database/test-database.ts';
-import { postgresPeople } from './postgres-people.ts';
+import { people, pool, setUp, tearDown } from './people-rig.ts';
 
-let database: Awaited<ReturnType<typeof testDatabase>>;
-let pool: Awaited<ReturnType<typeof database.open>>;
-let people: ReturnType<typeof postgresPeople>;
-
-before(async () => {
-  database = await testDatabase();
-  pool = await database.open();
-  people = postgresPeople({ pool, now: database.now });
-});
-
-after(async () => {
-  await pool?.end();
-  await database?.drop();
-});
+before(() => setUp());
+after(tearDown);
 
 test('a user made by hand signs in and keeps the admin role', async () => {
   await pool.query(`insert into users (email, role) values ($1, $2)`, [

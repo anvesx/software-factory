@@ -3,23 +3,10 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { LastAdmin, PersonExists } from '#contracts/ports/accounts/people.ts';
-import { testDatabase } from '#packages/database/test-database.ts';
-import { postgresPeople } from './postgres-people.ts';
+import { people, pool, setUp, tearDown } from './people-rig.ts';
 
-let database: Awaited<ReturnType<typeof testDatabase>>;
-let pool: Awaited<ReturnType<typeof database.open>>;
-let people: ReturnType<typeof postgresPeople>;
-
-before(async () => {
-  database = await testDatabase();
-  pool = await database.open();
-  people = postgresPeople({ pool, now: () => new Date('2026-01-02T03:04:05.000Z') });
-});
-
-after(async () => {
-  await pool?.end();
-  await database?.drop();
-});
+before(() => setUp(() => new Date('2026-01-02T03:04:05.000Z')));
+after(tearDown);
 
 /** Runs `other` in an open transaction, starts `ours`, and commits once `ours` waits for it. */
 async function whileUnfinished(other: string, values: string[], ours: () => Promise<unknown>) {

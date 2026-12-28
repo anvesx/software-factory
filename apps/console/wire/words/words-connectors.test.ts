@@ -1,26 +1,8 @@
 /** Connectors screen tests for the honest function. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Facts } from '../runs/facts.ts';
 import { honest } from './words.ts';
-
-const facts: Facts = {
-  ...{
-    id: 'V1-900',
-    failed: false,
-    failedIds: [],
-    pausedByFactory: false,
-    steps: 1,
-    files: ['a.ts', 'b.ts'],
-    lines: 9,
-  },
-  changed: [],
-  checks: [
-    { name: 'types', passed: true },
-    { name: '<b>lint</b>', passed: false },
-  ],
-  questionIds: ['V1-901'],
-};
+import { facts } from './words-rig.ts';
 
 test('a question from the factory is not announced as a pull request', () => {
   const toast = (id: string) =>

@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import type { Role } from '#contracts/api/console.ts';
 import type { ApiRoute } from '#contracts/api/http.ts';
 import type { PlanTalk } from '#contracts/api/plan-talk.ts';
-import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
-import { planHash } from '#packages/fingerprint/hashes.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
+import { addPlan } from '#packages/test-kit/plan-helper.ts';
 import { sampleRun } from '#packages/test-kit/samples.ts';
 import { planTalkRoutes } from './routes.ts';
 
@@ -48,13 +47,4 @@ function callerFor(routes: ApiRoute[], runId: string) {
     const me = { id: email, email, name: email, role };
     return route.handle({ me, params: { id: runId }, query: {}, body });
   };
-}
-
-/** A new plan with both sets of tests. Returns its hash. */
-async function addPlan(evidence: EvidenceLog, summary: string) {
-  const tests = { worker: 'glm', files: [], names: ['adds'] };
-  await evidence.add('plan', { summary, steps: ['Add'], paths: ['src'] });
-  await evidence.add('visible-tests', tests);
-  await evidence.add('hidden-tests', tests);
-  return (await planHash(evidence)) ?? '';
 }

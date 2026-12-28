@@ -1,24 +1,20 @@
 /** Proves the pulseAccount port fetches projects and people from Pulse. */
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { test } from 'node:test';
 import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
 import { pulseAccount } from './pulse-account.ts';
+import { serve } from './pulse-account-rig.ts';
 
-async function mockPulse(
+function mockPulse(
   t: TestContext,
   handler: (method: string, url: string, auth: string | undefined) => object,
 ): Promise<{ url: string }> {
-  const server = createServer((req, res) => {
+  return serve(t, (req, res) => {
     const result = handler(req.method ?? 'GET', req.url ?? '/', req.headers.authorization);
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(result));
   });
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  t.after(() => server.close());
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }
 
 test('projects() returns list of projects from GET /api/projects', async (t) => {

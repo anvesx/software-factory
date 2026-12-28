@@ -2,24 +2,12 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { PersonExists } from '#contracts/ports/accounts/people.ts';
-import { testDatabase } from '#packages/database/test-database.ts';
-import { postgresPeople } from './postgres-people.ts';
+import { people, pool, setUp, tearDown } from './people-rig.ts';
 
 const NOW = new Date('2026-01-02T03:04:05.000Z');
-let database: Awaited<ReturnType<typeof testDatabase>>;
-let pool: Awaited<ReturnType<typeof database.open>>;
-let people: ReturnType<typeof postgresPeople>;
 
-before(async () => {
-  database = await testDatabase();
-  pool = await database.open();
-  people = postgresPeople({ pool, now: () => NOW });
-});
-
-after(async () => {
-  await pool?.end();
-  await database?.drop();
-});
+before(() => setUp(() => NOW));
+after(tearDown);
 
 test('the first sign-in is recorded, and dates are ISO text', async () => {
   const user = await people.signIn({ subject: 's1', email: 'one@example.com', name: 'One' });

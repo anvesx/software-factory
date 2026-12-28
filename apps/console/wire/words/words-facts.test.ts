@@ -1,26 +1,8 @@
 /** Facts and the honest functions. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Facts } from '../runs/facts.ts';
 import { honest, honestAll } from './words.ts';
-
-const facts: Facts = {
-  ...{
-    id: 'V1-900',
-    failed: false,
-    failedIds: [],
-    pausedByFactory: false,
-    steps: 1,
-    files: ['a.ts', 'b.ts'],
-    lines: 9,
-  },
-  changed: [],
-  checks: [
-    { name: 'types', passed: true },
-    { name: '<b>lint</b>', passed: false },
-  ],
-  questionIds: ['V1-901'],
-};
+import { facts } from './words-rig.ts';
 
 test('the plan card counts the real steps and files, and names no price', () => {
   const said = honest('<p>6 steps, 3 files, about $4.10, low risk. Agents are stopped</p>', facts);

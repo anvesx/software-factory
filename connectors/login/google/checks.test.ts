@@ -1,15 +1,8 @@
 /** Google login: refusals for audience, issuer, expiry, email, signature, key. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { SignInTry } from '#contracts/ports/accounts/login.ts';
-import { LoginRefused } from '#contracts/ports/accounts/login.ts';
-import { fakeGoogle, idToken, NOW, SECRET, strangerKey } from './fake-google.ts';
-
-const A: SignInTry = { state: 's', nonce: 'n', verifier: 'v' };
-const CB = new URL('http://localhost/callback?code=test-code&state=s');
-/** Every token here is good but for one thing, so the reason must name that thing. */
-const refused = (why: string) => (e: unknown) =>
-  e instanceof LoginRefused && e.message.includes(why) && !e.message.includes(SECRET);
+import { CALLBACK as CB, fakeGoogle, idToken, NOW, strangerKey } from './fake-google.ts';
+import { A, refused } from './refusal-rig.ts';
 
 test('a wrong audience is refused', async () => {
   const { login } = fakeGoogle(idToken({ aud: 'other-client', nonce: 'n' }));

@@ -1,0 +1,13 @@
+{
+  "entry": [
+    "services/*/main.ts",
+    "tools/*.ts",
+    "apps/console/wire/start.ts",
+    "apps/console/wire/plan-page/start.ts",
+    "connectors/builder/adk/worker.ts",
+    "**/*.test.ts",
+    "config/*.js"
+  ],
+  "project": ["{apps,connectors,contracts,evals,features,packages,services,steps,tools}/**/*.ts"],
+  "ignoreBinaries": ["terraform"]
+}
