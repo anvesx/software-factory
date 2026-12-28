@@ -1,0 +1,75 @@
+/* Design app styles, part 12: ported from the Company OS design. */
+.art .preview iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  background: #fff;
+}
+.art .preview .shade {
+  position: absolute;
+  inset: 0;
+}
+.art .foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px 10px 12px;
+  cursor: pointer;
+}
+.art .foot .t {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+}
+.art .foot .s {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.art-quick {
+  padding: 14px 14px 10px;
+  background: #fff;
+  color: #1d1c1a;
+}
+.art-quick .ey {
+  font-size: 9px;
+  color: #8a8781;
+}
+.art-quick .h {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.2;
+  margin: 2px 0 10px;
+  color: #1d1c1a;
+}
+.art-quick .tiles {
+  display: flex;
+  gap: 6px;
+}
+.art-quick .tiles div {
+  flex: 1;
+  background: #f1f0ec;
+  border-radius: 7px;
+  padding: 5px 7px;
+}
+.art-quick .tiles small {
+  display: block;
+  font-size: 7.5px;
+  color: #77756f;
+}
+.art-quick .tiles b {
+  font-size: 11px;
+  color: #1d1c1a;
+}
+.em {
+  padding: 12px 14px;
+}
+.em .hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+  padding-bottom: 8px;
+}

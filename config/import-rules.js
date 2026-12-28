@@ -2,8 +2,7 @@
 
 const BUILT_ON_TOP = 'connectors|steps|features|services|apps|evals|infra|tools';
 /** Tests and the rigs that only tests load may use development tools. */
-const TEST_FILE = '([.]test[.]ts$|test-rig/|stand-ins/|browser/|rig[.]ts$|fixtures[.]ts$)';
-const CONSOLE = { path: '^apps/console/', pathNot: '[.]test[.]ts$' };
+const TEST_FILE = '([.]test[.]ts$|test-rig/|stand-ins/|rig[.]ts$|fixtures[.]ts$)';
 const NOT_TYPES = { dependencyTypesNot: ['type-only'] };
 
 export const forbidden = [
@@ -41,16 +40,6 @@ export const forbidden = [
     'A service hands a feature its connectors.',
   ),
   rule(
-    'console-loads-only-itself',
-    'The web server sends only apps/console, so a browser cannot load anything else.',
-    CONSOLE,
-    { pathNot: '^apps/console/', ...NOT_TYPES },
-  ),
-  rule('console-uses-relative-paths', 'A browser cannot resolve a # alias.', CONSOLE, {
-    dependencyTypes: ['aliased'],
-    ...NOT_TYPES,
-  }),
-  rule(
     'imports-resolve',
     'An import that points nowhere fails only when that line runs.',
     {},
@@ -61,7 +50,10 @@ export const forbidden = [
   rule(
     'no-dev-tools-in-production',
     'Production installs leave out devDependencies, so code that needs one would crash there.',
-    { path: '^(connectors|contracts|features|packages|services|steps)/', pathNot: TEST_FILE },
+    {
+      path: '^(apps/server|connectors|contracts|features|packages|services|steps)/',
+      pathNot: TEST_FILE,
+    },
     { dependencyTypes: ['npm-dev'], ...NOT_TYPES },
   ),
 ];

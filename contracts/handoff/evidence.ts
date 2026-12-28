@@ -40,9 +40,10 @@ export type EvidenceMap = {
     quote: string;
     text: string;
     planHash: string;
+    batchId?: string;
   };
   /** `author` is null when the agent speaks. */
-  'plan-chat': { author: string | null; text: string; planHash: string };
+  'plan-chat': { author: string | null; text: string; planHash: string; batchId?: string };
   patch: Patch;
   'verify-result': SignedRecord<VerifyResult>;
   checks: CheckResult[];
@@ -72,8 +73,4 @@ export type EvidenceMap = {
 
 export type EvidenceKind = keyof EvidenceMap;
 
-export interface EvidenceLog {
-  add<K extends EvidenceKind>(kind: K, body: EvidenceMap[K]): Promise<void>;
-  all<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K][]>;
-  latest<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K] | null>;
-}
+export type { EvidenceLog, NewRecord } from './evidence-log.ts';

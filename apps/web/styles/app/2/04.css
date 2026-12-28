@@ -1,0 +1,74 @@
+/* Design app styles, part 14: ported from the Company OS design. */
+.suggestions button {
+  flex: none;
+  max-width: 86%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  padding: 7px 12px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+.suggestions button:hover {
+  background: var(--surface-2);
+}
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  background: var(--composer-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--composer-radius);
+  padding: 5px 5px 5px 6px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-1);
+}
+.composer:focus-within {
+  border-color: var(--line-strong);
+}
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  padding: 7px 4px;
+  max-height: 160px;
+  line-height: 1.4;
+  font-size: var(--fs-base);
+}
+.composer textarea::placeholder {
+  color: var(--ink-3);
+}
+.composer textarea:focus-visible,
+.composer input:focus-visible {
+  box-shadow: none;
+}
+.composer .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+.send-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition:
+    transform var(--dur-1),
+    background var(--dur-1);
+}
+.send-btn:active {
+  transform: scale(0.92);
+}
+.send-btn .icon {
+  stroke-width: 2.2;
+}

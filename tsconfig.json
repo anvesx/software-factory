@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "exclude": ["node_modules", ".factory"]
+  "exclude": ["node_modules", ".factory", "apps/web"]
 }

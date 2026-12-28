@@ -1,0 +1,63 @@
+/* Design os styles, part 27: ported from the Company OS design. */
+.pending header {
+  padding: 8px 12px 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.pending ul {
+  max-height: 30vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.pending li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px 6px 8px;
+  font-size: var(--fs-sm);
+}
+.pending li + li {
+  border-top: 1px solid var(--line);
+}
+.pending li > .grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.pending q {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg .bubble {
+  white-space: pre-line;
+}
+/* not enough room beside the chat: the pane lies over it */
+@media (max-width: 1100px) {
+  .rpane,
+  .rpane.plan {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 40;
+    box-shadow: var(--shadow-lg);
+  }
+  .rpane.plan {
+    width: min(560px, 100%);
+  }
+}
+@media (max-width: 560px) {
+  .rpane.details,
+  .rpane.plan {
+    width: 100%;
+  }
+  .doc {
+    padding: 24px 16px 40px;
+  }
+  .outline nav {
+    right: -40px;
+  }
+}

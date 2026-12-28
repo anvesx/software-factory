@@ -30,20 +30,27 @@ You need macOS, Node 26, pnpm, git, uv, Postgres and the Google Cloud command li
    gcloud auth login
    ```
 
-5. Start the factory. It prints its address, and it names any setting that is missing.
+5. Set `PUBLIC_ORIGIN=http://localhost:4310` in `.factory/factory.env`. That is the address of the web app, which is the one people open.
+6. Start the backend. It names any setting that is missing.
 
    ```bash
    pnpm factory up
    ```
 
-6. Make yourself the first admin. Use the email of your Google account.
+7. In a second terminal, start the web app (`apps/web`, Next.js with Material UI; the backend is its own app, `apps/server`, started with `pnpm backend`). It passes `/api` and `/auth` on to the backend at `http://localhost:4312`; set `BACKEND_URL` if yours is elsewhere.
+
+   ```bash
+   pnpm --dir apps/web install
+   pnpm --dir apps/web dev
+   ```
+
+8. Make yourself the first admin. Use the email of your Google account.
 
    ```bash
    psql factory -c "insert into users (email, role) values ('you@example.com', 'admin');"
    ```
-
-7. Open `http://localhost:4310` and continue with Google.
-8. [Invite people and connect Pulse and GitHub](docs/people.md). Then assign a card to yourself in Pulse, and its run starts.
+9. Open `http://localhost:4310` and continue with Google.
+10. [Invite people and connect Pulse and GitHub](docs/people.md). Then assign a card to yourself in Pulse, and its run starts.
 
 ## What happens to a ticket
 

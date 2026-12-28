@@ -1,0 +1,75 @@
+/* Design app styles, part 29: ported from the Company OS design. */
+/* ───────── toasts ───────── */
+.toasts {
+  position: fixed;
+  z-index: 200;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 20px));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--elev) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  box-shadow: var(--shadow-md);
+  animation: drop var(--dur-3) var(--ease);
+  cursor: pointer;
+}
+.toast .ti {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.toast b {
+  display: block;
+  font-size: var(--fs-sm);
+}
+.toast p {
+  margin: 1px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.toast .now {
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+  margin-inline-start: auto;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+/* ───────── auth / onboarding ───────── */
+.auth {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, var(--accent-soft), transparent 60%), var(--bg);
+}
+.auth-card {
+  width: min(420px, 100%);
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-md);
+  padding: 28px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

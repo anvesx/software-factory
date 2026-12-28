@@ -1,0 +1,38 @@
+/* Design tokens styles, part 4: ported from the Company OS design. */
+[data-theme="classic-dark"] {
+  color-scheme: dark;
+  --bg: #171615;
+  --bg-sunken: #121110;
+  --surface: #1f1e1c;
+  --surface-2: #2a2926;
+  --surface-3: #34322f;
+  --elev: #232220;
+  --ink: #eeede9;
+  --ink-2: #b3b0a9;
+  --ink-3: #8e8b85;
+  --ink-4: #6b6964;
+  --line: #2f2e2b;
+  --line-strong: #44423e;
+  --accent: var(--coral-400);
+  --accent-ink: #1a0f0c;
+  --accent-soft: #3a2520;
+  --primary: #f2f1ed;
+  --primary-ink: #141413;
+  --primary-hover: #ffffff;
+  --bubble-ai: #2a2926;
+  --bubble-ai-ink: #eeede9;
+  --bubble-me: #5b3227;
+  --bubble-me-ink: #fbe6e0;
+  --info: var(--blue-400);
+  --info-soft: #1f2c47;
+  --success: var(--green-400);
+  --success-soft: #183424;
+  --warn: var(--amber-400);
+  --warn-soft: #3b2a12;
+  --danger: #f06a6a;
+  --danger-soft: #3d1c1c;
+  --orb-blob: var(--coral-400);
+  --orb-ink: #f2f1ed;
+  --orb-bg: #1d1c1a;
+  --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}

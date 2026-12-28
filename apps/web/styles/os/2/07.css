@@ -1,0 +1,74 @@
+/* Design os styles, part 17: ported from the Company OS design. */
+.chip.on {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.detail .back {
+  align-self: flex-start;
+}
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.detail-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail-head p {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.tabs {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  padding: 0 0 8px;
+  color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tabs button.on {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 28px;
+}
+.detail-body > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--elev);
+  font-size: var(--fs-sm);
+}
+.box h3 {
+  font-size: var(--fs-md);
+}
+.skill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+}

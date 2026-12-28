@@ -1,0 +1,77 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: ported from the design; order is the look */
+/* Design app styles, part 4: ported from the Company OS design. */
+/* ───────── orb ───────── */
+.orb {
+  width: var(--orb-size);
+  height: var(--orb-size);
+  border-radius: 50%;
+  background: var(--orb-bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  display: grid;
+  place-items: center;
+  transition: transform var(--dur-2) var(--ease);
+}
+.orb:active {
+  transform: scale(0.95);
+}
+.orb svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.orb .blob {
+  fill: var(--orb-blob);
+  transform-origin: 32px 32px;
+  transition: transform var(--dur-3) var(--ease);
+}
+.orb .ink {
+  fill: none;
+  stroke: var(--orb-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: opacity var(--dur-2);
+}
+.orb .moon {
+  fill: var(--orb-ink);
+}
+.orb .ring {
+  transform-origin: 32px 32px;
+  transform: rotate(-14deg);
+  transition: opacity var(--dur-2);
+}
+.orb[data-state="idle"] .blob {
+  animation: breathe 4.8s var(--ease) infinite;
+}
+.orb[data-state="idle"] .ring {
+  animation: tilt 6s ease-in-out infinite;
+}
+.orb[data-state="thinking"] .ink {
+  stroke-dasharray: 40;
+  animation: draw 1.4s ease-in-out infinite alternate;
+}
+.orb[data-state="thinking"] .blob {
+  animation: breathe 1.6s var(--ease) infinite;
+}
+.orb[data-state="writing"] .ring {
+  opacity: 0.28;
+}
+.orb[data-state="writing"] .blob {
+  animation: wobble 0.9s ease-in-out infinite;
+}
+.orb[data-state="working"] .blob {
+  animation: breathe 1.2s var(--ease) infinite;
+}
+.orb[data-state="waiting"] .blob {
+  animation: needs 2.2s ease-in-out infinite;
+}
+.orb[data-state="listening"] .ring {
+  opacity: 0;
+}
+.orb[data-state="listening"] .blob {
+  transform: scale(calc(0.9 + var(--level, 0) * 0.6));
+  transition: transform 80ms;
+}
+.orb[data-motion="off"] * {
+  animation: none !important;
+}

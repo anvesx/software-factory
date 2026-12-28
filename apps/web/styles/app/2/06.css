@@ -1,0 +1,78 @@
+/* Design app styles, part 16: ported from the Company OS design. */
+.tabbar {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  margin: 10px auto 0;
+  width: fit-content;
+  border-radius: 26px;
+  background: var(--tabbar-bg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.tabbar button {
+  width: 78px;
+  height: 46px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  position: relative;
+  transition:
+    background var(--dur-1),
+    color var(--dur-1);
+}
+.tabbar button .icon {
+  width: 19px;
+  height: 19px;
+}
+.tabbar button.on {
+  background: var(--tab-active-bg);
+  color: var(--ink);
+}
+.tabbar .count {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 16px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--amber-500);
+  color: #fff;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: var(--fw-semibold);
+}
+.m-page {
+  flex: 1;
+  min-height: 0;
+  padding: calc(env(safe-area-inset-top) + 96px) var(--sp-4) var(--sp-4);
+}
+.page-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--fs-2xl);
+  margin: 0 0 var(--sp-3);
+  letter-spacing: -0.015em;
+}
+/* ───────── desktop shell ───────── */
+.d-app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) auto;
+  height: 100%;
+  background: var(--bg);
+}
+.d-side {
+  background: var(--sidebar-bg);
+  border-inline-end: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}

@@ -1,0 +1,74 @@
+/* Design app styles, part 28: ported from the Company OS design. */
+.theme-sw.on {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.theme-sw .pv {
+  height: 78px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.theme-sw .pv i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+}
+.theme-sw .nm {
+  padding: 7px 10px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  border-top: 1px solid var(--line);
+  background: var(--elev);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kbd {
+  font: 11px var(--font-mono);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 5px;
+  color: var(--ink-2);
+}
+.codebox {
+  position: relative;
+  font: 12px / 1.5 var(--font-mono);
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 40px 10px 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--ink);
+}
+.codebox .icon-btn {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.pill .d {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+.pill .d.on {
+  background: var(--success);
+}
+.danger-zone .item b {
+  color: var(--danger);
+}

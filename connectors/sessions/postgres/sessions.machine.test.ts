@@ -52,6 +52,18 @@ test('find returns null after 12 hours', async () => {
   assert.equal(await sessions.find(secret), null);
 });
 
+test('the next sign-in deletes sessions that ran out, and live ones stay', async () => {
+  const stored = async () => (await pool.query(`select secret_hash from sessions`)).rows;
+  await sessions.endAll(userId);
+  await sessions.start(userId);
+  for (let i = 0; i < 43200; i++) database.now();
+  const live = await sessions.start(userId);
+  assert.equal((await stored()).length, 1);
+  await sessions.start(userId);
+  assert.equal((await stored()).length, 2);
+  assert.equal((await sessions.find(live))?.id, userId);
+});
+
 test('find returns null after the user is turned off', async () => {
   const secret = await sessions.start(userId);
   await pool.query(`update users set active = false where id = $1`, [userId]);

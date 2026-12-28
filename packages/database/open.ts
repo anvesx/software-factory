@@ -1,9 +1,9 @@
 /** Opens the factory's database and brings its tables up to date. Every Postgres connector shares this pool. */
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import pg from 'pg';
+import type { Migration } from './migration-files.ts';
+import { migrationFiles } from './migration-files.ts';
 import { transaction } from './transaction.ts';
-
-const MIGRATIONS = new URL('./migrations/', import.meta.url);
 
 /** The caller ends the pool. */
 export async function openPool(connectionString: string): Promise<pg.Pool> {
@@ -26,12 +26,8 @@ async function migrate(pool: pg.Pool): Promise<void> {
     await waitForOtherPrograms(client);
     await limitWaiting(client);
     const applied = await appliedMigrations(client);
-    for (const file of files.filter((name) => !applied.has(name))) await apply(client, file);
+    for (const file of files.filter(({ name }) => !applied.has(name))) await apply(client, file);
   });
-}
-
-async function migrationFiles(): Promise<string[]> {
-  return (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).sort();
 }
 
 /** Two programs that start at once would otherwise collide. */
@@ -53,7 +49,7 @@ async function appliedMigrations(client: pg.PoolClient): Promise<Set<string>> {
   return new Set(rows.map((row) => row.name));
 }
 
-async function apply(client: pg.PoolClient, file: string): Promise<void> {
-  await client.query(await readFile(new URL(file, MIGRATIONS), 'utf8'));
-  await client.query('insert into migrations (name) values ($1)', [file]);
+async function apply(client: pg.PoolClient, { name, url }: Migration): Promise<void> {
+  await client.query(await readFile(url, 'utf8'));
+  await client.query('insert into migrations (name) values ($1)', [name]);
 }

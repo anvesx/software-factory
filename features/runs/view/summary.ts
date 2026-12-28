@@ -1,9 +1,10 @@
 /** One run as the console lists it, with the events it was read from. */
-import type { RunStatus, RunSummary } from '#contracts/api/console.ts';
+import type { RunSummary } from '#contracts/api/console.ts';
 import type { RunEvent } from '#contracts/events/run-event.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
+import { runStatus } from '#packages/run-status/index.ts';
 import { withStages } from './timeline.ts';
 
 /** `Run` has no requester, so starting a run saves one event under the person's name. */
@@ -24,7 +25,7 @@ export async function summarize(store: RunStore, tickets: TicketSource | null, r
     requester: requesterIn(events) ?? ticket?.requester ?? 'unknown',
     state: run.state,
     stage: moments.at(-1)?.stage ?? 'intake',
-    status: statusOf(run),
+    status: runStatus(run),
     waitingFor: run.waitingFor,
     attempt: run.attempt,
     version: run.version,
@@ -35,11 +36,4 @@ export async function summarize(store: RunStore, tickets: TicketSource | null, r
 
 function requesterIn(events: RunEvent[]): string | undefined {
   return events.find((e) => (e.note === STARTED || e.note === ASSIGNED) && e.from === e.to)?.actor;
-}
-
-function statusOf({ state, waitingFor }: Run): RunStatus {
-  if (waitingFor === 'answer' || waitingFor?.endsWith('-approval')) return 'waiting';
-  if (state === 'paused' || state === 'failed') return state;
-  if (state === 'cancelled') return 'stopped';
-  return state === 'closed' ? 'done' : 'working';
 }

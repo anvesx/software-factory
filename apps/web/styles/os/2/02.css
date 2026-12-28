@@ -1,0 +1,78 @@
+/* Design os styles, part 12: ported from the Company OS design. */
+.card-row .linkish {
+  display: block;
+  min-width: 0;
+  color: var(--ink);
+}
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 170px;
+  flex: none;
+}
+.progress {
+  display: block;
+  flex: none;
+  width: 90px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--elev);
+}
+.tile b {
+  display: block;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-medium);
+}
+.tile span {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+.request {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.request small {
+  color: var(--ink-3);
+}
+.request-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.request-actions input {
+  flex: 1;
+  min-width: 180px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.table-x {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--elev);
+}

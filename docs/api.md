@@ -1,10 +1,10 @@
-# The console's API
+# The web app's API
 
 Each route is an `ApiRoute` (`contracts/api/http.ts`). The web server checks sign-in and `needs` first.
 
 | Method and path | Needs | Answer | Written in |
 |---|---|---|---|
-| `GET /api/session` | nobody signed in is fine | `{ me, allowed, signInAs }` | `services/api` |
+| `GET /api/session` | nobody signed in is fine | `{ me, allowed, signInAs }` | `apps/server/api` |
 | `GET /api/tickets` | view | `Ticket[]` | `features/runs` |
 | `GET /api/runs` | view | `RunSummary[]` | `features/runs` |
 | `GET /api/runs/:id` | view | `RunDetail` | `features/runs` |
@@ -20,15 +20,8 @@ Every POST body is `{ "value"?: string, "text"?: string }`. `value` is a ticket 
 `text` is what the person typed. A refusal is `{ "error": "one plain sentence" }` with 400, 401, 403, 404 or 409.
 `StaleRun`, `RunExists` and `IllegalMove` become 409: someone else acted first.
 
-## How the console uses these calls
+## How the web app uses these calls
 
-The screens in `apps/console/design` are the designer's own files. The files in `apps/console/wire` connect them
-to this API. Nothing else in that folder talks to the server.
-
-| File in `apps/console/wire` | Job |
-|---|---|
-| `start.ts` | Reads the session, then starts the screens, then asks for news every 2 seconds |
-| `refresh.ts`, `runs.ts` | Turn tickets and runs from the server into the shape the screens draw |
-| `run-actions.ts`, `other-actions.ts` | Send one call for each button. Success is shown only after the server says so |
-| `refusal.ts` | Shows the server's own sentence when it says no |
-| `rules-*.ts`, `words.ts` | Say "no data" where version 1 has none |
+`apps/web` is a separate Next.js app. It rewrites `/api/*` and `/auth/*` to the backend, so the browser sees one
+origin. `apps/web/lib` holds the calls, and `apps/web/components` draws what they return. A refusal shows the
+server's own sentence.

@@ -1,0 +1,77 @@
+/* Design app styles, part 30: ported from the Company OS design. */
+.auth-card .orb {
+  --orb-size: 64px;
+  margin: 0 auto 4px;
+}
+.auth-card h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--fs-3xl);
+  text-align: center;
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.auth-card p.lead {
+  text-align: center;
+  color: var(--ink-2);
+  margin: 0 0 6px;
+  font-size: var(--fs-md);
+}
+.steps-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.steps-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.steps-dots i.on {
+  background: var(--ink);
+  width: 18px;
+  border-radius: 3px;
+}
+.choice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px;
+  text-align: start;
+  width: 100%;
+}
+.choice.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+}
+.choice b {
+  display: block;
+  font-size: var(--fs-md);
+}
+.choice small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.err {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+/* ───────── voice mode ───────── */
+.voice {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  animation: fade var(--dur-3);
+}

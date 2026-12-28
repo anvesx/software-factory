@@ -1,0 +1,74 @@
+/* Design os styles, part 11: ported from the Company OS design. */
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+/* ───────── pages ───────── */
+.page {
+  flex: 1;
+  min-height: 0;
+  padding: 28px 32px 48px;
+}
+.wrap {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.wrap.wide {
+  max-width: 1040px;
+}
+.wrap > h1,
+.detail h1 {
+  font-family: var(--font-head, var(--font-serif));
+  font-weight: 500;
+  font-size: var(--fs-2xl);
+}
+.wrap > .seg {
+  align-self: flex-start;
+  flex: none;
+}
+.page h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  margin-top: 10px;
+}
+.page h2 em {
+  font-style: normal;
+  color: var(--ink-3);
+  font-weight: var(--fw-regular);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--elev);
+}
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.card-row b,
+.card-row small {
+  display: block;
+}
+.card-row small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}

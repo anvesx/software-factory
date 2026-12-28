@@ -1,13 +1,25 @@
 {
-  "entry": [
-    "services/*/main.ts",
-    "tools/*.ts",
-    "apps/console/wire/start.ts",
-    "apps/console/wire/plan-page/start.ts",
-    "connectors/builder/adk/worker.ts",
-    "{apps,connectors,contracts,evals,features,packages,services,steps,tools}/**/*.test.ts",
-    "config/*.js"
-  ],
-  "project": ["{apps,connectors,contracts,evals,features,packages,services,steps,tools}/**/*.ts"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tools/*.ts",
+        "connectors/builder/adk/worker.ts",
+        "{apps,connectors,contracts,evals,features,packages,services,steps,tools}/**/*.test.ts",
+        "config/*.js"
+      ],
+      "project": [
+        "apps/server/**/*.ts",
+        "{connectors,contracts,evals,features,packages,services,steps,tools}/**/*.ts"
+      ]
+    },
+    "apps/web": {
+      "entry": ["app/**/{page,layout}.tsx", "next.config.ts", "**/*.test.ts"],
+      "project": ["**/*.{ts,tsx}", "!next-env.d.ts"],
+      "paths": {
+        "@/*": ["./*"],
+        "#contracts/*": ["../../contracts/*"]
+      }
+    }
+  },
   "ignoreBinaries": ["terraform"]
 }

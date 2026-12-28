@@ -1,0 +1,73 @@
+/* Design app styles, part 6: ported from the Company OS design. */
+.st.needs_you .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber-500);
+}
+.st.in_progress svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--info);
+  stroke-width: 2.4;
+  fill: none;
+  animation: orbit 2.4s linear infinite;
+}
+.st.active svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--info);
+  stroke-width: 2.4;
+  fill: none;
+}
+.st .emoji {
+  font-size: 10px;
+}
+/* ───────── feed ───────── */
+.feed {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--sp-4);
+}
+.feed-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bubble-gap);
+  padding-bottom: var(--sp-3);
+}
+.topic-tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: calc(var(--group-gap) - 2px) 0 2px 22px;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  cursor: pointer;
+  width: fit-content;
+}
+.topic-tag::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -14px;
+  top: 8px;
+  width: 10px;
+  height: 14px;
+  border-inline-start: 1.5px solid var(--line-strong);
+  border-top: 1.5px solid var(--line-strong);
+  border-start-start-radius: 9px;
+}
+.topic-tag:hover {
+  color: var(--ink-2);
+}
+.feed-sep {
+  height: calc(var(--group-gap) - var(--bubble-gap));
+}
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bubble-gap);
+}
+.msg.me {
+  align-items: flex-end;
+}

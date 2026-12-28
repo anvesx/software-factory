@@ -5,7 +5,14 @@ import path from 'node:path';
 import type { SourceFile } from './gates/types.ts';
 
 const GENERATED = new Set(['pnpm-lock.yaml']);
-const SKIPPED = new Set(['node_modules', '.git', '.factory', '.DS_Store']);
+const SKIPPED = new Set([
+  'node_modules',
+  '.git',
+  '.factory',
+  '.DS_Store',
+  '.next',
+  'next-env.d.ts',
+]);
 
 /** Walks the folder, not git's index: a run's room has no git data beside its files. */
 export function sourceFiles(): SourceFile[] {

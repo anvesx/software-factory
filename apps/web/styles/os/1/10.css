@@ -1,0 +1,76 @@
+/* Design os styles, part 10: ported from the Company OS design. */
+.output {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+.output h4 {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  font-weight: var(--fw-medium);
+  margin-bottom: 2px;
+}
+.line {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: start;
+  padding: 3px 0;
+}
+.line .k {
+  display: grid;
+  place-items: center;
+  height: 1.42em;
+  color: var(--ink-3);
+}
+.line .kw {
+  color: var(--ink-3);
+}
+.line time {
+  color: var(--ink-4);
+  font: var(--fs-2xs) / 1.9 var(--font-mono);
+}
+.line.think p {
+  color: var(--ink-2);
+  font-style: italic;
+}
+.line.pass .k {
+  color: var(--success);
+}
+.line.fail .k,
+.line.fail p {
+  color: var(--danger);
+}
+.line.pending p {
+  color: var(--ink-3);
+}
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--info);
+  animation: blink 1s ease-in-out infinite;
+}
+.gate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  font-size: var(--fs-sm);
+}
+.chat .composer {
+  align-items: center;
+  gap: 8px;
+}
+.composer textarea {
+  height: 34px;
+  line-height: 22px;
+  padding: 6px 4px;
+}

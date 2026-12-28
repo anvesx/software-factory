@@ -1,0 +1,72 @@
+/* Design app styles, part 11: ported from the Company OS design. */
+.ap .expires {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.ap .line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 8px;
+  font-size: var(--fs-md);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ap .detail-code {
+  font: 12px / 1.45 var(--font-mono);
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 8px;
+  white-space: pre-wrap;
+  max-height: 160px;
+  overflow: auto;
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.ap .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.badge.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.badge.no {
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.badge.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.badge.bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.art .preview {
+  height: 150px;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}

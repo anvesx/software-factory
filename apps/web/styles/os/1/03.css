@@ -1,0 +1,63 @@
+/* Design os styles, part 3: ported from the Company OS design. */
+.checks b,
+.checks small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.checks small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.checks li.ok .icon {
+  color: var(--success);
+}
+.checks li.no .icon {
+  color: var(--danger);
+}
+/* ───────── shell and sidebar ───────── */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  height: 100dvh;
+}
+.shell > .menu,
+.scrim {
+  display: none;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sidebar-bg);
+  border-inline-end: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 10px 0 18px;
+  flex: none;
+}
+.brand b {
+  flex: 1;
+  font-family: var(--font-head, var(--font-serif));
+  font-weight: 500;
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+.bell {
+  position: relative;
+}

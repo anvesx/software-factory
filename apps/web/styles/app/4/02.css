@@ -1,0 +1,39 @@
+/* Design app styles, part 32: ported from the Company OS design. */
+.legal-doc h3 {
+  font-size: var(--fs-md);
+  margin: 1.2em 0 0.3em;
+}
+.legal-doc pre {
+  white-space: pre-wrap;
+  font: 12px / 1.5 var(--font-mono);
+  background: var(--bg-sunken);
+  padding: 12px;
+  border-radius: var(--r-md);
+  overflow-x: auto;
+}
+.legal-doc table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--fs-sm);
+}
+.legal-doc th,
+.legal-doc td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: start;
+  vertical-align: top;
+}
+.legal-doc .table-wrap {
+  overflow-x: auto;
+}
+.legal-note {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  text-align: center;
+  line-height: 1.5;
+}
+.legal-note a {
+  color: var(--ink-2);
+  cursor: pointer;
+  text-decoration: underline;
+}

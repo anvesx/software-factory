@@ -18,7 +18,7 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 2. [The step contract](../contracts/handoff/step.ts): what a step gets and what it may answer.
 3. [The step runner](../services/step-runner/step-runner.ts): the loop that runs one step and moves the run.
 4. [The fifteen steps](../steps), in number order. Each has one main file.
-5. [The web server](../services/api/server.ts), then [the features](../features): what a person can do.
+5. [The web server](../apps/server/api/server.ts), then [the features](../features): what a person can do.
 6. [The console](../apps/console/wire/start.ts): how the designer's screens get real data. The files in `apps/console/design` are the designer's own, so read them only for the design.
 
 ## From rule to code to test
@@ -38,8 +38,8 @@ The factory takes a ticket, plans it, writes tests, builds the change and opens 
 | No screen claims what the factory does not know | [wording rules](../apps/console/wire/words/words.ts) | [claims in a browser](../services/local/browser/people/claims.machine.test.ts) |
 | A lost or silent server gives a message, not a blank page | [session](../apps/console/wire/sign-in/session.ts) | [offline in a browser](../services/local/browser/runs/offline.machine.test.ts) |
 | Words typed in the bar are never lost | [answer](../apps/console/wire/panels/other-actions.ts) | [answer in a browser](../services/local/browser/runs/answer.machine.test.ts) |
-| Only a Google account that an admin let in gets a session | [login](../connectors/login/google), [sign-in](../services/api/sign-in/sign-in.ts) | [sign-in test](../services/api/sign-in/sign-in.machine.test.ts), [roles](../services/api/routing/live-roles.machine.test.ts) |
-| An assigned card starts one run, for the right person | [watcher](../services/watcher/watcher.ts), [starter](../services/local/watching/start-assigned.ts) | [the whole path](../services/local/joined/joined.machine.test.ts) |
+| Only a Google account that an admin let in gets a session | [login](../connectors/login/google), [sign-in](../apps/server/api/sign-in/sign-in.ts) | [sign-in test](../apps/server/api/sign-in/sign-in.machine.test.ts), [roles](../apps/server/api/routing/live-roles.machine.test.ts) |
+| An assigned card starts one run, for the right person | [watcher](../services/watcher/watcher.ts), [starter](../apps/server/watching/start-assigned.ts) | [the whole path](../apps/server/joined/joined.machine.test.ts) |
 | No agent holds a key | [model door](../services/model-door/model-door.ts) | [agents in the lock](../services/agents-check) |
 | Gemini cannot cost more than the daily limit | [the limit](../services/model-door/cap/capped-forward.ts), [the record](../connectors/spending/postgres) | [at the door](../services/model-door/cap/cap.machine.test.ts), [failed calls](../services/model-door/cap/cap-failures.machine.test.ts), [real agents](../services/agents-check/cap.machine.test.ts) |
 | Main moves only with an approval for this change | [merge](../steps/14-merge/merge.ts) | [merge test](../steps/14-merge/merge.test.ts), [moved main](../steps/14-merge/moved-main.test.ts) |

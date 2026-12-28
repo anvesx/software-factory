@@ -1,0 +1,77 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: ported from the design; order is the look */
+/* Design os styles, part 6: ported from the Company OS design. */
+.folder-name:hover,
+.thread:hover,
+.thread.on {
+  background: var(--surface-2);
+}
+.folder-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-name em {
+  margin-inline-start: auto;
+  font-style: normal;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.thread {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 34px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-align: start;
+}
+.thread.on {
+  color: var(--ink);
+}
+.thread span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+.dot.s-working {
+  background: var(--info);
+  animation: blink 1.4s ease-in-out infinite;
+}
+.dot.s-waiting {
+  background: var(--warn);
+}
+.dot.s-watch {
+  background: var(--success);
+}
+.dot.s-stopped {
+  background: var(--danger);
+}
+.dot.s-paused {
+  background: var(--ink-3);
+}
+.dot.s-chat {
+  background: transparent;
+  border: 1.5px solid var(--ink-4);
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}

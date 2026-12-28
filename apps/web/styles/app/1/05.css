@@ -1,0 +1,78 @@
+/* Design app styles, part 5: ported from the Company OS design. */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.06, 0.95) rotate(8deg);
+  }
+}
+@keyframes tilt {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes needs {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.1);
+  }
+  30% {
+    transform: scale(0.97);
+  }
+}
+/* ───────── status icon (topic / chip) ───────── */
+.st {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1;
+}
+.st.done {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+}
+.st.done svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+}
+.st.needs_you {
+  background: var(--warn-soft);
+  color: var(--warn);
+}

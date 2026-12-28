@@ -1,0 +1,75 @@
+/* Design os styles, part 14: ported from the Company OS design. */
+.role ul {
+  list-style: disc;
+  padding-inline-start: 18px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.set-row small {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+/* ───────── settings ───────── */
+.settings {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.settings > .page {
+  overflow-y: auto;
+}
+.set-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 8px;
+  border-inline-end: 1px solid var(--line);
+}
+.set-menu h2 {
+  padding: 4px 10px 12px;
+  font-family: var(--font-head, var(--font-serif));
+  font-weight: 500;
+  font-size: var(--fs-xl);
+}
+.set-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-md);
+  text-align: start;
+  flex: none;
+}
+.set-menu button:hover,
+.set-menu button.on {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.set-menu .logout {
+  margin-top: auto;
+  color: var(--danger);
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  text-align: start;
+}

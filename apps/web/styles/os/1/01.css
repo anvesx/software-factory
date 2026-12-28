@@ -1,0 +1,71 @@
+/* Design os styles, part 1: ported from the Company OS design. */
+/* Company OS layout on top of Covo's tokens.css and app.css.
+   Alignment rule: any row that holds an icon and text is a flex row with centred items. */
+.icon {
+  display: block;
+}
+code {
+  font: 0.88em var(--font-mono);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 0.08em 0.35em;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.empty,
+.hint {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+.linkish {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  text-align: start;
+}
+.linkish:hover {
+  color: var(--ink);
+}
+.shell .icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+}
+.shell .icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.shell .icon-btn.sm {
+  width: 26px;
+  height: 26px;
+}
+.av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}

@@ -1,7 +1,7 @@
 /** What the plan page asks the server for: the plan's text, the comments on it and the chat about it. */
 
 /** `section` is the heading it stands under. `quote` is the marked text, or '' for the whole section. */
-export type PlanComment = {
+type PlanComment = {
   id: string;
   author: string;
   section: string;
@@ -12,7 +12,7 @@ export type PlanComment = {
 };
 
 /** `author` is null when the agent speaks. */
-export type PlanMessage = { author: string | null; text: string; current: boolean };
+type PlanMessage = { author: string | null; text: string; current: boolean };
 
 export type PlanTalk = {
   runId: string;

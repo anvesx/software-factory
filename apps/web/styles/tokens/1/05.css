@@ -1,0 +1,43 @@
+/* Design tokens styles, part 5: ported from the Company OS design. */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0f1422;
+  --bg-sunken: #0b0f1a;
+  --surface: #151b2c;
+  --surface-2: #1d2538;
+  --surface-3: #263049;
+  --elev: #182033;
+  --ink: #e8ecf6;
+  --ink-2: #a9b2c8;
+  --ink-3: #7f8aa5;
+  --ink-4: #5d6782;
+  --line: #222b40;
+  --line-strong: #344061;
+  --accent: #8ea8ff;
+  --accent-ink: #0e1322;
+  --accent-soft: #24305a;
+  --primary: #e8ecf6;
+  --primary-ink: #0f1422;
+  --primary-hover: #fff;
+  --bubble-ai: #1d2538;
+  --bubble-ai-ink: #e8ecf6;
+  --bubble-me: #34407a;
+  --bubble-me-ink: #eef1ff;
+  --info: #8ea8ff;
+  --info-soft: #232e55;
+  --success: #6fd39b;
+  --success-soft: #16352a;
+  --warn: #f4b661;
+  --warn-soft: #3a2d16;
+  --danger: #ff7b7b;
+  --danger-soft: #3d1d24;
+  --orb-blob: #8ea8ff;
+  --orb-ink: #e8ecf6;
+  --orb-bg: #131a2b;
+  --overlay: rgba(3, 6, 14, 0.6);
+  --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --focus: 0 0 0 3px rgba(142, 168, 255, 0.4);
+}

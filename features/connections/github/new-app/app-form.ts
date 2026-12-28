@@ -5,7 +5,7 @@ import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
 import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
 import { openState, sealState } from '../../state.ts';
-import { appManifest, newAppPage } from './manifest.ts';
+import { appManifest, GITHUB_PAGE, newAppPage } from './manifest.ts';
 
 type AppFormDeps = {
   store: ConnectionStore;
@@ -49,7 +49,7 @@ function createdRoute({ store, vault, github, now }: AppFormDeps): ApiRoute {
         );
       const app = await github.createApp(query.code);
       await store.saveGitHubApp(app);
-      return new Redirect('/');
+      return new Redirect(GITHUB_PAGE);
     },
   };
 }

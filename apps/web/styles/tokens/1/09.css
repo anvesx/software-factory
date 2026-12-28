@@ -1,0 +1,43 @@
+/* Design tokens styles, part 9: ported from the Company OS design. */
+[data-theme="lavender"] {
+  color-scheme: light;
+  --bg: #f6f4fa;
+  --bg-sunken: #eeeaf6;
+  --surface: #fbfafd;
+  --surface-2: #ece8f4;
+  --surface-3: #e0daee;
+  --elev: #ffffff;
+  --ink: #1f1a2b;
+  --ink-2: #5d5670;
+  --ink-3: #7f7892;
+  --ink-4: #a59fb5;
+  --line: #e7e2f0;
+  --line-strong: #d0c8e0;
+  --accent: #7a5cd6;
+  --accent-ink: #fff;
+  --accent-soft: #e6defa;
+  --primary: #1f1a2b;
+  --primary-ink: #fff;
+  --primary-hover: #332b45;
+  --bubble-ai: #ece8f4;
+  --bubble-ai-ink: #1f1a2b;
+  --bubble-me: #f5cfd6;
+  --bubble-me-ink: #2a1a20;
+  --info: #5b6fd8;
+  --info-soft: #dfe3f8;
+  --success: #2e8a5a;
+  --success-soft: #d7eee1;
+  --warn: #b0701f;
+  --warn-soft: #f5e4c8;
+  --danger: #c23e52;
+  --danger-soft: #f7d7dd;
+  --orb-blob: #d9707e;
+  --orb-ink: #1f1a2b;
+  --orb-bg: #f6f4fa;
+  --overlay: rgba(31, 26, 43, 0.28);
+  --shadow-xs: 0 1px 1px rgba(31, 26, 43, 0.04);
+  --shadow-sm: 0 1px 2px rgba(31, 26, 43, 0.07);
+  --shadow-md: 0 4px 16px rgba(31, 26, 43, 0.08);
+  --shadow-lg: 0 18px 50px rgba(31, 26, 43, 0.16);
+  --focus: 0 0 0 3px rgba(122, 92, 214, 0.3);
+}

@@ -6,13 +6,16 @@ import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import { listRuns, ticketsOf } from './list.ts';
 import type { StartDeps } from './start/start.ts';
 import { startRun } from './start/start.ts';
+import type { TraceParts } from './trace/wiring.ts';
+import { tracesOf } from './trace/wiring.ts';
 import { detail } from './view/detail.ts';
 import { summarize } from './view/summary.ts';
 
 type Deps = StartDeps & { diffOf: (patch: Patch) => Promise<string> };
 
-export function runRoutes(deps: Deps): ApiRoute[] {
-  return [ticketListRoute(deps), runListRoute(deps), runRoute(deps), startRoute(deps)];
+export function runRoutes(deps: Deps & Partial<TraceParts>): ApiRoute[] {
+  const routes = [ticketListRoute(deps), runListRoute(deps), runRoute(deps), startRoute(deps)];
+  return [...routes, ...tracesOf(deps)];
 }
 
 function ticketListRoute({ worldFor }: Deps): ApiRoute {

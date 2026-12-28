@@ -1,0 +1,47 @@
+/* Design tokens styles, part 3: ported from the Company OS design. */
+/* ───────────── 2. Semantic tokens per theme ───────────── */
+
+/* Classic — the default look */
+:root,
+[data-theme="classic"] {
+  color-scheme: light;
+  --bg: var(--n-50);
+  --bg-sunken: var(--n-100);
+  --surface: var(--n-25);
+  --surface-2: var(--n-150);
+  --surface-3: var(--n-200);
+  --elev: var(--n-0);
+  --ink: var(--n-900);
+  --ink-2: var(--n-600);
+  --ink-3: var(--n-500);
+  --ink-4: var(--n-400);
+  --line: #e8e7e3;
+  --line-strong: var(--n-300);
+  --accent: var(--coral-500);
+  --accent-ink: #fff;
+  --accent-soft: var(--coral-100);
+  --primary: var(--n-950);
+  --primary-ink: #fff;
+  --primary-hover: var(--n-800);
+  --bubble-ai: var(--n-150);
+  --bubble-ai-ink: var(--n-900);
+  --bubble-me: var(--coral-200);
+  --bubble-me-ink: var(--n-900);
+  --info: var(--blue-500);
+  --info-soft: var(--blue-100);
+  --success: var(--green-600);
+  --success-soft: var(--green-100);
+  --warn: var(--amber-600);
+  --warn-soft: var(--amber-100);
+  --danger: var(--red-600);
+  --danger-soft: var(--red-100);
+  --orb-blob: var(--coral-500);
+  --orb-ink: var(--n-950);
+  --orb-bg: var(--n-50);
+  --overlay: rgba(20, 20, 18, 0.28);
+  --shadow-xs: 0 1px 1px rgba(30, 28, 24, 0.04);
+  --shadow-sm: 0 1px 2px rgba(30, 28, 24, 0.06), 0 1px 1px rgba(30, 28, 24, 0.03);
+  --shadow-md: 0 4px 16px rgba(30, 28, 24, 0.08), 0 1px 3px rgba(30, 28, 24, 0.05);
+  --shadow-lg: 0 18px 50px rgba(30, 28, 24, 0.16), 0 4px 12px rgba(30, 28, 24, 0.06);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}

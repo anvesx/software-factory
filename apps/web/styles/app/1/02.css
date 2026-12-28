@@ -1,0 +1,78 @@
+/* Design app styles, part 2: ported from the Company OS design. */
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.sm {
+  width: 16px;
+  height: 16px;
+}
+.icon.lg {
+  width: 24px;
+  height: 24px;
+}
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+.scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+/* ───────── buttons ───────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+  transition:
+    background var(--dur-1),
+    transform var(--dur-1),
+    opacity var(--dur-1);
+  white-space: nowrap;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn.primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.btn.outline {
+  background: var(--card-bg);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+.btn.outline:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.btn.ghost {
+  color: var(--ink-2);
+  height: 34px;
+  padding: 0 10px;
+  font-weight: var(--fw-medium);
+}

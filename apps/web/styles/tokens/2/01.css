@@ -1,0 +1,43 @@
+/* Design tokens styles, part 11: ported from the Company OS design. */
+[data-theme="oled"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-sunken: #000000;
+  --surface: #0b0b0b;
+  --surface-2: #161616;
+  --surface-3: #222222;
+  --elev: #0e0e0e;
+  --ink: #f5f5f4;
+  --ink-2: #adadaa;
+  --ink-3: #85857f;
+  --ink-4: #5e5e5a;
+  --line: #1e1e1e;
+  --line-strong: #333333;
+  --accent: #ff8a70;
+  --accent-ink: #000;
+  --accent-soft: #3a1a12;
+  --primary: #f5f5f4;
+  --primary-ink: #000;
+  --primary-hover: #fff;
+  --bubble-ai: #161616;
+  --bubble-ai-ink: #f5f5f4;
+  --bubble-me: #4a2219;
+  --bubble-me-ink: #ffe8e1;
+  --info: #7fa7ff;
+  --info-soft: #14213d;
+  --success: #6edb9c;
+  --success-soft: #0f2c1c;
+  --warn: #ffbe5c;
+  --warn-soft: #33250d;
+  --danger: #ff6b6b;
+  --danger-soft: #3a1414;
+  --orb-blob: #ff8a70;
+  --orb-ink: #f5f5f4;
+  --orb-bg: #000;
+  --overlay: rgba(0, 0, 0, 0.7);
+  --shadow-xs: none;
+  --shadow-sm: 0 0 0 1px #1e1e1e;
+  --shadow-md: 0 0 0 1px #262626;
+  --shadow-lg: 0 0 0 1px #2c2c2c, 0 20px 60px rgba(0, 0, 0, 0.8);
+  --focus: 0 0 0 3px rgba(255, 138, 112, 0.4);
+}

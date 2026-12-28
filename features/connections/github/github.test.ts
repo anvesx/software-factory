@@ -4,7 +4,7 @@ import type { ConnectionsView } from '#contracts/api/connections.ts';
 import type { Redirect } from '#contracts/api/http.ts';
 import { BadRequest, NotAllowed } from '#contracts/api/http.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
-import { setup } from '../test-rig/fixtures.ts';
+import { setup, signInStart } from '../test-rig/fixtures.ts';
 import { APP, GRANT, link } from '../test-rig/test-services.ts';
 
 const CALLBACK = 'http://factory.test/api/connections/github/callback';
@@ -14,12 +14,11 @@ test('sign-in goes to GitHub and back, and keeps the grant for this person', asy
   const { call, calls, saved } = setup();
   await assert.rejects(call('GET /github/start'), NotConnected);
   saved.app = APP;
-  const there = new URL(((await call('GET /github/start')) as Redirect).url);
+  const { there, state } = await signInStart(call);
   assert.equal(there.searchParams.get('callback'), CALLBACK);
   assert.equal(there.searchParams.get('verifier'), 'verifier1');
-  const state = there.searchParams.get('state') ?? '';
   const back = (await call('GET /github/callback', { query: { code: 'c1', state } })) as Redirect;
-  assert.equal(back.url, '/');
+  assert.equal(back.url, '/settings/connectors/github');
   const answer = { code: 'c1', verifier: 'verifier1', callback: CALLBACK };
   const asked = [
     ['finishSignIn', answer],
@@ -34,8 +33,7 @@ test('sign-in goes to GitHub and back, and keeps the grant for this person', asy
 test('a person who said no at GitHub gets a refusal and no grant', async () => {
   const { call, calls, saved } = setup();
   saved.app = APP;
-  const there = new URL(((await call('GET /github/start')) as Redirect).url);
-  const state = there.searchParams.get('state') ?? '';
+  const { state } = await signInStart(call);
   const query = { error: 'access_denied', state };
   await assert.rejects(call('GET /github/callback', { query }), BadRequest);
   assert.deepEqual([calls, saved.grants.size], [[], 0]);

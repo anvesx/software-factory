@@ -6,6 +6,7 @@ import type { Run } from '#contracts/handoff/run.ts';
 import type { RunChange } from '#contracts/ports/work/run-store.ts';
 import { RunExists, StaleRun } from '#contracts/ports/work/run-store.ts';
 import { transaction } from '#packages/database/transaction.ts';
+import { notifyRunMove } from './notify/notify.ts';
 import type { RunRow } from './rows.ts';
 import { addEvent, RUN_COLUMNS, toRun } from './rows.ts';
 
@@ -70,6 +71,7 @@ export async function saveRun(options: {
     );
     if (!rows[0]) throw new StaleRun(run.id, run.version);
     const saved = toRun(rows[0]);
+    await notifyRunMove({ client, before: run, after: saved, actor });
     await addEvent({ client, run: saved, from: run.state, actor, note });
     return saved;
   });

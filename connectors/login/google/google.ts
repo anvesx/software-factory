@@ -33,6 +33,8 @@ function startUrl(settings: GoogleSettings, attempt: SignInTry, loginHint?: stri
     scope: 'openid email profile',
     state: attempt.state,
     nonce: attempt.nonce,
+    // Else Google reuses its one open account, and a refused person can never pick another.
+    prompt: 'select_account',
     code_challenge_method: 'S256',
     code_challenge: codeChallenge(attempt.verifier),
     ...(loginHint ? { login_hint: loginHint } : {}),

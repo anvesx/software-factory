@@ -1,0 +1,70 @@
+/* Design os styles, part 4: ported from the Company OS design. */
+.badge {
+  position: absolute;
+  top: 1px;
+  left: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--bg-sunken);
+}
+.popover {
+  position: absolute;
+  top: 42px;
+  left: -200px;
+  z-index: 40;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+}
+.popover header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.popover ul {
+  max-height: 320px;
+}
+.popover li button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  text-align: start;
+}
+.popover li button:hover {
+  background: var(--surface-2);
+}
+.popover li button.read {
+  opacity: 0.55;
+}
+.popover li b,
+.popover li small {
+  display: block;
+}
+.popover li b {
+  font-size: var(--fs-sm);
+}
+.popover li small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.popover > .hint {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}

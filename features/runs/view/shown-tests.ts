@@ -20,7 +20,11 @@ export async function shownTests(
 }
 
 /** Hidden tests are for approvers who neither asked for the work nor shaped it. */
-async function maySeeHidden(me: Me, requester: string, evidence: EvidenceLog): Promise<boolean> {
+export async function maySeeHidden(
+  me: Me,
+  requester: string,
+  evidence: EvidenceLog,
+): Promise<boolean> {
   if (ROLES.indexOf(me.role) < ROLES.indexOf('approver')) return false;
   if (samePerson(requester, me.email)) return false;
   return !(await shapedBy(evidence)).some((shaper) => samePerson(shaper.author, me.email));

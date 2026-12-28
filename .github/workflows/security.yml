@@ -1,9 +1,9 @@
 name: Security
 on:
   pull_request:
-    branches: [dev, main]
+    branches: [main]
   push:
-    branches: [dev, main]
+    branches: [main]
   schedule:
     # New holes are found in old libraries, so this also runs when nobody changes the code.
     - cron: '0 3 * * 1'
@@ -29,12 +29,7 @@ jobs:
           - name: Known holes in libraries
             run: docker run --rm -v "$PWD:/repo" ghcr.io/google/osv-scanner:v2.8.1 scan --lockfile /repo/pnpm-lock.yaml
           - name: Unsafe code
-            # The designer's screens build HTML from text by hand, and escape it. That one rule is off
-            # for them and on everywhere else.
-            run: |
-              rules="--config p/typescript --config p/owasp-top-ten --error --metrics off"
-              pipx run semgrep==1.174.0 scan $rules --exclude apps/console/design
-              pipx run semgrep==1.174.0 scan $rules --exclude-rule javascript.browser.security.raw-html-concat.raw-html-concat apps/console/design
+            run: pipx run semgrep==1.174.0 scan --config p/typescript --config p/owasp-top-ten --error --metrics off
           - name: Unsafe cloud set-up
             run: docker run --rm -v "$PWD:/repo" ghcr.io/aquasecurity/trivy:0.77.0 config --severity HIGH,CRITICAL --exit-code 1 /repo/infra
           - name: Unsafe workflows

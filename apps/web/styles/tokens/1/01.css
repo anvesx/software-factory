@@ -1,0 +1,78 @@
+/* Design tokens styles, part 1: ported from the Company OS design. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Covo design tokens — three layers:
+   1) primitives (raw values)  2) semantic (per theme)  3) component tokens
+   Themes are selected with <html data-theme="…">. Add your own by copying a block.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────── 1. Primitives ───────────── */
+:root {
+  /* warm neutrals */
+  --n-0: #ffffff;
+  --n-25: #fcfcfa;
+  --n-50: #f9f9f6;
+  --n-75: #f4f4f1;
+  --n-100: #f0efeb;
+  --n-150: #ecece9;
+  --n-200: #e3e2de;
+  --n-300: #d0cec8;
+  --n-400: #a9a69f;
+  --n-500: #85827b;
+  --n-600: #66635d;
+  --n-700: #4a4844;
+  --n-800: #2f2e2b;
+  --n-850: #262523;
+  --n-900: #1d1c1a;
+  --n-950: #141413;
+  --n-1000: #000000;
+  /* coral (orb + user bubble) */
+  --coral-50: #fdf2ef;
+  --coral-100: #fce1da;
+  --coral-200: #fac9be;
+  --coral-300: #f3a898;
+  --coral-400: #e2826d;
+  --coral-500: #cf6652;
+  --coral-600: #b4533f;
+  --coral-700: #8e3f30;
+  --coral-900: #4a2219;
+  --blue-50: #eef3fc;
+  --blue-100: #dbe3f5;
+  --blue-400: #6e95e6;
+  --blue-500: #3b6fd8;
+  --blue-600: #2f5bb5;
+  --blue-900: #1b2d52;
+  --green-50: #eaf6ee;
+  --green-100: #d7efdf;
+  --green-400: #5bbf83;
+  --green-500: #2e9b57;
+  --green-600: #237a44;
+  --green-900: #173623;
+  --amber-100: #fbe8cf;
+  --amber-400: #f0a54a;
+  --amber-500: #dd8a2c;
+  --amber-600: #b66d1a;
+  --amber-900: #4a2e0e;
+  --red-100: #fbdada;
+  --red-500: #d64545;
+  --red-600: #b33636;
+  --violet-100: #e9e3fa;
+  --violet-500: #7a5cd6;
+  --teal-500: #1e9a93;
+  --sage-500: #5e8c6a;
+  --navy-950: #0e1320;
+
+  /* type */
+  --font-sans:
+    "Roboto Variable", "IBM Plex Sans Arabic", ui-sans-serif, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif 4", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fs-2xs: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+}

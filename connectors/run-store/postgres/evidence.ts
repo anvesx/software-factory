@@ -2,6 +2,7 @@
 import type { Pool } from 'pg';
 import type { EvidenceKind, EvidenceLog, EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { Run } from '#contracts/handoff/run.ts';
+import { addOnce } from './evidence-once.ts';
 
 export function evidenceLog(pool: Pool, run: Run): EvidenceLog {
   const all = async <K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K][]> => {
@@ -22,6 +23,7 @@ export function evidenceLog(pool: Pool, run: Run): EvidenceLog {
         [run.id, run.customerId, kind, JSON.stringify(body)],
       );
     },
+    addOnce: (key, records) => addOnce(pool, run, key, records),
     async latest(kind) {
       return (await all(kind)).at(-1) ?? null;
     },

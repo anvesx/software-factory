@@ -1,0 +1,70 @@
+/* Design app styles, part 18: ported from the Company OS design. */
+.topic-item span.t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.topic-item:hover,
+.topic-item.on {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.d-side .foot {
+  margin-top: auto;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.me-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  text-align: start;
+  width: 100%;
+}
+.me-row:hover {
+  background: var(--surface-2);
+}
+.me-row .av {
+  width: 30px;
+  height: 30px;
+}
+.me-row small {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.d-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.d-head {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: 96px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 14px;
+  background: linear-gradient(var(--bg) 60%, color-mix(in srgb, var(--bg) 0%, transparent));
+  pointer-events: none;
+}
+.d-head > * {
+  pointer-events: auto;
+}
+.d-head .right {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 14px;
+  display: flex;
+  gap: 6px;
+}

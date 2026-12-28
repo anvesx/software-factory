@@ -1,0 +1,76 @@
+/* Design os styles, part 16: ported from the Company OS design. */
+.entry:hover {
+  background: var(--surface-2);
+}
+.tile-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #1d1c1a;
+}
+.tile-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.entry .grow {
+  display: block;
+}
+.entry .name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  min-width: 0;
+}
+.entry .name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry .about,
+.entry .meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.entry .meta {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.verified {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--info);
+  color: #fff;
+  vertical-align: middle;
+}
+.verified .icon {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-style: normal;
+  font-size: var(--fs-2xs);
+}

@@ -1,4 +1,6 @@
 /** Wraps the forward call with a daily spending limit, reserving before and settling after. */
+
+import { FactoryStopped } from '#contracts/ports/guards/factory-switch.ts';
 import { DailyLimitReached } from '#contracts/ports/guards/spending.ts';
 import type { DoorLine } from '../model-door.ts';
 import { worstCaseMicros } from '../usage/prices.ts';
@@ -28,7 +30,7 @@ export async function cappedForward(
       callId: request.callId,
     });
   } catch (error) {
-    if (error instanceof DailyLimitReached) {
+    if (error instanceof DailyLimitReached || error instanceof FactoryStopped) {
       return reply(403, error.message);
     }
     return reply(

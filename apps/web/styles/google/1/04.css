@@ -1,0 +1,73 @@
+/* Design google styles, part 4: ported from the Company OS design. */
+[data-theme^="google"] .request-actions input {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+[data-theme^="google"] :is(.pill, .chip) {
+  border-radius: 8px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+/* ───────── sign-in ───────── */
+[data-theme^="google"] .signin {
+  background: var(--tonal);
+}
+[data-theme^="google"] .signin-card {
+  width: min(448px, 100%);
+  gap: 16px;
+  padding: 40px 32px;
+  background: var(--bg);
+  border-radius: 28px;
+}
+[data-theme^="google"] .google {
+  height: 48px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  background: var(--bg);
+}
+/* ───────── navigation drawer ───────── */
+[data-theme^="google"] .side {
+  border-inline-end: 0;
+}
+[data-theme^="google"] .brand {
+  height: 64px;
+  padding: 0 12px 0 24px;
+  gap: 12px;
+}
+[data-theme^="google"] .badge {
+  top: 4px;
+  left: 22px;
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-theme^="google"] .search {
+  height: 48px;
+  margin: 0 12px 8px;
+  padding: 0 16px;
+  gap: 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--field);
+}
+[data-theme^="google"] .search:focus-within {
+  background: var(--bg);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme^="google"] .nav {
+  padding: 0 12px;
+  gap: 0;
+}
+[data-theme^="google"] .nav button {
+  height: 40px;
+  padding: 0 16px;
+  gap: 12px;
+  border-radius: var(--r-pill);
+}
+[data-theme^="google"] :is(.nav button.on, .thread.on, .set-menu button.on) {
+  background: var(--selected);
+  color: var(--selected-ink);
+  font-weight: 700;
+}

@@ -1,0 +1,74 @@
+/* Design google styles, part 6: ported from the Company OS design. */
+[data-theme^="google"] .gate {
+  padding: 12px 16px;
+  border-color: transparent;
+  border-radius: 16px;
+}
+[data-theme^="google"] .composer {
+  border: 0;
+  box-shadow: none;
+  padding: 8px 8px 8px 16px;
+}
+[data-theme^="google"] .composer:focus-within {
+  box-shadow: var(--shadow-sm);
+}
+[data-theme^="google"] .composer textarea {
+  height: 40px;
+  line-height: 24px;
+  padding: 8px 4px;
+}
+[data-theme^="google"] .send {
+  width: 40px;
+  height: 40px;
+}
+/* ───────── pages, settings, directory ───────── */
+[data-theme^="google"] .page {
+  padding: 32px 40px 48px;
+}
+[data-theme^="google"] .wrap {
+  gap: 16px;
+}
+[data-theme^="google"] .card-row {
+  min-height: 64px;
+  padding: 12px 16px;
+  gap: 16px;
+}
+[data-theme^="google"] .tiles {
+  gap: 12px;
+}
+[data-theme^="google"] .tile {
+  padding: 16px;
+}
+[data-theme^="google"] .tile b {
+  font-weight: var(--fw-regular);
+  line-height: 36px;
+}
+[data-theme^="google"] th,
+[data-theme^="google"] td {
+  padding: 12px 16px;
+}
+[data-theme^="google"] :is(.role, .box) {
+  padding: 16px;
+}
+[data-theme^="google"] .settings {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+[data-theme^="google"] .set-menu {
+  padding: 16px 12px;
+}
+[data-theme^="google"] .set-menu h2 {
+  padding: 0 16px 16px;
+}
+[data-theme^="google"] .set-menu button {
+  height: 40px;
+  padding: 0 16px;
+  gap: 12px;
+  border-radius: var(--r-pill);
+}
+[data-theme^="google"] .entry {
+  padding: 16px 8px;
+  gap: 16px;
+}
+[data-theme^="google"] .tabs {
+  gap: 32px;
+}

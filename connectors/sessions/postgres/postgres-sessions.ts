@@ -25,6 +25,7 @@ export function postgresSessions({
         `insert into sessions (secret_hash, user_id, expires_at) values ($1, $2, $3)`,
         [hashSecret(secret), userId, expiresAt],
       );
+      await pool.query(`delete from sessions where expires_at <= $1`, [now()]);
 
       return secret;
     },

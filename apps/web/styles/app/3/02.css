@@ -1,0 +1,74 @@
+/* Design app styles, part 22: ported from the Company OS design. */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 14px 22px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.timeline li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 16px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline li:last-child::after {
+  display: none;
+}
+.timeline li.user::before {
+  background: var(--accent);
+}
+.timeline li.report::before {
+  background: var(--info);
+}
+.timeline li.done::before {
+  background: var(--success);
+}
+.timeline li.error::before {
+  background: var(--danger);
+}
+.timeline li.question::before {
+  background: var(--amber-500);
+}
+.timeline time {
+  display: block;
+  font-size: var(--fs-2xs);
+  color: var(--ink-4);
+}
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+.grid-cards .card {
+  max-width: none;
+}
+.empty {
+  text-align: center;
+  color: var(--ink-3);
+  padding: 48px 16px;
+  font-size: var(--fs-md);
+}
+.empty .icon {
+  width: 32px;
+  height: 32px;
+  color: var(--ink-4);
+  margin-bottom: 8px;
+}

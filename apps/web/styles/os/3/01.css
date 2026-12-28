@@ -1,0 +1,80 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: ported from the design; order is the look */
+/* Design os styles, part 21: ported from the Company OS design. */
+@media (max-width: 860px) {
+  .gate {
+    flex-wrap: wrap;
+  }
+  .stage-body {
+    margin-inline-start: 12px;
+    padding-inline-start: 10px;
+    margin-inline-end: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* plugin detail: stack by the space it has, not the window width */
+.detail {
+  container-type: inline-size;
+}
+.detail-head {
+  flex-wrap: wrap;
+}
+.detail-head > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+@container (max-width: 560px) {
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* one line on a narrow screen instead of a clipped second line */
+.chat .composer ::placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ───────── thread header and right panes ───────── */
+.chat-layout {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.chat-layout > .chat {
+  flex: 1;
+  min-width: 0;
+}
+.shell .bar-actions .icon-btn.on {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.copied {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  margin-inline-end: 6px;
+  white-space: nowrap;
+}
+.thread-menu {
+  position: relative;
+  flex: none;
+}
+.menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px 0;
+  color: var(--ink);
+  background: var(--elev);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+}

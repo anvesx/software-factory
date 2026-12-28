@@ -23,7 +23,7 @@ The factory takes a ticket and brings back a tested pull request. A person appro
 | `steps` | One piece of a run's work each | `contracts`, `packages` |
 | `features` | One thing a person can do each | `contracts`, `packages` |
 | `services` | Running programs. They join the folders above | anything |
-| `apps` | What people see | anything |
+| `apps` | The two programs people run: `web` (screens) and `server` (backend) | anything |
 | `evals` | Planted wrong fixes that the factory must stop | anything |
 | `infra` | Google Cloud, as Terraform | nothing |
 | `tools` | The gate | nothing |

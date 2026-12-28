@@ -1,5 +1,5 @@
 /** The routes with stand-in ports: one Pulse, one GitHub, one store, and a list of every call. */
-import type { ApiRequest } from '#contracts/api/http.ts';
+import type { ApiRequest, Redirect } from '#contracts/api/http.ts';
 import type { Assignments } from '#contracts/ports/work/assignments.ts';
 import { connectionRoutes } from '../routes.ts';
 import { testServices, URL_ONE } from './test-services.ts';
@@ -54,4 +54,10 @@ function standInAssignments(calls: unknown[][], saved: TestStore['saved']): Assi
 
 function notUsed(): Promise<never> {
   return Promise.reject(new Error('not used'));
+}
+
+/** Starts a GitHub sign-in and returns where it sends the person, with the state it carries. */
+export async function signInStart(call: ReturnType<typeof setup>['call']) {
+  const there = new URL(((await call('GET /github/start')) as Redirect).url);
+  return { there, state: there.searchParams.get('state') ?? '' };
 }

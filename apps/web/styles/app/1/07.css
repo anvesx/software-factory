@@ -1,0 +1,76 @@
+/* Design app styles, part 7: ported from the Company OS design. */
+.bubble {
+  max-width: min(86%, 560px);
+  padding: var(--bubble-pad-y) var(--bubble-pad-x);
+  border-radius: var(--bubble-radius);
+  line-height: var(--lh);
+  overflow-wrap: anywhere;
+  animation: pop var(--dur-3) var(--ease) both;
+}
+.bubble.ai {
+  background: var(--bubble-ai);
+  color: var(--bubble-ai-ink);
+  align-self: flex-start;
+}
+.bubble.me {
+  background: var(--bubble-me);
+  color: var(--bubble-me-ink);
+  align-self: flex-end;
+  white-space: pre-wrap;
+}
+.bubble p,
+.bubble li {
+  unicode-bidi: plaintext;
+}
+.bubble p {
+  margin: 0;
+}
+.bubble p + p {
+  margin-top: 0.5em;
+}
+.bubble ul,
+.bubble ol {
+  margin: 0;
+  padding-inline-start: 1.15em;
+}
+.bubble li {
+  margin: 0.12em 0;
+}
+.bubble li::marker {
+  color: var(--ink-2);
+}
+.bubble a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.bubble code {
+  font: 0.88em var(--font-mono);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 0.08em 0.35em;
+  border-radius: 5px;
+}
+.bubble pre {
+  margin: 0.4em 0;
+  padding: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.86em;
+}
+.bubble pre code {
+  background: none;
+  padding: 0;
+}
+.bubble h1,
+.bubble h2,
+.bubble h3 {
+  font-size: 1em;
+  margin: 0.3em 0;
+}
+.bubble blockquote {
+  margin: 0.3em 0;
+  padding-inline-start: 0.7em;
+  border-inline-start: 2px solid var(--line-strong);
+  color: var(--ink-2);
+}

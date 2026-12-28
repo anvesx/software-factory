@@ -16,5 +16,7 @@ export const ACTIONS = [
   'manage-users',
   /** Read what tickets cost and what agents were asked. Prompts hold customer code. */
   'see-usage',
+  /** Stop or start all new factory work. */
+  'stop-factory',
 ] as const;
 export type Action = (typeof ACTIONS)[number];

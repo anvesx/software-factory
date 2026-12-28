@@ -1,0 +1,75 @@
+/* Design os styles, part 26: ported from the Company OS design. */
+.pick {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--elev);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.comment-form header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.comment-form blockquote {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--warn);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  max-height: 3.2em;
+  overflow: hidden;
+}
+.comment-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.comment-form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pane-waiting {
+  flex: none;
+  min-height: 40px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+@media (min-width: 1101px) {
+  .pane-waiting {
+    display: none;
+  }
+}
+.pending {
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--elev);
+}

@@ -1,0 +1,51 @@
+/* Design google styles, part 1: ported from the Company OS design. */
+/* Google (Material 3) theme. Loaded last. Colour, type and shape apply only under the google themes,
+   so the other themes keep their look. Spacing sits on a 4px grid; rows are 32, 40 or 48px. */
+
+/* ───────── colour ───────── */
+[data-theme="google"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-sunken: #f8fafd;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --surface-3: #e1e7f0;
+  --elev: #ffffff;
+  --ink: #1f1f1f;
+  --ink-2: #444746;
+  --ink-3: #5e5e5e;
+  --ink-4: #747775;
+  --line: #e1e3e1;
+  --line-strong: #c4c7c5;
+  --accent: #0b57d0;
+  --accent-ink: #ffffff;
+  --accent-soft: #d3e3fd;
+  --primary: #0b57d0;
+  --primary-ink: #ffffff;
+  --primary-hover: #0a4cb8;
+  --selected: #d3e3fd;
+  --selected-ink: #041e49;
+  --field: #e9eef6;
+  --tonal: #f0f4f9;
+  --bubble-ai: #f0f4f9;
+  --bubble-ai-ink: #1f1f1f;
+  --bubble-me: #d3e3fd;
+  --bubble-me-ink: #041e49;
+  --info: #0b57d0;
+  --info-soft: #e8f0fe;
+  --success: #146c2e;
+  --success-soft: #ddf3e2;
+  --warn: #8a5300;
+  --warn-soft: #fef0cd;
+  --danger: #b3261e;
+  --danger-soft: #fceeee;
+  --orb-blob: #a8c7fa;
+  --orb-ink: #0b57d0;
+  --orb-bg: #ffffff;
+  --overlay: rgba(0, 0, 0, 0.32);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.16), 0 1px 3px 1px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 1px 3px rgba(0, 0, 0, 0.24), 0 4px 16px 3px rgba(0, 0, 0, 0.12);
+  --focus: 0 0 0 2px #0b57d0;
+}

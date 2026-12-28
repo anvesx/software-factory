@@ -1,0 +1,77 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: ported from the design; order is the look */
+/* Design os styles, part 24: ported from the Company OS design. */
+.outline nav button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  text-align: start;
+  font-size: var(--fs-sm);
+}
+.outline nav button:hover {
+  background: var(--surface-2);
+}
+.outline nav i {
+  flex: none;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.outline nav button.on i {
+  width: 24px;
+  height: 4px;
+  background: var(--accent);
+}
+.outline nav span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seg-icons {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.seg-icons button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 24px;
+  border-radius: var(--r-pill);
+}
+.seg-icons button.on {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.pane-empty {
+  padding: 24px 20px;
+}
+.md-source {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 20px 24px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--fs-xs) / 1.7 var(--font-mono);
+}
+.plan-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.doc {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 40px 40px 64px;
+}

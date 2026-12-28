@@ -44,7 +44,7 @@ test('the form asks GitHub for exactly the rights the factory uses', async () =>
     url: ORIGIN,
     redirect_url: `${ORIGIN}/api/connections/github/created`,
     callback_urls: [`${ORIGIN}/api/connections/github/callback`],
-    setup_url: `${ORIGIN}/`,
+    setup_url: `${ORIGIN}/settings/connectors/github`,
     public: false,
     default_permissions: {
       contents: 'write',
@@ -73,7 +73,7 @@ test('coming back from GitHub saves the App once and returns to the console', as
   const state = new URL(form.action).searchParams.get('state') ?? '';
   await assert.rejects(call('GET /github/created', { query: { state } }), BadRequest);
   const back = await call('GET /github/created', { query: { code: 'c9', state } });
-  assert.equal((back as Redirect).url, '/');
+  assert.equal((back as Redirect).url, '/settings/connectors/github');
   assert.deepEqual(calls, [['createApp', 'c9']]);
   assert.deepEqual(saved.app, APP);
   assert.equal(((await call('GET ')) as ConnectionsView).gitHubApp, 'ready');

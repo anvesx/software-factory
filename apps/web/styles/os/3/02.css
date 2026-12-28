@@ -1,0 +1,79 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: ported from the design; order is the look */
+/* Design os styles, part 22: ported from the Company OS design. */
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 16px;
+  text-align: start;
+  font-size: var(--fs-sm);
+}
+.menu-list button:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--surface-2);
+}
+.menu-list button:disabled {
+  color: var(--ink-4);
+}
+.menu-list button.danger:not(:disabled) {
+  color: var(--danger);
+}
+.rpane {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  border-inline-start: 1px solid var(--line);
+  background: var(--elev);
+}
+.rpane.details {
+  width: 300px;
+  overflow-y: auto;
+  padding-bottom: 16px;
+  font-size: var(--fs-sm);
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 12px 0 16px;
+}
+.details section {
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+}
+.details h4,
+.comments h4 {
+  padding: 0 8px 8px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--ink-3);
+}
+.details .facts {
+  padding: 0 8px;
+  gap: 8px 16px;
+}
+.details .empty {
+  padding: 0 8px;
+}
+.now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  text-align: start;
+}
+.prow > .grow {
+  overflow-wrap: anywhere;
+}
+button.prow:hover:not(:disabled) {
+  background: var(--surface-2);
+}

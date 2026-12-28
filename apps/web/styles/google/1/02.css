@@ -1,0 +1,77 @@
+/* Design google styles, part 2: ported from the Company OS design. */
+[data-theme="google-dark"] {
+  color-scheme: dark;
+  --bg: #131314;
+  --bg-sunken: #1b1b1b;
+  --surface: #1e1f20;
+  --surface-2: #282a2c;
+  --surface-3: #37393b;
+  --elev: #1e1f20;
+  --ink: #e3e3e3;
+  --ink-2: #c4c7c5;
+  --ink-3: #a8abaa;
+  --ink-4: #8e918f;
+  --line: #333537;
+  --line-strong: #55585a;
+  --accent: #a8c7fa;
+  --accent-ink: #062e6f;
+  --accent-soft: #004a77;
+  --primary: #a8c7fa;
+  --primary-ink: #062e6f;
+  --primary-hover: #bfd6fb;
+  --selected: #004a77;
+  --selected-ink: #c2e7ff;
+  --field: #282a2c;
+  --tonal: #1e1f20;
+  --bubble-ai: #282a2c;
+  --bubble-ai-ink: #e3e3e3;
+  --bubble-me: #004a77;
+  --bubble-me-ink: #c2e7ff;
+  --info: #a8c7fa;
+  --info-soft: #0e2f5a;
+  --success: #6dd58c;
+  --success-soft: #0f3d20;
+  --warn: #fcc934;
+  --warn-soft: #3f2e00;
+  --danger: #f2b8b5;
+  --danger-soft: #4e1513;
+  --orb-blob: #062e6f;
+  --orb-ink: #a8c7fa;
+  --orb-bg: #131314;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px 1px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 6px 2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 4px 16px 3px rgba(0, 0, 0, 0.5);
+  --focus: 0 0 0 2px #a8c7fa;
+}
+/* ───────── type ───────── */
+[data-font="google"] {
+  --font-sans: "Roboto Variable", Roboto, system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-head: var(--font-sans);
+}
+[data-theme^="google"] {
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+  --fs-3xl: 32px;
+  --lh: 1.5;
+  --font-head: var(--font-sans);
+  --fw-semibold: 600;
+  --r-xs: 8px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --bubble-radius: 20px;
+  --bubble-pad-y: 10px;
+  --bubble-pad-x: 16px;
+  --composer-bg: var(--field);
+  --composer-radius: 28px;
+  --sidebar-w: 280px;
+}

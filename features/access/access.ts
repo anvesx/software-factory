@@ -17,6 +17,7 @@ const minimumRole: Record<Action, Role> = {
   connect: 'requester',
   'manage-users': 'admin',
   'see-usage': 'admin',
+  'stop-factory': 'admin',
 };
 
 export function allowedActions(role: Role): Action[] {

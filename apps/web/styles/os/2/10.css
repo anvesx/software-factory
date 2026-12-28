@@ -1,0 +1,78 @@
+/* Design os styles, part 20: ported from the Company OS design. */
+/* ───────── narrow screens ───────── */
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell > .menu {
+    display: inline-grid;
+    position: fixed;
+    top: 12px;
+    left: 8px;
+    z-index: 30;
+  }
+  .side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(300px, 86vw);
+    transform: translateX(-105%);
+    transition: transform var(--dur-2) var(--ease);
+    visibility: hidden;
+  }
+  .side.open {
+    transform: none;
+    visibility: visible;
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: var(--overlay);
+  }
+  .popover {
+    left: -240px;
+    width: 280px;
+  }
+  .chat-bar {
+    padding-left: 52px;
+    padding-right: 8px;
+  }
+  .page {
+    padding: 16px 14px 40px;
+  }
+  .content > .page > .wrap > h1 {
+    padding-left: 40px;
+  }
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .set-menu {
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    padding: 12px 8px 8px 52px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .set-menu h2 {
+    display: none;
+  }
+  .set-menu .logout {
+    margin: 0 0 0 auto;
+  }
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-row {
+    flex-wrap: wrap;
+  }
+  .card-row .progress {
+    display: none;
+  }
+  .row-actions {
+    width: auto;
+  }
+}

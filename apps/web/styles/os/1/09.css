@@ -1,0 +1,73 @@
+/* Design os styles, part 9: ported from the Company OS design. */
+.stage.waiting .mark i {
+  background: var(--warn);
+}
+.stage.paused .mark i {
+  background: var(--ink-3);
+}
+.stage.watch .mark i {
+  background: var(--success);
+}
+.stage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 14px 12px 21px;
+  padding-inline-start: 18px;
+  border-inline-start: 2px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.does {
+  color: var(--ink-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+.facts dt {
+  color: var(--ink-3);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.facts.big {
+  gap: 10px 24px;
+  margin: 20px 0;
+}
+.block summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--fw-semibold);
+}
+.block summary::-webkit-details-marker {
+  display: none;
+}
+.block summary em {
+  font-style: normal;
+  font-weight: var(--fw-regular);
+  color: var(--ink-3);
+}
+.block summary .icon {
+  transition: transform var(--dur-1);
+}
+.block[open] summary .icon {
+  transform: rotate(90deg);
+}
+.block ul,
+.block ol {
+  margin: 4px 0 0;
+  padding-inline-start: 22px;
+  color: var(--ink-2);
+}
+.block ul {
+  list-style: disc;
+}
+.block ol {
+  list-style: decimal;
+}

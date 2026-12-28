@@ -1,25 +1,10 @@
 /** Small stand-ins for the ports, so a step can be tested alone. They keep what they were asked. */
-import type { EvidenceKind, EvidenceLog, EvidenceMap } from '#contracts/handoff/evidence.ts';
 import type { SignedRecord, Signer } from '#contracts/ports/guards/signer.ts';
 import type { Agent, AgentTask } from '#contracts/ports/work/agent.ts';
 import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { fingerprint } from '#packages/fingerprint/fingerprint.ts';
 
-export class MemoryEvidence implements EvidenceLog {
-  readonly records: { kind: EvidenceKind; body: unknown }[] = [];
-
-  async latest<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K] | null> {
-    return (await this.all(kind)).at(-1) ?? null;
-  }
-
-  async all<K extends EvidenceKind>(kind: K): Promise<EvidenceMap[K][]> {
-    return this.records.filter((r) => r.kind === kind).map((r) => r.body as EvidenceMap[K]);
-  }
-
-  async add<K extends EvidenceKind>(kind: K, body: EvidenceMap[K]): Promise<void> {
-    this.records.push({ kind, body: structuredClone(body) });
-  }
-}
+export { MemoryEvidence } from './evidence/memory-evidence.ts';
 
 /** Answers from a list, in order. `act` can edit the agent's folder, as a real builder would. */
 export class FakeAgent implements Agent {

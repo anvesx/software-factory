@@ -1,0 +1,77 @@
+/* Design app styles, part 21: ported from the Company OS design. */
+.trow {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: start;
+  width: 100%;
+  transition:
+    background var(--dur-1),
+    transform var(--dur-1);
+}
+.trow:hover {
+  background: var(--surface);
+}
+.trow:active {
+  transform: scale(0.995);
+}
+.trow .h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trow .h b {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trow .topic {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.trow .note {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.trow .when {
+  font-size: var(--fs-xs);
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+.bar {
+  height: 4px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--info);
+  border-radius: 4px;
+  transition: width var(--dur-4) var(--ease);
+}
+.bar.needs i {
+  background: var(--amber-500);
+}
+.bar.done i {
+  background: var(--success);
+}
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.progress-row .bar {
+  flex: 1;
+}

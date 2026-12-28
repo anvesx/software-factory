@@ -17,7 +17,7 @@ for (const missing of ['plan', 'visible-tests', 'hidden-tests']) {
     await planFile('V1-900', 'Wave', whole);
     const latest = ((kind) =>
       kind === missing ? Promise.resolve(null) : whole.latest(kind)) as EvidenceLog['latest'];
-    const half: EvidenceLog = { latest, add: whole.add, all: whole.all };
+    const half: EvidenceLog = { latest, add: whole.add, addOnce: whole.addOnce, all: whole.all };
     await assert.rejects(planFile('V1-900', 'Wave', half), /the plan is not complete/);
   });
 }

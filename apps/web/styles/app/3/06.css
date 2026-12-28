@@ -1,0 +1,72 @@
+/* Design app styles, part 26: ported from the Company OS design. */
+[dir="rtl"] .select {
+  background-position:
+    17px 17px,
+    12px 17px;
+}
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--surface-3);
+  flex: none;
+  transition: background var(--dur-2);
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--dur-2) var(--ease);
+}
+.toggle.on {
+  background: var(--success);
+}
+.toggle.on::after {
+  transform: translateX(18px);
+}
+[dir="rtl"] .toggle.on::after {
+  transform: translateX(-18px);
+}
+.set-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  height: 100%;
+  min-height: 0;
+}
+.set-nav {
+  border-inline-end: 1px solid var(--line);
+  padding: 14px 8px;
+  background: var(--bg-sunken);
+}
+.set-nav h2 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--fs-xl);
+  margin: 4px 10px 12px;
+}
+.set-main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.set-content {
+  padding: 22px 28px 40px;
+  max-width: 760px;
+}
+.set-content h2 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--fs-2xl);
+  margin: 0 0 4px;
+  letter-spacing: -0.015em;
+}
+.set-content > .hint:first-of-type {
+  margin-bottom: 18px;
+}

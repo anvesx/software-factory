@@ -4,6 +4,7 @@ import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import type { Run } from '#contracts/handoff/run.ts';
 import type { RunStore } from '#contracts/ports/work/run-store.ts';
 import { isFinal } from '#contracts/run-states/states.ts';
+import { addSteerNote } from './note.ts';
 
 export type SteerDeps = {
   store: RunStore;
@@ -13,7 +14,6 @@ export type SteerDeps = {
 };
 
 const DONE = { ok: true };
-const MAX_TEXT = 4000;
 
 export function steerRoutes({ store, customerId, newId, now }: SteerDeps): ApiRoute[] {
   return [
@@ -23,13 +23,8 @@ export function steerRoutes({ store, customerId, newId, now }: SteerDeps): ApiRo
       needs: 'steer',
       async handle({ me, params, body }) {
         const run = await runTakingNotes({ store, customerId }, params.id);
-        const text = noteIn(body);
-        await store.evidence(run).add('steer-note', {
-          id: newId(),
-          author: me.email,
-          text,
-          at: now().toISOString(),
-        });
+        const entry = { value: textIn(body), author: me.email, id: newId(), now: now() };
+        await addSteerNote(store, run, entry);
         return DONE;
       },
     },
@@ -46,10 +41,6 @@ async function runTakingNotes(
   return run;
 }
 
-function noteIn(body: unknown): string {
-  const raw = typeof body === 'object' && body !== null && 'text' in body ? body.text : '';
-  const text = typeof raw === 'string' ? raw.trim() : '';
-  if (text === '') throw new BadRequest('Write something first.');
-  if (text.length > MAX_TEXT) throw new BadRequest('Keep it to 4,000 characters.');
-  return text;
+function textIn(body: unknown): unknown {
+  return typeof body === 'object' && body !== null && 'text' in body ? body.text : '';
 }

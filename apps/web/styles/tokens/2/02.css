@@ -1,0 +1,74 @@
+/* Design tokens styles, part 12: ported from the Company OS design. */
+[data-theme="contrast"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-sunken: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #ededed;
+  --surface-3: #dadada;
+  --elev: #ffffff;
+  --ink: #000000;
+  --ink-2: #262626;
+  --ink-3: #404040;
+  --ink-4: #5c5c5c;
+  --line: #8c8c8c;
+  --line-strong: #000000;
+  --accent: #b3261e;
+  --accent-ink: #fff;
+  --accent-soft: #ffdad6;
+  --primary: #000;
+  --primary-ink: #fff;
+  --primary-hover: #222;
+  --bubble-ai: #ededed;
+  --bubble-ai-ink: #000;
+  --bubble-me: #ffd2c7;
+  --bubble-me-ink: #000;
+  --info: #0040c0;
+  --info-soft: #d6e2ff;
+  --success: #0a6b2e;
+  --success-soft: #cff2db;
+  --warn: #7a4a00;
+  --warn-soft: #ffe5b8;
+  --danger: #a00000;
+  --danger-soft: #ffd6d6;
+  --orb-blob: #b3261e;
+  --orb-ink: #000;
+  --orb-bg: #fff;
+  --overlay: rgba(0, 0, 0, 0.45);
+  --shadow-xs: none;
+  --shadow-sm: 0 0 0 1px #8c8c8c;
+  --shadow-md: 0 0 0 1.5px #000;
+  --shadow-lg: 0 0 0 2px #000;
+  --focus: 0 0 0 3px #000;
+}
+/* ───────────── 3. Component tokens ───────────── */
+:root {
+  --app-fs: var(--fs-base);
+  --bubble-radius: 18px;
+  --bubble-pad-y: 9px;
+  --bubble-pad-x: 13px;
+  --bubble-gap: 6px;
+  --group-gap: 16px;
+  --card-bg: var(--elev);
+  --card-border: var(--line);
+  --card-radius: var(--r-lg);
+  --header-btn-bg: var(--surface);
+  --header-btn-size: 36px;
+  --orb-size: 56px;
+  --composer-bg: var(--surface);
+  --composer-radius: 24px;
+  --tabbar-bg: var(--surface);
+  --tab-active-bg: var(--surface-2);
+  --sidebar-bg: var(--bg-sunken);
+  --sidebar-w: 272px;
+  --panel-w: 440px;
+  --sheet-radius: 22px;
+  --chip-bg: var(--info-soft);
+  --chip-ink: var(--info);
+}
+[data-density="compact"] {
+  --bubble-pad-y: 7px;
+  --bubble-pad-x: 11px;
+  --bubble-gap: 4px;
+  --group-gap: 12px;
+}

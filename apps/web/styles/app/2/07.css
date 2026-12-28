@@ -1,0 +1,76 @@
+/* Design app styles, part 17: ported from the Company OS design. */
+.d-side .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 10px;
+}
+.d-side .brand .orb {
+  --orb-size: 34px;
+}
+.d-side .brand b {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+}
+.nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-md);
+  text-align: start;
+}
+.nav button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.nav button.on {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.nav .count {
+  margin-inline-start: auto;
+  font-size: var(--fs-xs);
+  background: var(--warn-soft);
+  color: var(--warn);
+  padding: 0 6px;
+  border-radius: 8px;
+  font-weight: var(--fw-semibold);
+}
+.side-sec {
+  padding: 10px 8px 4px;
+}
+.side-sec h4 {
+  margin: 0 10px 6px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--ink-3);
+  text-transform: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.topic-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-md);
+  color: var(--ink-2);
+  text-align: start;
+}

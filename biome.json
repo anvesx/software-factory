@@ -2,10 +2,13 @@
   "files": {
     "includes": [
       "**/*.ts",
+      "**/*.tsx",
       "**/*.js",
       "**/*.css",
       "**/*.json",
-      "!node_modules",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/next-env.d.ts",
       "!.factory",
       "!.venv-antigravity"
     ]

@@ -1,0 +1,78 @@
+/* Design google styles, part 3: ported from the Company OS design. */
+[data-theme^="google"] body {
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+[data-theme^="google"] :is(.wrap > h1, .detail h1, .signin-card h1, .set-content h2) {
+  font-weight: var(--fw-regular);
+  line-height: 36px;
+  letter-spacing: 0;
+}
+[data-theme^="google"] :is(.brand > b, .set-menu h2) {
+  font-weight: var(--fw-regular);
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+[data-theme^="google"] .page h2 {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 24px;
+  margin-top: 16px;
+}
+/* ───────── buttons and controls ───────── */
+[data-theme^="google"] .btn {
+  height: 40px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  font-size: var(--fs-md);
+}
+[data-theme^="google"] .btn.sm {
+  height: 32px;
+  padding: 0 16px;
+  font-size: var(--fs-sm);
+}
+[data-theme^="google"] .btn.outline {
+  color: var(--accent);
+}
+[data-theme^="google"] .shell .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+[data-theme^="google"] .shell .icon-btn.sm {
+  width: 28px;
+  height: 28px;
+}
+[data-theme^="google"] :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+[data-theme^="google"] :is(.composer textarea, .search input, .palette input):focus-visible {
+  outline: 0;
+}
+[data-theme^="google"] .seg {
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+}
+[data-theme^="google"] .seg button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 0;
+}
+[data-theme^="google"] .seg button + button {
+  border-inline-start: 1px solid var(--line-strong);
+}
+[data-theme^="google"] .seg button.on {
+  background: var(--selected);
+  color: var(--selected-ink);
+  box-shadow: none;
+}
+[data-theme^="google"] .seg button:focus-visible {
+  outline-offset: -3px;
+}

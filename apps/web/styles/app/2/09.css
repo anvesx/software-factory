@@ -1,0 +1,75 @@
+/* Design app styles, part 19: ported from the Company OS design. */
+.d-head .left {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 18px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+.d-center {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.d-scroll {
+  flex: 1;
+  min-height: 0;
+  padding-top: 104px;
+  display: flex;
+  flex-direction: column;
+}
+.d-bottom {
+  padding: 6px 20px 18px;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 25%);
+}
+.d-page {
+  flex: 1;
+  min-height: 0;
+  padding: 28px 32px;
+}
+.d-panel {
+  width: var(--panel-w);
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: slideIn var(--dur-3) var(--ease);
+}
+.d-panel.wide {
+  width: min(58vw, 860px);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--line);
+  min-height: 52px;
+}
+.panel-head h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

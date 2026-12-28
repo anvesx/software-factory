@@ -27,6 +27,7 @@ test('startUrl carries state, nonce, challenge and method', () => {
   const url = new URL(login.startUrl(ATTEMPT));
   assert.equal(url.searchParams.get('state'), 's');
   assert.equal(url.searchParams.get('nonce'), 'n');
+  assert.equal(url.searchParams.get('prompt'), 'select_account');
   assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
   assert.ok(url.searchParams.has('code_challenge'));
   assert.ok(!url.searchParams.has('verifier'));

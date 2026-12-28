@@ -7,6 +7,7 @@ import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts'
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
 import { readString } from '../read-body.ts';
 import { openState, sealState } from '../state.ts';
+import { GITHUB_PAGE } from './new-app/manifest.ts';
 
 type Deps = {
   store: ConnectionStore;
@@ -58,7 +59,7 @@ function callbackRoute(d: Deps, callbackUrl: string): ApiRoute {
       // The account first: a sign-in with somebody else's account must leave no grant.
       await keepAccount(d.store, me.id, await d.github.whoIs(grant));
       await d.store.saveGrant(me.id, grant);
-      return new Redirect('/');
+      return new Redirect(GITHUB_PAGE);
     },
   };
 }

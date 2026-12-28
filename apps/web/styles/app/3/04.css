@@ -1,0 +1,69 @@
+/* Design app styles, part 24: ported from the Company OS design. */
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: min(86vw, 340px);
+  z-index: 101;
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  animation: drawerIn var(--dur-3) var(--ease);
+  padding-top: env(safe-area-inset-top);
+}
+[dir="rtl"] .drawer {
+  animation-name: drawerInRtl;
+}
+@keyframes drawerIn {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawerInRtl {
+  from {
+    transform: translateX(100%);
+  }
+}
+.modal {
+  position: fixed;
+  z-index: 101;
+  inset: 0;
+  margin: auto;
+  width: min(960px, calc(100vw - 48px));
+  height: min(720px, calc(100vh - 48px));
+  background: var(--bg);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: zoom var(--dur-3) var(--ease);
+}
+.modal.sm {
+  width: min(440px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 48px);
+}
+@keyframes zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.viewer-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  display: block;
+}
+.viewer-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}

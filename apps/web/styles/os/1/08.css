@@ -1,0 +1,77 @@
+/* Design os styles, part 8: ported from the Company OS design. */
+.trace.open .trace-head {
+  border-bottom: 1px solid var(--line);
+}
+.spark {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.spark.live {
+  animation: blink 1.4s ease-in-out infinite;
+}
+.time {
+  color: var(--ink-3);
+  font: var(--fs-xs) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.stages {
+  padding: 6px 0;
+}
+.stage-head {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: var(--fs-sm);
+}
+.stage-head:hover {
+  background: var(--surface-2);
+}
+.stage-head .name {
+  font-weight: var(--fw-semibold);
+}
+.stage.current {
+  background: color-mix(in srgb, var(--info) 10%, transparent);
+}
+.stage-progress {
+  height: 4px;
+  margin: 0 16px 8px 42px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.stage-progress i {
+  display: block;
+  height: 100%;
+  background: var(--info);
+  transition: width 0.3s linear;
+}
+.stage-head .state {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+}
+.mark i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--info);
+}
+.stage.failed .mark,
+.stage.stopped .mark,
+.stage.failed .state {
+  color: var(--danger);
+}
+.stage.working .mark i {
+  animation: blink 1.4s ease-in-out infinite;
+}
