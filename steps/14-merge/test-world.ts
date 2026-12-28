@@ -1,5 +1,6 @@
 /** A run that is ready to merge: a real remote, a real build room and signed approvals. */
-import type { EvidenceKind, Patch, TestSet } from '#contracts/handoff/evidence.ts';
+import type { EvidenceKind, TestSet } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import { patchId } from '#packages/git-room/patch.ts';
 import { GitRoom } from '#packages/git-room/room.ts';
 import { openRunRoom, startBuild } from '#packages/run-rooms/run-rooms.ts';

@@ -1,7 +1,8 @@
 /** Asks one reviewer about the diff, and reads its answer. */
 import { mkdtemp } from 'node:fs/promises';
 import path from 'node:path';
-import type { EvidenceMap, Patch, Plan } from '#contracts/handoff/evidence.ts';
+import type { EvidenceMap, Plan } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import type { StepContext } from '#contracts/handoff/step.ts';
 import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
 import { askJson } from '#packages/agent-kit/ask-json.ts';

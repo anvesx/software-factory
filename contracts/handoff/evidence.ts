@@ -1,5 +1,6 @@
 /** What steps leave for later steps. Records are added, never changed; the latest of a kind counts. */
 import type { SignedRecord } from '../ports/guards/signer.ts';
+import type { Patch } from './patch.ts';
 import type { PlanStudy } from './plan-study.ts';
 
 export type TestFile = { path: string; content: string };
@@ -16,12 +17,6 @@ export type PlanApproval = { runId: string; approver: string; planHash: string }
 export type VerifyResult = { runId: string; base: string; tree: string; passed: boolean };
 /** `patchId` names the change itself. It survives a clean move onto a newer main. */
 export type MergeApproval = { runId: string; approver: string; patchId: string };
-
-/**
- * `tree` is git's fingerprint of every file. It stays the same when the commit is rebuilt elsewhere.
- * The commit itself lives in the run's `build` room.
- */
-export type Patch = { base: string; commit: string; tree: string; patchId: string; worker: string };
 
 export type EvidenceMap = {
   'screen-result': { textHash: string };
@@ -60,6 +55,8 @@ export type EvidenceMap = {
     patchId: string;
   };
   review: { worker: string; patchId: string; blocks: boolean; findings: string[] };
+  /** The change's `nth` review, counted from 1, is on the pull request. */
+  'review-posted': { patchId: string; nth: number };
   'merge-approval': SignedRecord<MergeApproval>;
   /** An approval on GitHub that did not count. The reason is told once. */
   'approval-refused': { reviewerId: number; commit: string; why: string };
