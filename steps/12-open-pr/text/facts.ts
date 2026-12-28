@@ -1,5 +1,6 @@
 /** Everything the pull request text is written from: the run's own records, read once. */
-import type { EvidenceMap, Patch, Plan } from '#contracts/handoff/evidence.ts';
+import type { EvidenceMap, Plan } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import type { StepContext } from '#contracts/handoff/step.ts';
 import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import type { Change } from '#packages/git-room/room.ts';

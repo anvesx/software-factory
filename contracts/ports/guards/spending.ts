@@ -15,10 +15,14 @@ export class DailyLimitReached extends Error {
 
 export interface Spending {
   /** Sets the most a call could cost aside and returns its id. Throws `DailyLimitReached`. */
-  reserve(call: { model: string; micros: number }): Promise<string>;
+  reserve(call: SpendingCall): Promise<string>;
   /** Replaces the amount set aside with the real cost. A second settle changes nothing. */
-  settle(id: string, micros: number): Promise<void>;
+  settle(id: string, cost: RealCost): Promise<void>;
 }
+
+/** `callId` is the agent call this belongs to. An id that was never saved is refused. */
+type SpendingCall = { model: string; micros: number; callId: string | null };
+export type RealCost = { micros: number; inputTokens: number; outputTokens: number };
 
 function dollars(micros: number): string {
   return `$${(micros / 1_000_000).toFixed(2)}`;

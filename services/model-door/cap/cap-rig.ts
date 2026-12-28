@@ -22,6 +22,7 @@ export async function capped(
 ) {
   const record = memorySpending(limit);
   const seen = { google: 0, tokens: 0 };
+  const urls: string[] = [];
   const door = await startModelDoor({
     allowedHosts: [],
     port: 0,
@@ -36,16 +37,18 @@ export async function capped(
         seen.tokens += 1;
         return token();
       },
-      fetch: async () => {
+      fetch: async (url) => {
         seen.google += 1;
+        urls.push(String(url));
         return google(seen.google);
       },
     },
   });
   t.after(() => door.close());
-  const ask = (model = FLASH, init: RequestInit = {}) => {
-    const url = `http://127.0.0.1:${door.port}/gemini/v1beta/models/${model}:generateContent`;
+  const ask = (model = FLASH, init: RequestInit = {}, callId?: string) => {
+    const call = callId ? `/calls/${callId}` : '';
+    const url = `http://127.0.0.1:${door.port}/gemini${call}/v1beta/models/${model}:generateContent`;
     return fetch(url, { method: 'POST', body: '{}', ...init });
   };
-  return { ask, record, seen };
+  return { ask, record, seen, urls };
 }

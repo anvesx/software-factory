@@ -7,10 +7,15 @@ import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { agentWith, good, task } from './fake-sandbox.ts';
 
 test('the last line is the answer, whatever came before it', async () => {
-  const { agent } = agentWith(good);
+  const { agent, jobs } = agentWith(good);
   assert.deepEqual(await agent.ask(task), { text: 'hi', worker: 'gemini-flash', tookMs: 0 });
+  await agent.ask({ ...task, callId: '3c6b0c2f-502a-4d5d-905d-57a78341ef50' });
+  assert.equal(jobs[0]?.baseUrl, 'http://127.0.0.1:1/gemini');
+  assert.equal(
+    jobs[1]?.baseUrl,
+    'http://127.0.0.1:1/gemini/calls/3c6b0c2f-502a-4d5d-905d-57a78341ef50',
+  );
 });
-
 test('each task gets its own state folder, never the task folder, and it is deleted', async () => {
   const { agent, commands } = agentWith(good);
   await Promise.all([agent.ask(task), agent.ask(task)]);
@@ -26,7 +31,6 @@ test('each task gets its own state folder, never the task folder, and it is dele
   }
   assert.deepEqual(folders.filter(existsSync), []);
 });
-
 const failures: [string, SandboxResult, RegExp][] = [
   ['times out', { ...good, timedOut: true, exitCode: null }, /timed out/],
   ['exits 1', { exitCode: 1, output: 'boom', timedOut: false }, /exit 1.*boom/],

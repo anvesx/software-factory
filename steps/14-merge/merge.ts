@@ -1,5 +1,6 @@
 /** The last gate merges the exact approved change on the main commit where it was tested. */
-import type { EvidenceMap, Patch } from '#contracts/handoff/evidence.ts';
+import type { EvidenceMap } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import type { Step, StepContext, StepResult } from '#contracts/handoff/step.ts';
 import type { Signer } from '#contracts/ports/guards/signer.ts';
 import type { CodeHost, PullRequest } from '#contracts/ports/work/code-host.ts';

@@ -51,3 +51,7 @@ Before each call, the factory sets aside the most that the call could cost. Afte
 - When a call breaks off, its real cost is unknown. The full amount stays counted for that day.
 
 The limit uses [a list of prices](../services/model-door/usage/prices.ts). A model that is not on the list is refused. Your Google bill is the final word: the limit does not count fees for Google Search or for files that a call only points to.
+
+## Set the machine cost
+
+The factory cannot measure what the machine costs: the hardware, the electricity, the network. An admin sets it in `MACHINE_COST_USD_PER_MONTH` in `.factory/factory.env`. When it is not set, the usage page says so and does not show zero.

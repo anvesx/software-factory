@@ -27,14 +27,25 @@ export function antigravityAgent(options: Options): Agent {
   const { sandbox, doorPort, models, python, now, notesEveryMs = 500 } = options;
   const ports = new Ports(options.freePort ?? systemPort);
   return {
-    async ask({ worker, prompt, cwd, mode, timeoutMs, notes }) {
+    async ask({ worker, prompt, cwd, mode, timeoutMs, notes, callId }) {
       if (!isGemini(worker)) throw new AgentFailed(worker, 'not a Gemini model');
       if (mode === 'read') throw new AgentFailed(worker, 'this agent only edits');
       const started = now();
       const state = await mkdtemp(path.join(tmpdir(), 'antigravity-'));
       const stopMail = notes && startMail({ notes, state, everyMs: notesEveryMs });
       try {
-        const task = { sandbox, doorPort, models, python, cwd, state, worker, prompt, timeoutMs };
+        const task = {
+          sandbox,
+          doorPort,
+          models,
+          python,
+          cwd,
+          state,
+          worker,
+          prompt,
+          timeoutMs,
+          ...(callId && { callId }),
+        };
         const result = await ports.hold((port) => runWorkerInSandbox({ ...task, port }));
         return { text: checked(result, worker), worker, tookMs: now() - started };
       } finally {

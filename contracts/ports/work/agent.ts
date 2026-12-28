@@ -38,6 +38,8 @@ export type AgentTask = {
   mode: 'read' | 'edit';
   timeoutMs: number;
   notes?: LiveNotes;
+  /** The saved question this belongs to, so that what it costs can be traced to its run. */
+  callId?: string;
 };
 
 type AgentAnswer = { text: string; worker: Worker; tookMs: number };

@@ -23,7 +23,8 @@ after(async () => {
 
 const spending = (dailyLimitMicros: number, from = pool) =>
   postgresSpending({ pool: from, now: () => new Date(clock), dailyLimitMicros });
-const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros });
+const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros, callId: null });
+const cost = (micros: number) => ({ micros, inputTokens: 10, outputTokens: 2 });
 const limitReached = { name: 'DailyLimitReached' };
 
 test('a call may use exactly what is left, and one never settled keeps its share', async () => {
@@ -35,7 +36,7 @@ test('a call may use exactly what is left, and one never settled keeps its share
 
 test('sums too large for a 32-bit number still add up', async () => {
   const record = spending(3_000_000_000);
-  await record.settle(await record.reserve(call(2_500_000_000)), 2_500_000_000);
+  await record.settle(await record.reserve(call(2_500_000_000)), cost(2_500_000_000));
   await record.reserve(call(400_000_000));
   await assert.rejects(record.reserve(call(600_000_000)), limitReached);
 });

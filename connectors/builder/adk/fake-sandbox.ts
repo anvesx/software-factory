@@ -1,6 +1,6 @@
 /** A sandbox that runs nothing: it records the command and gives back a set result. */
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { AgentTask } from '#contracts/ports/work/agent.ts';
 import type { Sandbox, SandboxCommand, SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { adkAgent } from './adk-agent.ts';
@@ -25,12 +25,15 @@ export const good: SandboxResult = {
 
 export function agentWith(result: SandboxResult) {
   const commands: SandboxCommand[] = [];
+  const jobs: Array<{ baseUrl: string }> = [];
   const sandbox: Sandbox = {
     async run(command) {
       commands.push(command);
       for (const folder of command.writable) assert.ok(readdirSync(folder).length > 0);
+      const jobFile = command.args.at(-1) ?? '';
+      jobs.push(JSON.parse(readFileSync(jobFile, 'utf8')));
       return result;
     },
   };
-  return { agent: adkAgent({ sandbox, doorPort: 1, models, now: () => 0 }), commands };
+  return { agent: adkAgent({ sandbox, doorPort: 1, models, now: () => 0 }), commands, jobs };
 }

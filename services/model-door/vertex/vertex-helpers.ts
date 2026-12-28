@@ -3,10 +3,18 @@ import type { IncomingMessage } from 'node:http';
 
 export const MAX_BODY = 20 * 1024 * 1024;
 
-export function parsePath(path: string): { model: string; action: string } | null {
-  const match = /^\/gemini\/v1beta\/models\/([^:/]+):(.+)$/.exec(path);
-  if (!match?.[1] || !match[2]) return null;
-  return { model: match[1], action: match[2] };
+export function parsePath(
+  path: string,
+): { model: string; action: string; callId: string | null } | null {
+  const match = /^\/gemini(?:\/calls\/([^/]+))?\/v1beta\/models\/([^:/]+):(.+)$/.exec(path);
+  if (!match?.[2] || !match[3]) return null;
+  const callId = match[1] ?? null;
+  if (callId !== null && !isUuid(callId)) return null;
+  return { model: match[2], action: match[3], callId };
+}
+
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
 export function filterQuery(query: string): string {

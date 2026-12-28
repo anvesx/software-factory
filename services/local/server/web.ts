@@ -7,6 +7,7 @@ import { peopleRoutes } from '#features/people/routes.ts';
 import { runRoutes } from '#features/runs/routes.ts';
 import type { StartDeps } from '#features/runs/start/start.ts';
 import { steerRoutes } from '#features/steer/routes.ts';
+import { usageRoutes } from '#features/usage/routes.ts';
 import { apiServer } from '#services/api/server.ts';
 import { planRoutes } from '../workers/plan-talk.ts';
 import { diffFrom } from '../worlds/diff.ts';
@@ -44,12 +45,18 @@ function googleFromSettings({ accounts, choices, now }: Parts, origin: string) {
 }
 
 function everyRoute(parts: Parts, deps: StartDeps, origin: string) {
-  const { stores, store, people, customerId, now, workDir } = parts;
+  const { stores, store, people, customerId, now, workDir, accounts } = parts;
   return [
     ...runRoutes({ ...deps, diffOf: diffFrom(workDir) }),
     ...decisionRoutes({ store, signer: parts.signer, customerId, now }),
     ...controlRoutes({ store, customerId }),
     ...steerRoutes({ store, customerId, newId: newSecret, now }),
+    ...usageRoutes({
+      usage: stores.usage,
+      customerId,
+      now,
+      machineMicrosPerMonth: accounts.machineMicrosPerMonth,
+    }),
     ...planRoutes(parts),
     ...peopleRoutes({ people, sessions: stores.sessions }),
     ...personConnectionRoutes(parts, origin),

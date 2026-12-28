@@ -11,8 +11,19 @@ test("an agent's edit inside the plan becomes a patch with the right tree", asyn
   assert.ok(patch);
   assert.equal(patch.base, commit);
   assert.equal(patch.worker, 'sonnet');
+  assert.equal(patch.filesChanged, 2);
   assert.equal(patch.tree, await room.treeOf('HEAD'));
   assert.equal(await room.git('show', `${patch.commit}:src/total.mjs`), 'new\n');
+});
+
+test('a rename counts as one changed file, including names with newlines', async () => {
+  const { step, context, evidence } = await setUp(async ({ cwd }) => {
+    const { rename } = await import('node:fs/promises');
+    await rename(`${cwd}/src/total.mjs`, `${cwd}/src/odd\nname.mjs`);
+  });
+  await evidence.add('plan', { summary: 'Rename it', steps: ['Rename'], paths: ['src'] });
+  await step(context);
+  assert.equal((await evidence.latest('patch'))?.filesChanged, 2);
 });
 
 test('attempt 2 uses the next worker and its prompt holds the feedback', async () => {

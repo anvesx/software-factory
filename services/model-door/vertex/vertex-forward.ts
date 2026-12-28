@@ -11,10 +11,10 @@ export interface GoogleDoor {
   token: (fresh?: boolean) => Promise<string>;
   fetch?: (url: string | URL | Request, init?: RequestInit) => Promise<Response>;
 }
-
 export interface ModelRequest {
   model: string;
   action: string;
+  callId: string | null;
   query: string;
   body: Uint8Array;
   signal: AbortSignal;

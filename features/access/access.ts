@@ -16,6 +16,7 @@ const minimumRole: Record<Action, Role> = {
   'approve-merge': 'owner',
   connect: 'requester',
   'manage-users': 'admin',
+  'see-usage': 'admin',
 };
 
 export function allowedActions(role: Role): Action[] {

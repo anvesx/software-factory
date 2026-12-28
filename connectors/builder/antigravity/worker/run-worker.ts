@@ -17,13 +17,16 @@ export async function runWorkerInSandbox(parts: {
   worker: GeminiWorker;
   prompt: string;
   timeoutMs: number;
+  callId?: string;
 }) {
-  const { sandbox, doorPort, models, python, cwd, state, port, worker, prompt, timeoutMs } = parts;
+  const { sandbox, doorPort, models, python, cwd, state, port, worker, prompt, timeoutMs, callId } =
+    parts;
+  const call = callId ? `/calls/${callId}` : '';
   const job = {
     prompt,
     model: models[worker],
     folder: cwd,
-    baseUrl: `http://127.0.0.1:${doorPort}/gemini`,
+    baseUrl: `http://127.0.0.1:${doorPort}/gemini${call}`,
     port,
     state,
   };

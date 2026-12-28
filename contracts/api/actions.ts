@@ -14,5 +14,7 @@ export const ACTIONS = [
   'connect',
   /** Let people in, change roles, and set up the GitHub App. */
   'manage-users',
+  /** Read what tickets cost and what agents were asked. Prompts hold customer code. */
+  'see-usage',
 ] as const;
 export type Action = (typeof ACTIONS)[number];

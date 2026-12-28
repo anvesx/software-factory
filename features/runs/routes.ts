@@ -1,7 +1,7 @@
 /** The console's routes for reading tickets and runs, and for starting a run. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { NotFound } from '#contracts/api/http.ts';
-import type { Patch } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import { listRuns, ticketsOf } from './list.ts';
 import type { StartDeps } from './start/start.ts';

@@ -1,9 +1,9 @@
 /** Reads the settings file `.factory/factory.env` and says exactly what is missing from it. */
 import { readFile } from 'node:fs/promises';
 import { parseEnv } from 'node:util';
+import { microsFrom } from './dollars.ts';
 import {
   BadFactoryEnv,
-  dailyLimitMicrosFrom,
   plainAddress,
   refuseMissing,
   refuseSameModel,
@@ -12,12 +12,16 @@ import {
 
 export { BadFactoryEnv };
 
+const USUAL_LIMIT_MICROS = 1_000_000_000;
+
 export type FactoryEnv = {
   google: { clientId: string; clientSecret: string; domain?: string };
   models: { project: string; location: string; flash: string; pro: string; check: string };
   pulseUrls: string[];
   gitHubOrg?: string;
   dailyLimitMicros: number;
+  /** Null when the owner has not said what the machine costs. */
+  machineMicrosPerMonth: number | null;
 };
 
 export async function factoryEnv(file: string): Promise<FactoryEnv> {
@@ -29,7 +33,8 @@ export async function factoryEnv(file: string): Promise<FactoryEnv> {
   refuseSameModel(read);
   const domain = read('GOOGLE_DOMAIN');
   const gitHubOrg = read('GITHUB_ORG');
-  const dailyLimitMicros = dailyLimitMicrosFrom(read('GEMINI_DAILY_LIMIT_USD'));
+  const dailyLimitMicros = microsFrom(read, 'GEMINI_DAILY_LIMIT_USD') ?? USUAL_LIMIT_MICROS;
+  const machineMicrosPerMonth = microsFrom(read, 'MACHINE_COST_USD_PER_MONTH');
   return {
     google: {
       clientId: read('GOOGLE_CLIENT_ID'),
@@ -46,5 +51,6 @@ export async function factoryEnv(file: string): Promise<FactoryEnv> {
     pulseUrls: read('PULSE_URLS').split(',').map(plainAddress),
     ...(gitHubOrg && { gitHubOrg }),
     dailyLimitMicros,
+    machineMicrosPerMonth,
   };
 }

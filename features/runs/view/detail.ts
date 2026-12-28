@@ -1,6 +1,7 @@
 /** One run in full: its history and the newest evidence, as far as this person may see it. */
 import type { Me, RunDetail, RunSummary } from '#contracts/api/console.ts';
-import type { EvidenceLog, Patch } from '#contracts/handoff/evidence.ts';
+import type { EvidenceLog } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { shownTests } from './shown-tests.ts';
 import type { Moment } from './timeline.ts';

@@ -1,5 +1,4 @@
 /** Keeps what Gemini calls cost in Postgres, and refuses a call that could pass the daily limit. */
-import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { Spending } from '#contracts/ports/guards/spending.ts';
 import { DailyLimitReached } from '#contracts/ports/guards/spending.ts';
@@ -25,17 +24,20 @@ export function postgresSpending(settings: {
         if (used + call.micros > dailyLimitMicros) {
           throw new DailyLimitReached(dailyLimitMicros, used, call.micros);
         }
-        const id = randomUUID();
-        await client.query(
-          'insert into gemini_calls (id, at, model, micros) values ($1, $2, $3, $4)',
-          [id, at, call.model, call.micros],
+        const { rows } = await client.query<{ id: string }>(
+          `insert into gemini_calls (at, model, micros, agent_call_id)
+           values ($1, $2, $3, $4) returning id`,
+          [at, call.model, call.micros, call.callId],
         );
+        const id = rows[0]?.id;
+        if (!id) throw new Error('Postgres did not return the saved Gemini call id');
         return id;
       }),
-    settle: async (id, micros) => {
+    settle: async (id, cost) => {
       await pool.query(
-        'update gemini_calls set micros = $2, settled = true where id = $1 and not settled',
-        [id, micros],
+        `update gemini_calls set micros = $2, input_tokens = $3, output_tokens = $4, settled = true
+         where id = $1 and not settled`,
+        [id, cost.micros, cost.inputTokens, cost.outputTokens],
       );
     },
   };

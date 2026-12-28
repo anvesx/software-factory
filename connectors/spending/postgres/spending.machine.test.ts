@@ -23,8 +23,8 @@ after(async () => {
 
 const spending = (dailyLimitMicros: number, from = pool) =>
   postgresSpending({ pool: from, now: () => new Date(clock), dailyLimitMicros });
-const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros });
-
+const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros, callId: null });
+const cost = (micros: number) => ({ micros, inputTokens: 10, outputTokens: 2 });
 test('a call that would pass the limit is refused with a sentence, and is not recorded', async () => {
   const record = spending(1_000_000);
   await record.reserve(call(800_000));
@@ -39,8 +39,8 @@ test('a call that would pass the limit is refused with a sentence, and is not re
 test('the real cost replaces the amount set aside, once', async () => {
   const record = spending(1_000_000);
   const id = await record.reserve(call(900_000));
-  await record.settle(id, 100_000);
-  await record.settle(id, 0);
+  await record.settle(id, cost(100_000));
+  await record.settle(id, cost(0));
   await record.reserve(call(900_000));
   await assert.rejects(record.reserve(call(1)), /\$1\.00 is used/);
 });
@@ -62,7 +62,7 @@ for (const [today, tomorrow] of [
     const id = await record.reserve(call(1_000_000));
     await assert.rejects(record.reserve(call(1)), { name: 'DailyLimitReached' });
     clock = `${tomorrow}T00:00:00.000Z`;
-    await record.settle(id, 700_000);
+    await record.settle(id, cost(700_000));
     await record.reserve(call(1_000_000));
     await assert.rejects(record.reserve(call(1)), { name: 'DailyLimitReached' });
   });

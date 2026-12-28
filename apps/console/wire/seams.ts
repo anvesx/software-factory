@@ -28,7 +28,7 @@ export function installSeams(app: App, signIn: SignInFacts): void {
 }
 
 /** Rewrites what is about to be shown in one box. The design's script still decides when. */
-function filterWrites(box: HTMLElement, filter: (html: string) => string): void {
+export function filterWrites(box: HTMLElement, filter: (html: string) => string): void {
   const own = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   Object.defineProperty(box, 'innerHTML', {
     configurable: true,
