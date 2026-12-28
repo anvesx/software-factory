@@ -6,15 +6,22 @@ import type { GoogleSettings } from './settings.ts';
 
 const AUTHORIZE = 'https://accounts.google.com/o/oauth2/v2/auth';
 
+/** Without a limit, a sign-in would hang for as long as Google does. */
+const WAIT_MS = 15_000;
+
 export function googleLogin(
   options: Omit<GoogleSettings, 'fetch'> & Partial<Pick<GoogleSettings, 'fetch'>>,
 ): Login {
-  const settings = { ...options, fetch: options.fetch ?? globalThis.fetch };
+  const settings = { ...options, fetch: withDeadline(options.fetch ?? globalThis.fetch) };
   return {
     knownPeople: [],
     startUrl: (attempt, loginHint) => startUrl(settings, attempt, loginHint),
     finish: (callback, attempt) => finishSignIn(settings, callback, attempt),
   };
+}
+
+function withDeadline(fetch: typeof globalThis.fetch): typeof globalThis.fetch {
+  return (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(WAIT_MS) });
 }
 
 function startUrl(settings: GoogleSettings, attempt: SignInTry, loginHint?: string): string {

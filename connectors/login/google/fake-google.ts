@@ -36,7 +36,10 @@ function encode(value: object): string {
 
 export function fakeGoogle(token: string, tokenStatus = 200) {
   const posts: URLSearchParams[] = [];
+  const signals: unknown[] = [];
   const fetch: typeof globalThis.fetch = async (input, init) => {
+    signals.push(init?.signal);
+    init?.signal?.throwIfAborted();
     if (String(input) === 'https://www.googleapis.com/oauth2/v3/certs') {
       const jwk = published.publicKey.export({ format: 'jwk' });
       return Response.json({ keys: [{ ...jwk, kid: 'key-1', alg: 'RS256' }] });
@@ -58,5 +61,5 @@ export function fakeGoogle(token: string, tokenStatus = 200) {
     now: () => NOW,
     fetch,
   });
-  return { login, posts };
+  return { login, posts, signals };
 }
