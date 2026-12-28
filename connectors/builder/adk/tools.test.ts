@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
 import { test } from 'node:test';
-import { listFiles, readText, searchText } from './tools.ts';
+import { searchText } from './search-text.ts';
+import { listFiles, readText } from './tools.ts';
 
 async function folder(t: TestContext) {
   const outside = await realpath(await mkdtemp(path.join(tmpdir(), 'tools-')));
@@ -31,11 +32,13 @@ test('list_files names one folder, with a slash after each folder', async (t) =>
   assert.deepEqual(await listFiles(root, '.'), ['a.txt', 'link.txt', 'src/', 'up']);
 });
 
-test('read_file gives the text, cut at 100 KB', async (t) => {
+test('read_file and search_text go no further than 100 KB into a file', async (t) => {
   const root = await folder(t);
   assert.equal(await readText(root, 'src/b.txt'), 'a.b needle');
-  await writeFile(path.join(root, 'big.txt'), 'x'.repeat(101 * 1024));
+  await writeFile(path.join(root, 'big.txt'), `early\n${'x'.repeat(100 * 1024)}\nlate`);
   assert.equal((await readText(root, 'big.txt')).length, 100 * 1024);
+  assert.deepEqual(await searchText(root, 'early', '.'), ['big.txt:1: early']);
+  assert.deepEqual(await searchText(root, 'late', '.'), []);
 });
 
 test('search_text finds plain text by file and line, not outside and not in packages', async (t) => {
