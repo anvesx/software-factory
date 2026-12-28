@@ -1,4 +1,4 @@
-/** The ways a model worker can fail, tested the same for every agent that runs one in a sandbox. */
+/** How a model worker answers and fails, tested the same for every agent that runs one in a sandbox. */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
@@ -34,3 +34,22 @@ const failures = (good: SandboxResult): [string, SandboxResult, RegExp][] => [
   ['answers with nothing', { ...good, output: '{"text":""}' }, /no answer/],
   ['names its own error', { ...good, exitCode: 1, output: '{"error":"model said no"}' }, /said no/],
 ];
+
+type Answering = Pick<Subject, 'good' | 'task'> & {
+  agentWith: (result: SandboxResult) => { agent: Agent; jobs: Array<{ baseUrl: string }> };
+};
+
+/** A question with a record of its own asks through an address that names it. */
+export function testAnswerAndAddress({ good, task, agentWith }: Answering) {
+  test('the last line is the answer, and a recorded question names its call', async () => {
+    const { agent, jobs } = agentWith(good);
+    assert.deepEqual(await agent.ask(task), { text: 'hi', worker: 'gemini-flash', tookMs: 0 });
+    const callId = '3c6b0c2f-502a-4d5d-905d-57a78341ef50';
+    await agent.ask({ ...task, callId });
+    const door = 'http://127.0.0.1:1/gemini';
+    assert.deepEqual(
+      jobs.map((job) => job.baseUrl),
+      [door, `${door}/calls/${callId}`],
+    );
+  });
+}

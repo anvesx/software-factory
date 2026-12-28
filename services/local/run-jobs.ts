@@ -6,6 +6,7 @@ import { githubApprovals } from '#services/github-approvals/github-approvals.ts'
 import { planPoster } from '#services/plan-post/plan-post.ts';
 import { stepRunner } from '#services/step-runner/step-runner.ts';
 import { startAnswerer } from './workers/plan-talk.ts';
+import { runAgent } from './workers/recording.ts';
 import type { Parts } from './worlds/parts.ts';
 import { steps } from './worlds/steps.ts';
 
@@ -43,7 +44,8 @@ function ticketRunner(parts: Parts) {
     maxAttempts: settings.maxAttempts,
     world: async (run) => {
       const full = await parts.worlds.full(run);
-      return { tickets: full.tickets, repo: full.repo, steps: steps({ ...parts, ...full }) };
+      const agent = runAgent(parts, run);
+      return { tickets: full.tickets, repo: full.repo, steps: steps({ ...parts, ...full, agent }) };
     },
   });
 }

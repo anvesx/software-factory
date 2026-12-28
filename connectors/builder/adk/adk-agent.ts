@@ -25,7 +25,8 @@ export function adkAgent(options: {
       const started = now();
       const temp = await realpath(await mkdtemp(path.join(tmpdir(), 'adk-run-')));
       try {
-        const job = { prompt: task.prompt, model, folder: task.cwd, doorPort };
+        const baseUrl = modelBase(doorPort, task.callId);
+        const job = { prompt: task.prompt, model, folder: task.cwd, baseUrl };
         const jobFile = path.join(temp, 'job.json');
         await writeFile(jobFile, JSON.stringify(job));
         const result = await sandbox.run({
@@ -43,4 +44,9 @@ export function adkAgent(options: {
       }
     },
   };
+}
+
+function modelBase(doorPort: number, callId?: string): string {
+  const call = callId ? `/calls/${callId}` : '';
+  return `http://127.0.0.1:${doorPort}/gemini${call}`;
 }

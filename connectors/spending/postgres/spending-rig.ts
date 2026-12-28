@@ -24,4 +24,5 @@ export async function tearDown() {
 export const spending = (dailyLimitMicros: number, from = pool) =>
   postgresSpending({ pool: from, now: () => new Date(clock.value), dailyLimitMicros });
 
-export const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros });
+export const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros, callId: null });
+export const cost = (micros: number) => ({ micros, inputTokens: 10, outputTokens: 2 });

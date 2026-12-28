@@ -6,6 +6,7 @@ import { openRunRoom } from '#packages/run-rooms/run-rooms.ts';
 import { planAnswerer } from '#services/plan-talk/answerer.ts';
 import { newSecret } from '../server/stores.ts';
 import type { Parts } from '../worlds/parts.ts';
+import { talkAgent } from './recording.ts';
 
 const FIVE_MINUTES = 300_000;
 
@@ -30,7 +31,7 @@ export function planRoutes(parts: Parts) {
 
 /** The agent reads the same code the plan was made from, in a folder of its own. */
 export function startAnswerer(parts: Parts) {
-  const { store, customerId, workDir, agent, settings } = parts;
+  const { store, customerId, workDir, settings } = parts;
   return planAnswerer({
     ...{ store, customerId, timeoutMs: FIVE_MINUTES },
     helper: async (run) => {
@@ -41,7 +42,12 @@ export function startAnswerer(parts: Parts) {
       const room = await openRunRoom({ ...place, remoteUrl: repo.remoteUrl });
       await room.checkout(base);
       const ticket = await tickets.get(run.ticketId);
-      return { ticket, agent, worker: settings.workers.reader, cwd: room.files };
+      return {
+        ticket,
+        agent: talkAgent(parts, run.id),
+        worker: settings.workers.reader,
+        cwd: room.files,
+      };
     },
     log: (line) => console.error(line),
   });

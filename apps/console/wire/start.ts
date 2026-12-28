@@ -20,9 +20,9 @@ import {
   sayWhenBroken,
   sayWhenSlow,
 } from './sign-in/session.ts';
+import { installUsage } from './usage/install.ts';
 
 const EVERY_MS = 2000;
-
 const page = globalThis as unknown as Page;
 
 async function start(): Promise<void> {
@@ -42,6 +42,7 @@ async function start(): Promise<void> {
   await addScript('design/scripts/panels.js');
   installPlanPanel(app as AccountsApp);
   keepFresh(app, wire, me ? installAccounts(wire) : null);
+  if (me) installUsage(wire);
 }
 
 function pause(): Promise<void> {

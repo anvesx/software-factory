@@ -3,13 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { AgentFailed } from '#contracts/ports/work/agent.ts';
-import { testWorkerFailures } from '#packages/test-kit/worker-failures-rig.ts';
+import { testAnswerAndAddress, testWorkerFailures } from '#packages/test-kit/model-worker-rig.ts';
 import { agentWith, good, task } from './fake-sandbox.ts';
 
-test('the last line is the answer, whatever came before it', async () => {
-  const { agent } = agentWith(good);
-  assert.deepEqual(await agent.ask(task), { text: 'hi', worker: 'gemini-flash', tookMs: 0 });
-});
+testAnswerAndAddress({ good, task, agentWith });
 
 test('each task gets its own state folder, never the task folder, and it is deleted', async () => {
   const { agent, commands } = agentWith(good);

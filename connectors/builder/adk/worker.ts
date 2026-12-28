@@ -8,15 +8,14 @@ const [jobPath] = process.argv.slice(2);
 if (!jobPath) process.exit(1);
 
 const job = z
-  .object({ prompt: z.string(), model: z.string(), folder: z.string(), doorPort: z.number() })
+  .object({ prompt: z.string(), model: z.string(), folder: z.string(), baseUrl: z.url() })
   .parse(JSON.parse(await readFile(jobPath, 'utf8')));
 
-const base = `http://127.0.0.1:${job.doorPort}/gemini`;
 const apiKey = 'dummy-key';
 
 class DoorGemini extends Gemini {
   override getHttpOptions() {
-    return { ...super.getHttpOptions(), baseUrl: base };
+    return { ...super.getHttpOptions(), baseUrl: job.baseUrl };
   }
 }
 

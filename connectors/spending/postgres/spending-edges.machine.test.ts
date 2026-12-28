@@ -4,6 +4,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import {
   call,
   clock,
+  cost,
   database,
   resetClockAndData,
   setUp,
@@ -26,7 +27,7 @@ test('a call may use exactly what is left, and one never settled keeps its share
 
 test('sums too large for a 32-bit number still add up', async () => {
   const record = spending(3_000_000_000);
-  await record.settle(await record.reserve(call(2_500_000_000)), 2_500_000_000);
+  await record.settle(await record.reserve(call(2_500_000_000)), cost(2_500_000_000));
   await record.reserve(call(400_000_000));
   await assert.rejects(record.reserve(call(600_000_000)), limitReached);
 });

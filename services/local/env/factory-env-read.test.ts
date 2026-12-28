@@ -16,6 +16,7 @@ test('a full file is read, with the optional settings left out', async (t) => {
     },
     pulseUrls: ['https://pulse.example', 'https://uat.pulse.example'],
     dailyLimitMicros: 1_000_000_000,
+    machineMicrosPerMonth: null,
   });
 });
 

@@ -63,6 +63,12 @@ export async function record(
   const base = await room.commitOf(BASE_REF);
   const tree = await room.treeOf(commit);
   const id = await patchId(room, base, commit);
-  await evidence.add('patch', { base, commit, tree, patchId: id, worker });
+  const filesChanged = await countFiles(room, base, commit);
+  await evidence.add('patch', { base, commit, tree, patchId: id, worker, filesChanged });
   return { kind: 'done', note: `${worker} built the change` };
+}
+
+async function countFiles(room: GitRoom, base: string, commit: string): Promise<number> {
+  const names = await room.git('diff', '--name-only', '--find-renames', '-z', base, commit);
+  return names.split('\0').filter(Boolean).length;
 }

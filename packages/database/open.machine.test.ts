@@ -36,6 +36,7 @@ test('a database from version 1 keeps its runs and gains the new tables', async 
       '005-github-accounts.sql',
       '006-several-repos.sql',
       '007-run-place.sql',
+      '008-agent-calls.sql',
     ],
   );
   await Promise.all(pools.map((each) => each.end()));
