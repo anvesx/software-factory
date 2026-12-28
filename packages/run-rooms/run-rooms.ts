@@ -7,7 +7,7 @@ import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import { GitRoom } from '#packages/git-room/room.ts';
 import { runInRoom } from '#packages/test-run/run-tests.ts';
 
-export type RoomName = 'read' | 'build' | 'verify' | 'push' | 'watch' | 'talk';
+type RoomName = 'read' | 'build' | 'verify' | 'push' | 'watch' | 'talk';
 
 /** In the build room: the parent commit that the change is built on. */
 export const BASE_REF = 'refs/factory/base';

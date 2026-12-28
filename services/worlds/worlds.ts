@@ -11,7 +11,7 @@ import type { RepoOptions, RepoWorld } from './repos.ts';
 import { repos } from './repos.ts';
 import { linkOf, placeOf } from './run-place/links.ts';
 
-export type RunRepo = Pick<Run, 'ownerId' | 'repo' | 'repositoryId' | 'parentBranch'>;
+type RunRepo = Pick<Run, 'ownerId' | 'repo' | 'repositoryId' | 'parentBranch'>;
 
 export type Worlds = {
   /** The person's cards. Needs only Pulse, so it works before GitHub is connected. */

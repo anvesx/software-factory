@@ -22,7 +22,7 @@ export async function readUnlessPressed(page: Connecting): Promise<void> {
 }
 
 /** Reads the connections, and the repos of someone who just signed in at GitHub. */
-export async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
+async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
   const { wire, state, redraw } = page;
   const view = await wire.api.get<ConnectionsView>('/api/connections');
   // An old answer must not replace work started after this read.
