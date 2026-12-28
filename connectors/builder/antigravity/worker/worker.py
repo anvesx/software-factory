@@ -1,5 +1,10 @@
 """One Antigravity agent with file tools. Usage: worker.py <job.json>"""
-import asyncio, functools, importlib.metadata, json, os, sys
+import asyncio
+import functools
+import importlib.metadata
+import json
+import os
+import sys
 
 def fail(message: str) -> None:
     print(json.dumps({'error': message}), file=sys.stdout, flush=True)
@@ -20,11 +25,12 @@ prompt, model, folder, base_url, port, state = (
 
 os.environ['NO_PROXY'] = os.environ['no_proxy'] = 'localhost,127.0.0.1'
 
-from google.antigravity import Agent, LocalAgentConfig, types
-from google.antigravity.hooks import policy
-from google.antigravity.models import GeminiAPIEndpoint, ModelTarget, ModelType
-from google.antigravity.proto import localharness_pb2
-from worker_notes import Notes
+# These come after the version check and NO_PROXY, because the package reads both on import.
+from google.antigravity import Agent, LocalAgentConfig, types  # noqa: E402
+from google.antigravity.hooks import policy  # noqa: E402
+from google.antigravity.models import GeminiAPIEndpoint, ModelTarget, ModelType  # noqa: E402
+from google.antigravity.proto import localharness_pb2  # noqa: E402
+from worker_notes import Notes  # noqa: E402
 
 if int(port):
     localharness_pb2.InputConfig = functools.partial(

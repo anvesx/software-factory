@@ -1,34 +1,11 @@
 /** A local stand-in for Pulse's REST API: keeps cards in memory and remembers what it was asked. */
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
+import type { Card } from './fake-card.ts';
+import { ANA, TOKEN } from './fake-card.ts';
 import { pulseTickets } from './pulse-tickets.ts';
-
-export const TOKEN = 'pulse_pat_secret123';
-export const ANA = 'user-ana';
-type Card = Record<string, unknown> & { id: string };
-
-const usual = {
-  'Ticket id': '`A-1`',
-  'Kind of work': 'bug-fix',
-  'Blocked by': 'nothing',
-  'May change only': '`src/a`',
-};
-
-/** A card as Pulse sends it. A fact set to `null` is left out. */
-export function card(id: string, facts: Record<string, string | null> = {}, changes = {}): Card {
-  const lines = Object.entries({ ...usual, 'Ticket id': `\`${id}\``, ...facts })
-    .filter(([, value]) => value !== null)
-    .map(([name, value]) => `- **${name}:** ${value}`);
-  return {
-    id: `card-${id}`,
-    title: `${id} Fix the thing`,
-    description: `## Why\n\nBecause.\n\n## Facts\n\n${lines.join('\n')}`,
-    status: 'NOT_STARTED',
-    creator: { id: ANA, name: 'Ana' },
-    ...changes,
-  };
-}
 
 type Asked = { route: string; token: string | undefined; body: unknown };
 type Broken =
@@ -38,22 +15,9 @@ type Broken =
 export async function connect(t: TestContext, cards: Card[]) {
   const asked: Asked[] = [];
   const state: { broken: Broken; now: number } = { broken: undefined, now: 0 };
-  const server = createServer(async (request, response) => {
-    let text = '';
-    for await (const chunk of request) text += chunk;
-    const route = `${request.method} ${request.url}`;
-    const body = text ? JSON.parse(text) : null;
-    asked.push({ route, token: request.headers.authorization, body });
-    const found = cards.find(({ id }) => request.url?.startsWith(`/api/tasks/${id}`));
-    if (request.method === 'PATCH' && found && !state.broken) Object.assign(found, body);
-    const answer = JSON.stringify(found ? { item: found } : { items: cards });
-    const only = state.broken?.only;
-    const broken = !only || only === request.method ? state.broken : undefined;
-    if (broken?.hang) return;
-    const headers = { 'content-type': 'application/json', ...broken?.headers };
-    response.writeHead(broken?.status ?? 200, headers);
-    response.end(broken?.body ?? answer);
-  });
+  const server = createServer((request, response) =>
+    handleRequest({ request, response, cards, asked, state }),
+  );
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const stop = () =>
     new Promise<void>((done) => {
@@ -73,4 +37,42 @@ export async function connect(t: TestContext, cards: Card[]) {
   });
   const writes = () => asked.filter((a) => !a.route.startsWith('GET '));
   return { source, asked, state, stop, url, logged, writes };
+}
+
+type HandleRequestOptions = {
+  request: IncomingMessage;
+  response: ServerResponse;
+  cards: Card[];
+  asked: Asked[];
+  state: { broken: Broken; now: number };
+};
+
+async function handleRequest(options: HandleRequestOptions): Promise<void> {
+  const { request, response, cards, asked, state } = options;
+  const text = await readBody(request);
+  const method = request.method ?? 'GET';
+  const route = `${method} ${request.url}`;
+  const body = text ? JSON.parse(text) : null;
+  asked.push({ route, token: request.headers.authorization, body });
+  const found = cards.find(({ id }) => request.url?.startsWith(`/api/tasks/${id}`));
+  if (method === 'PATCH' && found && !state.broken) Object.assign(found, body);
+  const answer = JSON.stringify(found ? { item: found } : { items: cards });
+  const broken = brokenFor(state, method);
+  if (broken?.hang) return;
+  response.writeHead(broken?.status ?? 200, {
+    'content-type': 'application/json',
+    ...broken?.headers,
+  });
+  response.end(broken?.body ?? answer);
+}
+
+async function readBody(request: IncomingMessage): Promise<string> {
+  let text = '';
+  for await (const chunk of request) text += chunk;
+  return text;
+}
+
+function brokenFor(state: { broken: Broken; now: number }, method: string): Broken {
+  const only = state.broken?.only;
+  return !only || only === method ? state.broken : undefined;
 }

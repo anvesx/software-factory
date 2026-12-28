@@ -3,12 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import {
-  createFile,
-  editLineOne,
-  offeredTools,
-  viewFile,
-} from '#connectors/builder/antigravity/fake-gemini.ts';
+import { offeredTools } from '#connectors/builder/antigravity/fake-gemini.ts';
+import { createFile, editLineOne, viewFile } from '#connectors/builder/antigravity/tool-calls.ts';
 import { skip, start } from './antigravity-rig.ts';
 
 test('it creates a file, edits it, and answers', { skip }, async (t) => {

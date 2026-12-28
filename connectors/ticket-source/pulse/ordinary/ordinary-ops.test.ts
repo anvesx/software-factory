@@ -1,7 +1,8 @@
 /** Proves get, comment, close work for ordinary cards the same as Facts cards. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANA, connect } from '../fake-pulse.ts';
+import { ANA } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 const ordinary = (title: string, changes = {}) => ({
   id: `card-${title.replace(/\s/g, '-')}`,

@@ -1,7 +1,7 @@
 /** The steps a person takes to connect Pulse and GitHub, against stand-ins for both. */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
+import { TOKEN } from '#connectors/ticket-source/pulse/fake-card.ts';
 import type { ConnectionsView } from '#contracts/api/connections.ts';
 import type { Choices } from '../env/choices.ts';
 import { GEMINI_TOKEN } from '../stand-ins/gemini.ts';

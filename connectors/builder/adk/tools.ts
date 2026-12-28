@@ -5,19 +5,11 @@ import path from 'node:path';
 const MAX_FILE = 100 * 1024;
 const MAX_SEARCH = 200;
 
-export class OutsideFolder extends Error {
+class OutsideFolder extends Error {
   name = 'OutsideFolder';
   constructor(name: string) {
     super(`outside the folder: ${name}`);
   }
-}
-
-async function check(root: string, name: string): Promise<string> {
-  const full = path.resolve(root, name);
-  const real = await realpath(full);
-  const base = await realpath(root);
-  if (real !== base && !real.startsWith(base + path.sep)) throw new OutsideFolder(name);
-  return real;
 }
 
 export async function listFiles(root: string, folder: string): Promise<string[]> {
@@ -27,6 +19,14 @@ export async function listFiles(root: string, folder: string): Promise<string[]>
     .filter((entry) => entry.name !== 'node_modules')
     .map((entry) => (entry.isDirectory() ? `${entry.name}/` : entry.name))
     .sort();
+}
+
+async function check(root: string, name: string): Promise<string> {
+  const full = path.resolve(root, name);
+  const real = await realpath(full);
+  const base = await realpath(root);
+  if (real !== base && !real.startsWith(base + path.sep)) throw new OutsideFolder(name);
+  return real;
 }
 
 export async function readText(root: string, file: string): Promise<string> {
@@ -45,26 +45,34 @@ export async function searchText(root: string, term: string, folder: string): Pr
   const dir = await check(root, folder);
   const base = await realpath(root);
   const matches: string[] = [];
-  await scan(base, dir, term, matches);
+  await scan({ base, dir, term, out: matches });
   return matches;
 }
 
-async function scan(base: string, dir: string, term: string, out: string[]): Promise<void> {
-  if (out.length >= MAX_SEARCH) return;
-  const entries = await readdir(dir, { withFileTypes: true });
+type ScanCtx = { base: string; dir: string; term: string; out: string[] };
+
+async function scan(ctx: ScanCtx): Promise<void> {
+  if (ctx.out.length >= MAX_SEARCH) return;
+  const entries = await readdir(ctx.dir, { withFileTypes: true });
   for (const entry of entries) {
-    if (out.length >= MAX_SEARCH) return;
-    if (entry.isDirectory()) {
-      if (entry.name !== 'node_modules') await scan(base, path.join(dir, entry.name), term, out);
-    } else if (entry.isFile()) {
-      const full = path.join(dir, entry.name);
-      const rel = path.relative(base, full);
-      let num = 0;
-      for (const line of (await readFile(full, 'utf8')).split('\n')) {
-        num++;
-        if (out.length >= MAX_SEARCH) return;
-        if (line.includes(term)) out.push(`${rel}:${num}: ${line}`);
-      }
-    }
+    if (ctx.out.length >= MAX_SEARCH) return;
+    await scanEntry(ctx, entry);
+  }
+}
+
+async function scanEntry(ctx: ScanCtx, entry: import('node:fs').Dirent): Promise<void> {
+  if (entry.isDirectory() && entry.name !== 'node_modules') {
+    await scan({ ...ctx, dir: path.join(ctx.dir, entry.name) });
+  } else if (entry.isFile()) {
+    await scanFile(ctx, entry);
+  }
+}
+
+async function scanFile(ctx: ScanCtx, entry: import('node:fs').Dirent): Promise<void> {
+  const full = path.join(ctx.dir, entry.name);
+  const rel = path.relative(ctx.base, full);
+  const lines = (await readFile(full, 'utf8')).split('\n');
+  for (let num = 0; num < lines.length && ctx.out.length < MAX_SEARCH; num++) {
+    if (lines[num]?.includes(ctx.term)) ctx.out.push(`${rel}:${num + 1}: ${lines[num]}`);
   }
 }

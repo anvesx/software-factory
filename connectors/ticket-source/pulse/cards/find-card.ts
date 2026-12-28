@@ -1,7 +1,6 @@
 /** Finds the one card that has a ticket id. Two cards with the same id are an error, never a guess. */
 import { TicketNotFound } from '#contracts/ports/work/ticket-source.ts';
-import { idOf } from './card-id.ts';
-import { BadCard } from './card-parts.ts';
+import { BadCard, idOf } from './card-parts.ts';
 import type { Card } from './cards.ts';
 
 export function findCard(id: string, cards: Card[]): Card {

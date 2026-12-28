@@ -16,15 +16,9 @@ export function postgresPeople({ pool, now }: { pool: Pool; now: () => Date }): 
       const { rows } = await pool.query(`select ${USER_COLUMNS} from users where id = $1`, [id]);
       return rows[0] ? toUser(rows[0]) : null;
     },
-    async signIn(person) {
-      return doSignIn(pool, now, person);
-    },
-    async invite(email, role, by) {
-      return doInvite(pool, now, email, role, by);
-    },
-    async change(id, change, by) {
-      return doChange(pool, now, id, change, by);
-    },
+    signIn: (person) => doSignIn({ pool, now, person }),
+    invite: (email, role, by) => doInvite({ pool, now, email, role, by }),
+    change: (id, change, by) => doChange({ pool, now, id, change, by }),
     async history(id) {
       const { rows } = await pool.query(
         `select at, by_whom as by, note from user_changes where user_id = $1 order by number`,

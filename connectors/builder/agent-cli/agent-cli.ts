@@ -34,21 +34,6 @@ const COMMANDS: Record<CliWorker, (prompt: string) => Command> = {
   }),
 };
 
-const isCli = (worker: Worker): worker is CliWorker => Object.hasOwn(COMMANDS, worker);
-
-export function commandFor(worker: CliWorker, prompt: string): Command {
-  return COMMANDS[worker](prompt);
-}
-
-function checked(worker: Worker, result: SandboxResult): string {
-  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${crashText(result.output)}`);
-  if (result.timedOut) throw fail('timed out');
-  if (result.exitCode !== 0) throw fail(`exit ${result.exitCode}`);
-  const text = answerIn(worker, result.output);
-  if (!text) throw fail('empty answer');
-  return text;
-}
-
 export function agentCli(options: {
   sandbox: Sandbox;
   stateDirs: Record<CliWorker, string[]>;
@@ -69,4 +54,21 @@ export function agentCli(options: {
       return { text: checked(worker, result), worker, tookMs: now() - started };
     },
   };
+}
+
+export function commandFor(worker: CliWorker, prompt: string): Command {
+  return COMMANDS[worker](prompt);
+}
+
+function checked(worker: Worker, result: SandboxResult): string {
+  const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${crashText(result.output)}`);
+  if (result.timedOut) throw fail('timed out');
+  if (result.exitCode !== 0) throw fail(`exit ${result.exitCode}`);
+  const text = answerIn(worker, result.output);
+  if (!text) throw fail('empty answer');
+  return text;
+}
+
+function isCli(worker: Worker): worker is CliWorker {
+  return Object.hasOwn(COMMANDS, worker);
 }

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Page } from 'playwright-core';
-import { TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
+import { TOKEN } from '#connectors/ticket-source/pulse/fake-card.ts';
 import { backToFactory, faults, lateConnections, toGitHub } from '../rig/connection-tries.ts';
 import { press, sees } from '../rig/look.ts';
 import {

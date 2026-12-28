@@ -4,7 +4,7 @@ import { AgentFailed } from '#contracts/ports/work/agent.ts';
 import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
 import { crashText } from '#packages/agent-kit/crash-text.ts';
 
-export type WorkerAnswer = { text?: string; error?: string };
+type WorkerAnswer = { text?: string; error?: string };
 
 export function checked(result: SandboxResult, worker: Worker): string {
   const fail = (cause: string) => new AgentFailed(worker, `${cause}: ${crashText(result.output)}`);

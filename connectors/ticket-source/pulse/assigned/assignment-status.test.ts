@@ -1,7 +1,8 @@
 /** Proves an assigned card is ready whether NOT_STARTED or IN_PROGRESS. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANA, card, connect } from '../fake-pulse.ts';
+import { ANA, card } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 test('assigned card with NOT_STARTED status is ready', async (t) => {
   const { source } = await connect(t, [

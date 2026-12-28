@@ -1,7 +1,6 @@
 /** The assignedTo implementation: returns open cards assigned to a person. */
 import type { AssignedCard } from '#contracts/ports/work/assignments.ts';
-import { idOf } from '../cards/card-id.ts';
-import { BadCard } from '../cards/card-parts.ts';
+import { BadCard, idOf } from '../cards/card-parts.ts';
 import type { Card } from '../cards/cards.ts';
 import type { People } from '../cards/parse-card.ts';
 import { parseCard } from '../cards/parse-card.ts';

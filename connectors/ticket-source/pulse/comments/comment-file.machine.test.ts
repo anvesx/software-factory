@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import type { TestContext } from 'node:test';
 import { test } from 'node:test';
-import { ANA, card, connect, TOKEN } from '../fake-pulse.ts';
+import { ANA, card, TOKEN } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 import { PulseFailed, pulseTickets } from '../pulse-tickets.ts';
 
 const STORAGE = 'https://storage.example/plan?signature=SIGNED';
@@ -75,6 +76,5 @@ for (const [status, says] of Object.entries({ 403: /403/, 0: /no answer/ }))
 test('an address that is not https is not used', async (t) => {
   const { source, asked, writes } = await withStorage(t, 200, 'http://storage.example/plan');
   await assert.rejects(source.comment('A-1', 'factory', 'Ready', FILE), PulseFailed);
-  assert.equal(asked.length, 1);
-  assert.deepEqual(writes(), []);
+  assert.deepEqual([asked.length, writes()], [1, []]);
 });

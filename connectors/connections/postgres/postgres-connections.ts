@@ -21,7 +21,7 @@ export function postgresConnections({
   return {
     of: (userId) => of(pool, userId),
     complete: () => complete(pool),
-    savePulse: (userId, link, token) => savePulse(pool, vault, userId, link, token),
+    savePulse: (userId, link, token) => savePulse({ pool, vault, userId, link, token }),
     pulseToken: (userId) => pulseToken(pool, vault, userId),
     dropPulse: (userId) => dropPulse(pool, userId),
     saveGitHub: (userId, link) => saveGitHub(pool, userId, link),

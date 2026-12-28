@@ -3,17 +3,6 @@ import { FunctionTool } from '@google/adk';
 import { z } from 'zod';
 import { listFiles, readText, searchText } from './tools.ts';
 
-export function messageOf(thrown: unknown): string {
-  return thrown instanceof Error ? thrown.message : String(thrown);
-}
-
-/** The model must see why a tool failed, so it can try something else. */
-function catchError<T>(run: () => Promise<T>): Promise<{ result: T } | { error: string }> {
-  return run()
-    .then((result) => ({ result }))
-    .catch((thrown) => ({ error: messageOf(thrown) }));
-}
-
 /** `root` is the real path of the only folder the model may read. */
 export function modelTools(root: string) {
   return [
@@ -39,4 +28,15 @@ export function modelTools(root: string) {
         catchError(() => searchText(root, term, path).then((matches) => ({ matches }))),
     }),
   ];
+}
+
+/** The model must see why a tool failed, so it can try something else. */
+function catchError<T>(run: () => Promise<T>): Promise<{ result: T } | { error: string }> {
+  return run()
+    .then((result) => ({ result }))
+    .catch((thrown) => ({ error: messageOf(thrown) }));
+}
+
+export function messageOf(thrown: unknown): string {
+  return thrown instanceof Error ? thrown.message : String(thrown);
 }

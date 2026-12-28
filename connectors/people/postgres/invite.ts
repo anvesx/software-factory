@@ -6,13 +6,16 @@ import { PersonExists } from '#contracts/ports/accounts/people.ts';
 import { transaction } from '#packages/database/transaction.ts';
 import { toUser, USER_COLUMNS } from '#packages/database/user-row.ts';
 
-export async function doInvite(
-  pool: Pool,
-  now: () => Date,
-  email: string,
-  role: Role,
-  by: string,
-): Promise<User> {
+type InviteOptions = {
+  pool: Pool;
+  now: () => Date;
+  email: string;
+  role: Role;
+  by: string;
+};
+
+export async function doInvite(options: InviteOptions): Promise<User> {
+  const { pool, now, email, role, by } = options;
   const lowerEmail = email.toLowerCase();
   return transaction(pool, async (client) => {
     // The same lock as a first sign-in, so the two cannot both add this person.

@@ -16,13 +16,16 @@ export type EventRow = Omit<RunEvent, 'at'> & { at: Date };
 export const toRun = (row: RunRow): Run => ({ ...row, updatedAt: row.updatedAt.toISOString() });
 export const toEvent = (row: EventRow): RunEvent => ({ ...row, at: row.at.toISOString() });
 
-export async function addEvent(
-  client: PoolClient,
-  run: Run,
-  from: Run['state'] | null,
-  actor: string,
-  note: string,
-): Promise<void> {
+type EventOptions = {
+  client: PoolClient;
+  run: Run;
+  from: Run['state'] | null;
+  actor: string;
+  note: string;
+};
+
+export async function addEvent(options: EventOptions): Promise<void> {
+  const { client, run, from, actor, note } = options;
   await client.query(
     `insert into run_events
        (run_id, customer_id, version, at, from_state, to_state, actor, note)

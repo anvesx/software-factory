@@ -11,14 +11,17 @@ const uploadAnswer = z.object({ url: z.string(), key: z.string() });
 
 type Fetch = typeof globalThis.fetch;
 
+type SendCommentOptions = {
+  api: Api;
+  fetch?: Fetch | undefined;
+  card: string;
+  body: string;
+  file?: NoteFile | undefined;
+};
+
 /** `card` is the card's path in the Pulse API. */
-export async function sendComment(
-  api: Api,
-  fetch: Fetch = globalThis.fetch,
-  card: string,
-  body: string,
-  file?: NoteFile,
-): Promise<void> {
+export async function sendComment(options: SendCommentOptions): Promise<void> {
+  const { api, fetch = globalThis.fetch, card, body, file } = options;
   const attached = file ? { attachments: [await upload(api, fetch, card, file)] } : {};
   await api('POST', `${card}/comments`, { body, ...attached });
 }

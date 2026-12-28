@@ -1,7 +1,8 @@
 /** Proves two cards with one ticket id are a problem for whoever they are assigned to. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANA, card, connect } from '../fake-pulse.ts';
+import { ANA, card } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 test('two assigned cards with one ticket id are both a problem', async (t) => {
   const { source } = await connect(t, [

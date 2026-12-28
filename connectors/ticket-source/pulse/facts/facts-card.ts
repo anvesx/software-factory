@@ -11,9 +11,6 @@ import { factsIn } from './facts.ts';
 
 const CARD_ID = /^[A-Za-z0-9-]+$/;
 
-/** The ticket id from title for a Facts card. */
-export const idOfFacts = (card: Card) => card.title.split(' ', 1)[0] ?? '';
-
 /** Parses a card with a Facts section. */
 export function parseFacts(card: Card, people: People): Ticket {
   const bad = (reason: string): never => {
@@ -29,7 +26,21 @@ export function parseFacts(card: Card, people: People): Ticket {
     if (again !== undefined) bad(`"${name}" is written twice`);
     return found || bad(`"${name}" is missing`);
   };
-  const id = idOfFacts(card);
+  const id = ticketIdFromTitle(card);
+  return buildTicket({ card, id, body, fact, bad, people });
+}
+
+type BuildTicketOptions = {
+  card: Card;
+  id: string;
+  body: string;
+  fact: (name: FactName) => string;
+  bad: (reason: string) => never;
+  people: People;
+};
+
+function buildTicket(options: BuildTicketOptions): Ticket {
+  const { card, id, body, fact, bad, people } = options;
   if (!CARD_ID.test(id)) bad('"Ticket id" may have only letters, digits and -');
   if (fact('Ticket id') !== `\`${id}\``) bad('"Ticket id" differs from the title');
   const kind = fact('Kind of work');
@@ -54,4 +65,9 @@ export function parseFacts(card: Card, people: People): Ticket {
     blockedBy,
     allowedPaths,
   };
+}
+
+/** The ticket id from title for a Facts card. */
+function ticketIdFromTitle(card: Card): string {
+  return card.title.split(' ', 1)[0] ?? '';
 }

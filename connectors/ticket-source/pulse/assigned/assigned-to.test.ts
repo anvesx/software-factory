@@ -1,7 +1,8 @@
 /** Proves assignedTo() returns open cards for a person, reading fresh each time. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANA, card, connect } from '../fake-pulse.ts';
+import { ANA, card } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 test('assignedTo() returns cards where assigneeId matches the person', async (t) => {
   const { source } = await connect(t, [
