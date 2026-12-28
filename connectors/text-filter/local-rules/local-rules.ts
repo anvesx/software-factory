@@ -3,16 +3,10 @@ import type { TextFilter, TextFinding } from '#contracts/ports/guards/text-filte
 import type { Rule } from './rules.ts';
 import { rules } from './rules.ts';
 
-// An invisible character shown as itself would tell the reader nothing.
-const visible = (text: string) =>
-  text.replace(/[^\P{Cf}]/gu, (hidden) => `U+${hidden.codePointAt(0)?.toString(16).toUpperCase()}`);
-
-function excerpt(rule: Rule, match: RegExpExecArray): string {
-  if (rule.secret) return `${(match[1] ?? match[0]).slice(0, 4)}...`;
-  return visible(match[0]).slice(0, 40);
+export function localRules(): TextFilter {
+  return { check: async (text) => find(text) };
 }
 
-/** One finding for each rule that matches: the first match is enough to refuse the text. */
 function find(text: string): TextFinding[] {
   return rules.flatMap((rule) => {
     const match = rule.pattern.exec(text);
@@ -20,6 +14,15 @@ function find(text: string): TextFinding[] {
   });
 }
 
-export function localRules(): TextFilter {
-  return { check: async (text) => find(text) };
+function excerpt(rule: Rule, match: RegExpExecArray): string {
+  if (rule.secret) return `${(match[1] ?? match[0]).slice(0, 4)}...`;
+  return visible(match[0]).slice(0, 40);
+}
+
+// An invisible character shown as itself would tell the reader nothing.
+function visible(text: string): string {
+  return text.replace(
+    /[^\P{Cf}]/gu,
+    (hidden) => `U+${hidden.codePointAt(0)?.toString(16).toUpperCase()}`,
+  );
 }

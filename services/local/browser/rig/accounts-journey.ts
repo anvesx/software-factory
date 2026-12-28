@@ -1,6 +1,6 @@
 /** The clicks of each leg of the walk from the first sign-in to a finished card, with pictures. */
 import type { Page } from 'playwright-core';
-import { TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
+import { TOKEN } from '#connectors/ticket-source/pulse/fake-card.ts';
 import { finished, NEWCOMER, picture } from './accounts-rig.ts';
 import { press, sees } from './look.ts';
 import { ADMIN, inPanel, openPanel, signIn } from './real-factory.ts';

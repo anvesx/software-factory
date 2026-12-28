@@ -1,24 +1,10 @@
 /** Parses an ordinary card (no Facts section) into a ticket. */
 import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
-import { idOf } from '../cards/card-id.ts';
 import type { People } from '../cards/card-parts.ts';
-import { BadCard, requesterOf, statusOf } from '../cards/card-parts.ts';
+import { BadCard, idOf, requesterOf, statusOf } from '../cards/card-parts.ts';
 import type { Card } from '../cards/cards.ts';
 
 const BUG_OR_FIX = /\b(bug|fix)\b/i;
-
-/** Type is bug-fix when tag or title says bug or fix as a whole word. */
-function typeOf(card: Card): Ticket['type'] {
-  const tags = card.tags;
-  if (Array.isArray(tags)) {
-    for (const tag of tags) {
-      const name = typeof tag === 'string' ? tag : tag?.name;
-      if (typeof name === 'string' && BUG_OR_FIX.test(name)) return 'bug-fix';
-    }
-  }
-  if (BUG_OR_FIX.test(card.title)) return 'bug-fix';
-  return 'small-feature';
-}
 
 /** Parses a card without Facts into a ticket with generated id and type. */
 export function parseOrdinary(card: Card, people: People): Ticket {
@@ -45,4 +31,20 @@ export function parseOrdinary(card: Card, people: People): Ticket {
     blockedBy: [],
     allowedPaths: ['**'],
   };
+}
+
+/** Type is bug-fix when tag or title says bug or fix as a whole word. */
+function typeOf(card: Card): Ticket['type'] {
+  const tags = card.tags;
+  if (Array.isArray(tags) && hasBugOrFix(tags)) return 'bug-fix';
+  if (BUG_OR_FIX.test(card.title)) return 'bug-fix';
+  return 'small-feature';
+}
+
+function hasBugOrFix(tags: (string | { name?: string })[]): boolean {
+  for (const tag of tags) {
+    const name = typeof tag === 'string' ? tag : tag?.name;
+    if (typeof name === 'string' && BUG_OR_FIX.test(name)) return true;
+  }
+  return false;
 }

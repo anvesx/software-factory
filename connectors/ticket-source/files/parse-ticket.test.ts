@@ -1,7 +1,8 @@
 /** Proves that a ticket blocking itself is refused. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BadTicket, parseTicket } from './parse-ticket.ts';
+import { BadTicket } from './bad-ticket.ts';
+import { parseTicket } from './parse-ticket.ts';
 
 test('a ticket that blocks itself is refused', () => {
   const text = `# T-1 Fix the thing

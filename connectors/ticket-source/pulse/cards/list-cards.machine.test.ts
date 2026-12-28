@@ -1,7 +1,8 @@
 /** Proves a card that cannot be read is left out of the list, reported once, and still refused. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card, connect, TOKEN } from '../fake-pulse.ts';
+import { card, TOKEN } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 import { BadCard } from './parse-card.ts';
 
 const plain = { id: 'card-x', title: 'Buy milk', description: null };

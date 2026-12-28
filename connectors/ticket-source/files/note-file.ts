@@ -2,10 +2,6 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-/** A valid name is letters, digits, '.', '_', '-', not starting with '.', ending with '.md'. */
-const validName = (name: string): boolean =>
-  /^[A-Za-z0-9._-]+\.md$/.test(name) && !name.startsWith('.');
-
 /** Writes the file to the notes folder and returns the validated name. */
 export async function writeNoteFile(
   notesDir: string,
@@ -15,4 +11,9 @@ export async function writeNoteFile(
   const filePath = path.join(notesDir, file.name);
   await writeFile(filePath, file.text);
   return file.name;
+}
+
+/** A valid name is letters, digits, '.', '_', '-', not starting with '.', ending with '.md'. */
+function validName(name: string): boolean {
+  return /^[A-Za-z0-9._-]+\.md$/.test(name) && !name.startsWith('.');
 }

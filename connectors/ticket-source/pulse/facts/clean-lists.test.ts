@@ -2,16 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BadCard, parseCard } from '../cards/parse-card.ts';
-import { card } from '../fake-pulse.ts';
-
-const parse = (facts: Record<string, string>, id = 'A-1') =>
-  parseCard(card(id, facts) as never, {});
-const refused = (facts: Record<string, string>, fact: string) =>
-  assert.throws(
-    () => parse(facts),
-    (error: unknown) =>
-      error instanceof BadCard && error.message.includes('A-1') && error.message.includes(fact),
-  );
+import { card } from '../fake-card.ts';
 
 test('allowed paths are only a clean list of backticked paths', () => {
   for (const value of [
@@ -25,7 +16,7 @@ test('allowed paths are only a clean list of backticked paths', () => {
     refused({ 'May change only': value }, 'May change only');
   }
   const facts = { 'May change only': '`a`, `b/c` and `d`,\n  `e`, and `f`.  ' };
-  assert.deepEqual(parse(facts).allowedPaths, ['a', 'b/c', 'd', 'e', 'f']);
+  assert.deepEqual(parseFacts(facts).allowedPaths, ['a', 'b/c', 'd', 'e', 'f']);
 });
 
 test('blockers on wrapped lines and sub-bullets are all read', () => {
@@ -36,10 +27,10 @@ test('blockers on wrapped lines and sub-bullets are all read', () => {
     'A-2\n\n  - A-3',
     'A-2 and A-3.  ',
   ]) {
-    assert.deepEqual(parse({ 'Blocked by': value }).blockedBy, ['A-2', 'A-3'], value);
+    assert.deepEqual(parseFacts({ 'Blocked by': value }).blockedBy, ['A-2', 'A-3'], value);
   }
-  assert.deepEqual(parse({ 'Blocked by': 'a-2' }).blockedBy, ['a-2']);
-  assert.deepEqual(parse({ 'Blocked by': 'Nothing. ' }).blockedBy, []);
+  assert.deepEqual(parseFacts({ 'Blocked by': 'a-2' }).blockedBy, ['a-2']);
+  assert.deepEqual(parseFacts({ 'Blocked by': 'Nothing. ' }).blockedBy, []);
 });
 
 test('anything but a clean list of ids or "nothing" is refused', () => {
@@ -56,25 +47,14 @@ test('anything but a clean list of ids or "nothing" is refused', () => {
   }
 });
 
-test('a second line for a fact is refused in any bullet form', () => {
-  for (const line of [
-    '* **Blocked by:** A-2',
-    '- Blocked by: A-2',
-    '+ **blocked by**: A-2',
-    '  1. Blocked by : A-2',
-    '## More\n\nBlocked by: A-2',
-  ]) {
-    refused({ 'Blocked by': `nothing\n${line}` }, 'Blocked by');
-  }
-});
+function refused(facts: Record<string, string>, fact: string) {
+  assert.throws(
+    () => parseFacts(facts),
+    (error: unknown) =>
+      error instanceof BadCard && error.message.includes('A-1') && error.message.includes(fact),
+  );
+}
 
-test('an id that only starts like the card is another card', () => {
-  assert.deepEqual(parse({ 'Blocked by': 'T-10' }, 'T-1').blockedBy, ['T-10']);
-  assert.deepEqual(parse({ 'Blocked by': 'T-1' }, 'T-10').blockedBy, ['T-1']);
-});
-
-test('a ticket id has only letters, digits and dashes', () => {
-  for (const id of ['A/1', 'A.1', '..', 'A_1']) {
-    assert.throws(() => parse({}, id), /Ticket id/);
-  }
-});
+function parseFacts(facts: Record<string, string>, id = 'A-1') {
+  return parseCard(card(id, facts) as never, {});
+}

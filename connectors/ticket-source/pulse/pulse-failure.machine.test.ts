@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inspect } from 'node:util';
 import { PulseFailed } from './client/api.ts';
-import { card, connect, TOKEN } from './fake-pulse.ts';
+import { card, TOKEN } from './fake-card.ts';
+import { connect } from './fake-pulse.ts';
 
 const failed = (status: number, words: RegExp) => (error: unknown) =>
   error instanceof PulseFailed &&

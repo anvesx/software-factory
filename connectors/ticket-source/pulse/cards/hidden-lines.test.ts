@@ -1,7 +1,7 @@
 /** Proves no line of the Facts section is lost, and that a hostile one cannot stall the server. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card } from '../fake-pulse.ts';
+import { card } from '../fake-card.ts';
 import { BadCard, parseCard } from './parse-card.ts';
 
 const parse = (description: string) =>

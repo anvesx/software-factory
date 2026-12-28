@@ -20,6 +20,21 @@ export class BrokenKey extends Error {
   override name = 'BrokenKey';
 }
 
+export function loadOrCreateKey(keyFile: string): KeyObject {
+  if (!existsSync(keyFile)) createKeyOnce(keyFile);
+  if ((statSync(keyFile).mode & 0o077) !== 0) {
+    throw new UnsafeKey(`Others can read ${keyFile}. Run: chmod 600 ${keyFile}`);
+  }
+  const pem = readFileSync(keyFile);
+  try {
+    const key = createPrivateKey(pem);
+    if (key.asymmetricKeyType === 'ed25519') return key;
+  } catch (cause) {
+    throw new BrokenKey(`${keyFile} is not a private key`, { cause });
+  }
+  throw new BrokenKey(`${keyFile} is not an ed25519 key`);
+}
+
 /** Publishes a whole key or nothing, so a start running beside us never reads half a file. */
 function createKeyOnce(keyFile: string): void {
   mkdirSync(path.dirname(keyFile), { recursive: true, mode: 0o700 });
@@ -35,19 +50,4 @@ function createKeyOnce(keyFile: string): void {
   } finally {
     rmSync(draft);
   }
-}
-
-export function loadOrCreateKey(keyFile: string): KeyObject {
-  if (!existsSync(keyFile)) createKeyOnce(keyFile);
-  if ((statSync(keyFile).mode & 0o077) !== 0) {
-    throw new UnsafeKey(`Others can read ${keyFile}. Run: chmod 600 ${keyFile}`);
-  }
-  const pem = readFileSync(keyFile);
-  try {
-    const key = createPrivateKey(pem);
-    if (key.asymmetricKeyType === 'ed25519') return key;
-  } catch (cause) {
-    throw new BrokenKey(`${keyFile} is not a private key`, { cause });
-  }
-  throw new BrokenKey(`${keyFile} is not an ed25519 key`);
 }

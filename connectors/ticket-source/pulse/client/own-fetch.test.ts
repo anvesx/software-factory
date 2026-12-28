@@ -1,7 +1,7 @@
 /** The board can be given its own way to reach Pulse, so a test needs no server. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card, TOKEN } from '../fake-pulse.ts';
+import { card, TOKEN } from '../fake-card.ts';
 import { pulseTickets } from '../pulse-tickets.ts';
 
 test('the board asks through the fetch it was given', async () => {
