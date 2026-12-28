@@ -1,9 +1,9 @@
 /** Turns a connected GitHub repo into the profile that the steps need to work in it. */
-import path from 'node:path';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import type { ReadFile } from './files/repo-files.ts';
 import { isFactoryItself, readRepoFiles } from './files/repo-files.ts';
+import { copyPackages } from './install/copy-packages.ts';
 import { cachedInstall } from './install/install-cache.ts';
 import { findInstallFiles } from './install/install-files.ts';
 import { readSettings } from './settings.ts';
@@ -36,7 +36,7 @@ export function repoPrep({ sandbox, cacheDir, selfRepo }: RepoPrepOptions) {
       ...commands,
       name,
       remoteUrl,
-      setup: ['cp', '-Rc', path.join(prepared, 'node_modules'), 'node_modules'],
+      setup: copyPackages(prepared),
       protectedPaths: [...new Set([...commands.protectedPaths, ...alwaysProtected])],
     };
   }

@@ -4,12 +4,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { files, settings, start } from '../prep-rig.ts';
+import { copyPackages } from './copy-packages.ts';
 
 test('the set-up command copies the prepared packages', async (t) => {
   const { profileFor } = await start(t);
   const { setup } = await profileFor();
-  const [command, flag, from = '', to] = setup;
-  assert.deepEqual([command, flag, to], ['cp', '-Rc', 'node_modules']);
+  const from = setup.at(-2) ?? '';
+  assert.deepEqual(setup, copyPackages(path.dirname(from)));
   assert.equal(await readFile(path.join(from, 'marker.txt'), 'utf8'), 'installed');
 });
 
