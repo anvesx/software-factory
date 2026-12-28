@@ -51,6 +51,14 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: brew install postgresql@16 && brew services start postgresql@16
+      - run: brew install uv
+      # The agent runs in Python. These are the two commands from the README.
+      - run: uv venv --python 3.13 .venv-antigravity
+      - run: uv pip install --python .venv-antigravity/bin/python google-antigravity==0.1.24
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.16.4
+          terraform_wrapper: false
       - run: npx playwright-core install chromium
       - run: pnpm test:smoke
       - run: pnpm test:integration
