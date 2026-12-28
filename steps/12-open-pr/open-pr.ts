@@ -1,5 +1,5 @@
 /** Step 12: the only step that pushes. It sends one clean commit made from the proven tree. */
-import type { Patch } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import type { Step, StepContext } from '#contracts/handoff/step.ts';
 import type { Signer } from '#contracts/ports/guards/signer.ts';
 import type { CodeHost } from '#contracts/ports/work/code-host.ts';

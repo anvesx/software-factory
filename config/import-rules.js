@@ -6,12 +6,6 @@ const TEST_FILE = '([.]test[.]ts$|test-rig/|stand-ins/|browser/|rig[.]ts$|fixtur
 const CONSOLE = { path: '^apps/console/', pathNot: '[.]test[.]ts$' };
 const NOT_TYPES = { dependencyTypesNot: ['type-only'] };
 
-const rule = (name, comment, from, to) => ({ name, comment, severity: 'error', from, to });
-
-/** A unit may use contracts, packages and its own files. `$1` is the unit the import starts in. */
-const standsAlone = (name, unit, comment) =>
-  rule(name, comment, { path: `^(${unit})/` }, { path: `^(${BUILT_ON_TOP})/`, pathNot: '^$1/' });
-
 export const forbidden = [
   rule(
     'no-circular',
@@ -71,3 +65,13 @@ export const forbidden = [
     { dependencyTypes: ['npm-dev'], ...NOT_TYPES },
   ),
 ];
+
+/** A unit may use contracts, packages and its own files. `$1` is the unit the import starts in. */
+function standsAlone(name, unit, comment) {
+  const others = { path: `^(${BUILT_ON_TOP})/`, pathNot: '^$1/' };
+  return rule(name, comment, { path: `^(${unit})/` }, others);
+}
+
+function rule(name, comment, from, to) {
+  return { name, comment, severity: 'error', from, to };
+}

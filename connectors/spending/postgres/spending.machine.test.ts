@@ -1,29 +1,19 @@
 /** The spending record against a real Postgres: the limit, the day, and calls at the same moment. */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import { testDatabase } from '#packages/database/test-database.ts';
-import { postgresSpending } from './postgres-spending.ts';
+import {
+  call,
+  clock,
+  database,
+  resetClockAndData,
+  setUp,
+  spending,
+  tearDown,
+} from './spending-rig.ts';
 
-let database: Awaited<ReturnType<typeof testDatabase>>;
-let pool: Awaited<ReturnType<typeof database.open>>;
-let clock = '';
-
-before(async () => {
-  database = await testDatabase();
-  pool = await database.open();
-});
-beforeEach(async () => {
-  clock = '2026-03-02T10:00:00Z';
-  await pool.query('delete from gemini_calls');
-});
-after(async () => {
-  await pool?.end();
-  await database?.drop();
-});
-
-const spending = (dailyLimitMicros: number, from = pool) =>
-  postgresSpending({ pool: from, now: () => new Date(clock), dailyLimitMicros });
-const call = (micros: number) => ({ model: 'gemini-3.5-flash', micros });
+before(setUp);
+beforeEach(resetClockAndData);
+after(tearDown);
 
 test('a call that would pass the limit is refused with a sentence, and is not recorded', async () => {
   const record = spending(1_000_000);
@@ -58,10 +48,10 @@ for (const [today, tomorrow] of [
 ]) {
   test(`${today} ends at midnight UTC, and a late settle counts for that day`, async () => {
     const record = spending(1_000_000);
-    clock = `${today}T23:59:59.999Z`;
+    clock.value = `${today}T23:59:59.999Z`;
     const id = await record.reserve(call(1_000_000));
     await assert.rejects(record.reserve(call(1)), { name: 'DailyLimitReached' });
-    clock = `${tomorrow}T00:00:00.000Z`;
+    clock.value = `${tomorrow}T00:00:00.000Z`;
     await record.settle(id, 700_000);
     await record.reserve(call(1_000_000));
     await assert.rejects(record.reserve(call(1)), { name: 'DailyLimitReached' });

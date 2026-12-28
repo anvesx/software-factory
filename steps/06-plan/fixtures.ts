@@ -36,7 +36,9 @@ export const good = {
   study,
 } satisfies Plan;
 
-export async function setUp(...answers: (object | ((base: string) => object))[]) {
+export async function setUp(...args: (object | ((base: string) => object) | Worker)[]) {
+  const worker: Worker = typeof args.at(-1) === 'string' ? (args.pop() as Worker) : 'sonnet';
+  const answers = args as (object | ((base: string) => object))[];
   const { url, commit } = await makeRemote(repoFiles);
   const context = sampleContext({
     repo: sampleRepo({ remoteUrl: url, protectedPaths: ['src/keys'] }),
@@ -51,6 +53,6 @@ export async function setUp(...answers: (object | ((base: string) => object))[])
     answers.map((answer) => JSON.stringify(typeof answer === 'function' ? answer(commit) : answer)),
   );
   const workDir = await tempDir();
-  const step = planStep({ agent, workDir, worker: 'sonnet' as Worker });
+  const step = planStep({ agent, workDir, worker });
   return { context, agent, workDir, run: () => step(context) };
 }

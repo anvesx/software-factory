@@ -1,8 +1,7 @@
 /** Proves a fact is read whole and only as a clean list, so nothing is widened or dropped. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BadCard, parseCard } from '../cards/parse-card.ts';
-import { card } from '../fake-card.ts';
+import { parseFacts, refused } from './clean-lists-rig.ts';
 
 test('allowed paths are only a clean list of backticked paths', () => {
   for (const value of [
@@ -46,15 +45,3 @@ test('anything but a clean list of ids or "nothing" is refused', () => {
     refused({ 'Blocked by': value }, 'Blocked by');
   }
 });
-
-function refused(facts: Record<string, string>, fact: string) {
-  assert.throws(
-    () => parseFacts(facts),
-    (error: unknown) =>
-      error instanceof BadCard && error.message.includes('A-1') && error.message.includes(fact),
-  );
-}
-
-function parseFacts(facts: Record<string, string>, id = 'A-1') {
-  return parseCard(card(id, facts) as never, {});
-}

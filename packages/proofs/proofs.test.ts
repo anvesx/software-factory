@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Patch } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 import { FakeSigner, MemoryEvidence } from '#packages/test-kit/fakes.ts';
 import { approvedMerge, approvedPlan, verifiedPatch } from './proofs.ts';

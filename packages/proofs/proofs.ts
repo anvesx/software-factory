@@ -1,10 +1,6 @@
 /** Answers "is this really approved or verified?" from signed records alone. Every step that acts on one asks here. */
-import type {
-  EvidenceLog,
-  MergeApproval,
-  Patch,
-  PlanApproval,
-} from '#contracts/handoff/evidence.ts';
+import type { EvidenceLog, MergeApproval, PlanApproval } from '#contracts/handoff/evidence.ts';
+import type { Patch } from '#contracts/handoff/patch.ts';
 import type { SignedRecord, Signer } from '#contracts/ports/guards/signer.ts';
 import { planHash } from '#packages/fingerprint/hashes.ts';
 

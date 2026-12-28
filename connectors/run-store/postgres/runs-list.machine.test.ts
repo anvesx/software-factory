@@ -2,28 +2,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { RunExists } from '#contracts/ports/work/run-store.ts';
-import { testDatabase } from '#packages/database/test-database.ts';
-import { sampleRun } from '#packages/test-kit/samples.ts';
-import { postgresRunStore } from './postgres-run-store.ts';
+import { newRun, planned, setUp, store, tearDown } from './run-store-rig.ts';
 
-let database: Awaited<ReturnType<typeof testDatabase>>;
-let pool: Awaited<ReturnType<typeof database.open>>;
-let store: ReturnType<typeof postgresRunStore>;
-before(async () => {
-  database = await testDatabase();
-  pool = await database.open();
-  store = postgresRunStore({ pool, now: database.now });
-});
-after(async () => {
-  await pool?.end();
-  await database?.drop();
-});
-
-const newRun = (id: string, ticketId = id, customerId = 'devx') => {
-  const { version: _, updatedAt: __, ...run } = sampleRun({ id, ticketId, customerId });
-  return run;
-};
-const planned = { state: 'planned', resumeState: null, waitingFor: null, attempt: 1 } as const;
+before(setUp);
+after(tearDown);
 
 test('a ticket has one unfinished run until that run closes', async () => {
   const run = await store.create(newRun('c', 'T-1'));

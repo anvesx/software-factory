@@ -6,6 +6,7 @@ import type { Agent, Worker } from '#contracts/ports/work/agent.ts';
 import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import { approvedMerge } from '#packages/proofs/proofs.ts';
 import { judge } from './judge.ts';
+import { postOnce } from './post-once.ts';
 
 type Deps = {
   agent: Agent;
@@ -23,6 +24,7 @@ export function reviewStep(deps: Deps): Step {
 
     const known = await standing(evidence, patch.patchId);
     const review = known ?? (await newReview(deps, context, patch));
+    await postOnce(deps.codeHost, evidence, review);
 
     if (review.blocks) {
       await evidence.add('feedback', { from: 'review', problems: review.findings });
@@ -56,14 +58,11 @@ async function newReview(
   if (!worker) throw new Error(`No reviewer is left: ${patch.worker} built the change`);
   const plan = await context.evidence.latest('plan');
   if (!plan) throw new Error('Missing evidence: plan');
-  const pull = await context.evidence.latest('pull-request');
-  if (!pull) throw new Error('Missing evidence: pull-request');
-
+  if (!(await context.evidence.latest('pull-request'))) {
+    throw new Error('Missing evidence: pull-request');
+  }
   const verdict = await judge({ ...deps, worker, context, patch, plan });
   const review = { worker, patchId: patch.patchId, ...verdict };
   await context.evidence.add('review', review);
-  const lines = review.findings.map((finding) => `- ${finding}`).join('\n');
-  const head = `Review by ${worker}: ${review.blocks ? 'blocks the change' : 'does not block'}`;
-  await deps.codeHost.comment(pull.number, `${head}\n\n${lines || 'No findings.'}`);
   return review;
 }
