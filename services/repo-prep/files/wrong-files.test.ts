@@ -40,5 +40,5 @@ test('an install without packages is refused, unless the repo needs none', async
   const needsOne = { ...files, 'package.json': '{"dependencies":{"zod":"4.6.7"}}' };
   await assert.rejects(profileFor(needsOne), /ended without a node_modules folder/);
   const { setup } = await profileFor();
-  assert.deepEqual(await readdir(setup[2] ?? ''), []);
+  assert.deepEqual(await readdir(setup.at(-2) ?? ''), []);
 });

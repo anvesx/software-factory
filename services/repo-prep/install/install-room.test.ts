@@ -38,7 +38,7 @@ test('the install has a home of its own, which is not kept with the packages', a
   const { command, args, cwd = '' } = ran[0] ?? {};
   assert.deepEqual([command, args?.[0]], ['/usr/bin/env', `HOME=${path.join(cwd, HOME)}`]);
   assert.ok(homeWasThere);
-  assert.ok(!(await readdir(path.dirname(setup[2] ?? ''))).includes(HOME));
+  assert.ok(!(await readdir(path.dirname(setup.at(-2) ?? ''))).includes(HOME));
 });
 
 test('a failed or slow install is refused, leaves nothing, and is tried again', async (t) => {
