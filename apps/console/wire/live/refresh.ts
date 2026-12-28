@@ -4,8 +4,8 @@ import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { Refusal } from '../accounts/api.ts';
 import { showRefusal } from '../accounts/refusal.ts';
 import type { Wire } from '../page.ts';
-import { runsInOrder } from '../runs/order.ts';
 import { toConsoleRuns } from '../runs/runs.ts';
+import { runsInOrder } from './order.ts';
 
 /** One question to the server at a time. A call made while one is running gets a fresh answer. */
 export function makeRefresh(wire: Wire): () => Promise<void> {
