@@ -14,6 +14,7 @@ test('a pull request opens with the right head, base, title and body', async (t)
     number: 7,
     url: 'https://github.com/acme/shop/pull/7',
     branch: 'factory/totals',
+    base: 'main',
     title: 'Add totals',
     body: 'Adds the totals row.',
     headCommit: 'aaa111',
@@ -36,7 +37,8 @@ test('an open pull request for the branch gets the new title and text', async (t
     asked.map((a) => a.route),
     [OPEN_FOR_BRANCH, update],
   );
-  assert.deepEqual(asked.at(-1)?.body, { title: REQUEST.title, body: REQUEST.body });
+  const { title, body } = REQUEST;
+  assert.deepEqual(asked.at(-1)?.body, { title, body, base: 'main' });
 });
 
 test('a merged pull request reads as merged and a closed one as closed', async (t) => {
@@ -49,13 +51,13 @@ test('a merged pull request reads as merged and a closed one as closed', async (
   assert.deepEqual([closed.state, closed.body], ['closed', '']);
 });
 
-test('the remote holds the token, main has a commit and a comment is posted', async (t) => {
+test('the remote holds the token, the parent branch has a commit and a comment is posted', async (t) => {
   const { host, asked } = await connect(t, {
     'GET /repos/acme/shop/git/ref/heads/main': [200, { object: { sha: 'bbb222' } }],
     'POST /repos/acme/shop/issues/7/comments': [201, { id: 1 }],
   });
   assert.equal(host.remoteUrl, `https://x-access-token:${TOKEN}@github.com/acme/shop.git`);
-  assert.equal(await host.mainCommit(), 'bbb222');
+  assert.equal(await host.parentCommit(), 'bbb222');
   await host.comment(7, 'Tests pass.');
   assert.deepEqual(asked.at(-1)?.body, { body: 'Tests pass.' });
 });

@@ -8,6 +8,7 @@ export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
   return {
     name: 'factory',
     remoteUrl: pathToFileURL(remotePath).href,
+    parentBranch: 'main',
     // A copy, because a room has no network. -c clones the blocks, so it is quick on this disk.
     setup: ['cp', '-Rc', path.join(sourceDir, 'node_modules'), 'node_modules'],
     tidy: ['pnpm', '--silent', 'format'],

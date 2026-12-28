@@ -8,6 +8,7 @@ export type GitHubPull = {
   title: string;
   body: string | null;
   head: { ref: string; sha: string };
+  base: { ref: string; sha: string };
   merged_at: string | null;
   merge_commit_sha: string | null;
 };
@@ -17,6 +18,7 @@ export function toPullRequest(pull: GitHubPull): PullRequest {
     number: pull.number,
     url: pull.html_url,
     branch: pull.head.ref,
+    base: pull.base.ref,
     title: pull.title,
     body: pull.body ?? '',
     headCommit: pull.head.sha,

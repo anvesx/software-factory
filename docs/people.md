@@ -38,6 +38,15 @@ Each repository has a parent branch: work starts from it, and pull requests go t
 
 Tokens are stored encrypted. The key is in `.factory/secrets.key`. Without that file, everyone connects again.
 
+With several repositories, a card says where its work goes, on lines of its own:
+
+```text
+Repository: acme/shop
+Branch: dev
+```
+
+Both lines are optional. Without `Repository`, you must have exactly one connected repository. `Branch` replaces the parent branch for this card and must exist on GitHub. A run keeps its repository and branch to the end, even if you change the connection later.
+
 From then on, a card that is assigned to you in Pulse starts a run by itself, usually within ten seconds. Cards that were assigned before you connected are listed, but they do not start. When the pull request merges, the factory marks the card as done.
 
 ## Limit what Gemini may cost

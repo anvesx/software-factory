@@ -22,6 +22,8 @@ export const sampleRun = (over: Partial<Run> = {}): Run => ({
   ownerId: null,
   ticketId: 'V1-900',
   repo: 'demo',
+  repositoryId: null,
+  parentBranch: 'main',
   state: 'received',
   resumeState: null,
   waitingFor: null,
@@ -41,12 +43,14 @@ export const sampleTicket = (over: Partial<Ticket> = {}): Ticket => ({
   status: 'ready',
   blockedBy: [],
   allowedPaths: ['src'],
+  target: { repository: null, branch: null },
   ...over,
 });
 
 export const sampleRepo = (over: Partial<RepoProfile> = {}): RepoProfile => ({
   name: 'demo',
   remoteUrl: '/nowhere/demo.git',
+  parentBranch: 'main',
   setup: ['true'],
   tidy: ['true'],
   lintFiles: ['true'],

@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import type { RunDetail, RunSummary } from '#contracts/api/console.ts';
 import { BadRequest, NotFound } from '#contracts/api/http.ts';
 import { RunExists } from '#contracts/ports/work/run-store.ts';
-import { sampleRepo, sampleTicket } from '#packages/test-kit/samples.ts';
-import { person, setup, sourceOf } from './setup.ts';
+import { sampleTicket } from '#packages/test-kit/samples.ts';
+import { person, setup, sourceOf, worldOf } from './setup.ts';
 import { startAssigned } from './start.ts';
 
 const owner = { id: 'user-1', email: 'ana@example.com' };
@@ -65,7 +65,7 @@ test('a ticket system that is down is not mistaken for an open blocker', async (
     if (id === 'C') throw new Error('Pulse is down');
     return source.get(id);
   };
-  const app = setup([], async () => ({ tickets: { ...source, get }, repo: sampleRepo() }));
+  const app = setup([], async () => worldOf({ ...source, get }));
   await assert.rejects(assign(app, 'B'), /Pulse is down/);
   await assert.rejects(
     app.call<RunSummary>('POST /api/runs', person('owner'), {}, { value: 'B' }),

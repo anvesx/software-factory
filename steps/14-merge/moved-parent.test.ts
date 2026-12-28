@@ -10,35 +10,35 @@ import { LINES, world } from './test-world.ts';
 
 const verifying = { kind: 'failed', sendBackTo: 'verifying' };
 
-test('when main moved without a clash nothing merges and the same change is patched anew', async () => {
+test('when the parent branch moved without a clash nothing merges and the same change is patched anew', async () => {
   const w = await world();
-  const main = await w.moveMain(LINES.replace('nine', 'NINE'));
+  const parent = await w.moveParent(LINES.replace('nine', 'NINE'));
   assert.partialDeepStrictEqual(await mergeStep(w.deps)(w.context), verifying);
-  assert.equal(await w.deps.codeHost.mainCommit(), main);
+  assert.equal(await w.deps.codeHost.parentCommit(), parent);
   const next = await w.evidence.latest('patch');
   assert.ok(next && next.commit !== w.patch.commit);
-  assert.equal(next.base, main);
+  assert.equal(next.base, parent);
   assert.equal(next.patchId, w.patch.patchId);
-  assert.equal(await patchId(w.room, main, next.commit), w.patch.patchId);
+  assert.equal(await patchId(w.room, parent, next.commit), w.patch.patchId);
   assert.equal(next.tree, await w.room.treeOf(next.commit));
-  assert.equal(await w.room.commitOf(BASE_REF), main);
+  assert.equal(await w.room.commitOf(BASE_REF), parent);
   assert.equal(await w.room.commitOf('HEAD'), next.commit);
   assert.deepEqual(w.closed, []);
 });
 
-test('when main moved with a clash the run goes back to building with feedback', async () => {
+test('when the parent branch moved with a clash the run goes back to building with feedback', async () => {
   const w = await world();
-  const main = await w.moveMain(LINES.replace('one', 'uno'));
+  const parent = await w.moveParent(LINES.replace('one', 'uno'));
   const result = await mergeStep(w.deps)(w.context);
   assert.partialDeepStrictEqual(result, { kind: 'failed', sendBackTo: 'building' });
   assert.equal((await w.evidence.latest('feedback'))?.from, 'merge');
-  assert.equal(await w.deps.codeHost.mainCommit(), main);
-  assert.equal(await w.room.commitOf(BASE_REF), main);
-  assert.equal(await w.room.commitOf('HEAD^'), main);
+  assert.equal(await w.deps.codeHost.parentCommit(), parent);
+  assert.equal(await w.room.commitOf(BASE_REF), parent);
+  assert.equal(await w.room.commitOf('HEAD^'), parent);
   assert.equal(await readFile(path.join(w.room.files, 'a.test'), 'utf8'), 't');
 });
 
-test('a refusal from the code host at merge time is treated as main moved on', async () => {
+test('a refusal from the code host at merge time is treated as the parent branch moved on', async () => {
   const w = await world();
   w.deps.codeHost.merge = async (number) => {
     throw new HeadMoved(number);

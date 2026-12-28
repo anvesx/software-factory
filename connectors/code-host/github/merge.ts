@@ -1,5 +1,5 @@
 /** Merges a pull request at one exact commit, and accepts a merge that already happened. */
-import { HeadMoved } from '#contracts/ports/work/code-host.ts';
+import { BaseMoved, HeadMoved } from '#contracts/ports/work/code-host.ts';
 import type { restApi } from './api.ts';
 import { GitHubFailed } from './api.ts';
 import type { GitHubPull } from './pull-request.ts';
@@ -7,10 +7,11 @@ import type { GitHubPull } from './pull-request.ts';
 export async function merge(
   read: (number: number) => Promise<GitHubPull>,
   call: ReturnType<typeof restApi>,
-  options: { root: string; number: number; expectedCommit: string },
+  options: { root: string; number: number; expectedCommit: string; parentBranch: string },
 ): Promise<string> {
-  const { root, number, expectedCommit } = options;
+  const { root, number, expectedCommit, parentBranch } = options;
   const pull = await read(number);
+  if (pull.base.ref !== parentBranch) throw new BaseMoved(number);
   const alreadyMerged = checkAlreadyMerged(pull, number, expectedCommit);
   if (alreadyMerged !== undefined) return alreadyMerged;
   try {

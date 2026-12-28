@@ -2,8 +2,8 @@
 const FACTS = ['Ticket id', 'Kind of work', 'Blocked by', 'May change only'] as const;
 export type FactName = (typeof FACTS)[number];
 
-/** Facts for people. The factory knows them but does not read them. */
-const FOR_PEOPLE = ['Repository', 'Blocks', 'Commit on main'];
+/** Repository and Branch set the target. Blocks and Commit on main are for people. */
+const FOR_PEOPLE = ['Repository', 'Branch', 'Blocks', 'Commit on main'];
 
 const BULLET = /^(?:[-*+]|\d+[.)]) /;
 // Any bullet, bold or not, so a second line for a fact cannot go unnoticed.

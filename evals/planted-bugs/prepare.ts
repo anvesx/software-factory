@@ -16,7 +16,7 @@ export async function prepare(planted: Planted, root: string) {
   const workDir = path.join(root, 'work');
   const pullsDir = path.join(root, 'pulls');
   await mkdir(pullsDir, { recursive: true });
-  const codeHost = localCodeHost({ remotePath: remote.url, pullsDir });
+  const codeHost = localCodeHost({ remotePath: remote.url, pullsDir, parentBranch: 'main' });
   const place = { workDir, runId: 'run-1', name: 'build', remoteUrl: codeHost.remoteUrl } as const;
   await startBuild(await openRunRoom(place), remote.commit, VISIBLE.files);
 

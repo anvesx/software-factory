@@ -63,7 +63,7 @@ function commentHost(remoteUrl: string, comments: string[]): CodeHost {
   const unused = () => Promise.reject(new Error('The review only comments'));
   return {
     remoteUrl,
-    mainCommit: unused,
+    parentCommit: unused,
     openPullRequest: unused,
     getPullRequest: unused,
     merge: unused,

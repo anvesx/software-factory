@@ -1,4 +1,4 @@
-/** The git side of the local code host: reading branch heads and moving `main` forward. */
+/** The git side of the local code host: reading branch heads and moving a branch forward. */
 import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { git } from '#packages/git-room/git.ts';
 import { MissingBranch } from './errors.ts';
@@ -15,18 +15,18 @@ export function refsOf(remotePath: string) {
     return line.slice(ref.length + 1);
   };
 
-  /** Never rewrites `main`: the commit must contain it, and it must not move meanwhile. */
-  const advanceMain = async (commit: string, number: number): Promise<void> => {
-    const old = await headOf('main');
+  /** Never rewrites the branch: the commit must contain it, and it must not move meanwhile. */
+  const advance = async (branch: string, commit: string, number: number): Promise<void> => {
+    const old = await headOf(branch);
     await run('merge-base', '--is-ancestor', old, commit).catch((error) => {
       if (error.code === 1) throw new HeadMoved(number);
       throw error;
     });
-    await run('update-ref', 'refs/heads/main', commit, old).catch(async (error) => {
-      if ((await headOf('main')) !== old) throw new HeadMoved(number);
+    await run('update-ref', `refs/heads/${branch}`, commit, old).catch(async (error) => {
+      if ((await headOf(branch)) !== old) throw new HeadMoved(number);
       throw error;
     });
   };
 
-  return { headOf, advanceMain };
+  return { headOf, advance };
 }

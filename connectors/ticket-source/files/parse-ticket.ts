@@ -1,9 +1,9 @@
 /** Parses the strict markdown ticket format into the shared ticket shape. */
-import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
+import type { Target, Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { WORK_TYPES } from '#contracts/ports/work/ticket-source.ts';
 import { bad } from './bad-ticket.ts';
 
-const keys = ['type', 'requester', 'status', 'blockedBy', 'paths'] as const;
+const keys = ['type', 'requester', 'status', 'blockedBy', 'paths', 'repository', 'branch'] as const;
 type Key = (typeof keys)[number];
 
 export function parseTicket(file: string, text: string): Ticket {
@@ -32,20 +32,14 @@ export function parseTicket(file: string, text: string): Ticket {
     status,
     blockedBy,
     allowedPaths: readList(file, field('paths')),
+    target: readTarget(file, fields),
   };
 }
 
 function readHeader(file: string, lines: string[]): { id: string; title: string } {
-  const header = lines[0]?.match(/^# ([A-Za-z0-9-]+) (.*)$/) ?? bad(file, 'bad title');
-  const id = header[1] ?? bad(file, 'bad id');
-  const title = header[2]?.trim() ?? bad(file, 'bad title');
-  if (!title) bad(file, 'bad title');
-  return { id, title };
-}
-
-function readStatus(file: string, field: (key: Key) => string): 'todo' | 'ready' | 'closed' {
-  const value = field('status');
-  return (['todo', 'ready', 'closed'] as const).find((s) => s === value) ?? bad(file, 'bad status');
+  const [, id, title] = lines[0]?.match(/^# ([A-Za-z0-9-]+) (.*)$/) ?? [];
+  if (!id || !title?.trim()) bad(file, 'bad title');
+  return { id, title: title.trim() };
 }
 
 function readFields(file: string, lines: string[]): Partial<Record<Key, string>> {
@@ -62,9 +56,25 @@ function readFields(file: string, lines: string[]): Partial<Record<Key, string>>
   return fields;
 }
 
+function readStatus(file: string, field: (key: Key) => string): 'todo' | 'ready' | 'closed' {
+  const value = field('status');
+  return (['todo', 'ready', 'closed'] as const).find((s) => s === value) ?? bad(file, 'bad status');
+}
+
 function readList(file: string, value: string): string[] {
   if (!value) return [];
   const items = value.split(',').map((item) => item.trim());
   if (items.some((item) => !item)) bad(file, 'bad list');
   return items;
+}
+
+function readTarget(file: string, fields: Partial<Record<Key, string>>): Target {
+  const repository = readOptional(file, 'repository', fields.repository);
+  return { repository, branch: readOptional(file, 'branch', fields.branch) };
+}
+
+function readOptional(file: string, name: string, value: string | undefined): string | null {
+  if (value === undefined) return null;
+  const trimmed = value.trim();
+  return trimmed || bad(file, `bad ${name}`);
 }

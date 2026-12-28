@@ -36,6 +36,7 @@ export const selfRepo: RepoProfile = {
   ...settings,
   name: 'factory',
   remoteUrl: 'file:///old',
+  parentBranch: 'main',
   setup: ['cp', 'own'],
 };
 const ok: SandboxResult = { exitCode: 0, output: '', timedOut: false };

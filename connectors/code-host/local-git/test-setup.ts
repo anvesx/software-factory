@@ -9,7 +9,11 @@ export const request = { branch: 'feature', title: 'Add a file', body: 'Why' };
 export async function setup() {
   const remote = await makeRemote({ 'a.txt': 'one\n' });
   const remotePath = remote.url;
-  const host = localCodeHost({ remotePath, pullsDir: path.join(await tempDir(), 'pulls') });
+  const host = localCodeHost({
+    remotePath,
+    pullsDir: path.join(await tempDir(), 'pulls'),
+    parentBranch: 'main',
+  });
   const room = await GitRoom.open(await tempDir(), host.remoteUrl);
   await room.checkout(remote.commit);
   const push = async (name: string, branch = 'feature') => {

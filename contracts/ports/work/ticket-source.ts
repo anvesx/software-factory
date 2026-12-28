@@ -3,6 +3,9 @@
 export const WORK_TYPES = ['bug-fix', 'test-backfill', 'small-feature'] as const;
 export type WorkType = (typeof WORK_TYPES)[number];
 
+/** Where the card asks the work to go. Null: the card does not say, so the person's setup decides. */
+export type Target = { repository: string | null; branch: string | null };
+
 export type Ticket = {
   id: string;
   title: string;
@@ -13,6 +16,7 @@ export type Ticket = {
   blockedBy: string[];
   /** Folders or files the change may touch. Nothing outside them is accepted. */
   allowedPaths: string[];
+  target: Target;
 };
 
 /** A text file that goes with a comment, for example `V1-900-plan.md`. */
