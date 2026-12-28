@@ -20,7 +20,7 @@ export type RepoOptions = {
     name: string;
     remoteUrl: string;
     readFile: ReadFile;
-  }) => Promise<RepoProfile>;
+  }) => Promise<Omit<RepoProfile, 'parentBranch'>>;
   now: () => number;
   fetch: typeof globalThis.fetch;
   /** Only tests set it, to use a git repo on this computer in place of the one on GitHub. */
@@ -31,16 +31,16 @@ export function repos({ gitHub: account, profileFor, now, fetch, remoteUrlFor }:
   const keep = remember<RepoWorld>({ keepMs: KEEP_MS, now });
 
   async function makeRepo(app: GitHubApp, link: GitHubLink): Promise<RepoWorld> {
-    const { owner, repo } = link;
+    const { owner, repo, parentBranch } = link;
     const token = () => account.repoToken(app, link);
-    const onGitHub = await gitHub({ owner, repo, token, fetch });
+    const onGitHub = await gitHub({ owner, repo, token, fetch, parentBranch });
     const codeHost = remoteUrlFor ? { ...onGitHub, remoteUrl: remoteUrlFor(link) } : onGitHub;
     const profile = await profileFor({
       name: repoName(link),
       remoteUrl: codeHost.remoteUrl,
-      readFile: repoFileReader({ owner, repo, token, fetch }),
+      readFile: repoFileReader({ owner, repo, token, fetch, branch: parentBranch }),
     });
-    return { codeHost, repo: profile };
+    return { codeHost, repo: { ...profile, parentBranch } };
   }
 
   return (userId: string, app: GitHubApp, link: GitHubLink): Promise<RepoWorld> =>

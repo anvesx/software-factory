@@ -41,13 +41,8 @@ export function rigGitHub(): RigGitHub {
 
 export function rigPull(): PullRequest {
   return {
-    number: 7,
-    url: 'https://github.test/7',
-    branch: 'factory/x',
-    title: 'T',
-    body: 'B',
-    headCommit: HEAD,
-    state: 'open',
+    ...{ number: 7, url: 'https://github.test/7', branch: 'factory/x', base: 'main' },
+    ...{ title: 'T', body: 'B', headCommit: HEAD, state: 'open' },
   };
 }
 
@@ -58,7 +53,7 @@ export function makeHost(
 ): (runId: string) => CodeHost {
   return (runId) => ({
     remoteUrl: 'https://github.test/repo.git',
-    mainCommit: async () => HEAD,
+    parentCommit: async () => HEAD,
     openPullRequest: async () => pull,
     getPullRequest: async () => pull,
     reviews: async () => askForReviews(github, runId),

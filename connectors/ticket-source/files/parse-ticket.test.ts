@@ -56,3 +56,9 @@ Because.
   assert.equal(ticket.id, 'T-1');
   assert.deepEqual(ticket.blockedBy, ['T-10']);
 });
+
+test('file ticket reads optional target', () => {
+  const text =
+    '# T-1 Fix\ntype: bug-fix\nrequester: a@b.c\nstatus: ready\nblockedBy:\npaths: src\nrepository: o/r\nbranch: b\n\n## Why\nx';
+  assert.deepEqual(parseTicket('tickets/T-1.md', text).target, { repository: 'o/r', branch: 'b' });
+});

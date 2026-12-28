@@ -6,21 +6,27 @@ import { addComment, mergePull, openPull, view } from './changes.ts';
 import { recordsIn } from './records.ts';
 import { refsOf } from './refs.ts';
 
-export function localCodeHost(options: { remotePath: string; pullsDir: string }): CodeHost {
-  const remotePath = path.resolve(options.remotePath);
+export function localCodeHost(options: {
+  remotePath: string;
+  pullsDir: string;
+  parentBranch: string;
+}): CodeHost {
+  const { remotePath, parentBranch } = options;
+  const remote = path.resolve(remotePath);
   const records = recordsIn(path.resolve(options.pullsDir));
-  const refs = refsOf(remotePath);
+  const refs = refsOf(remote);
   const inTurn = oneAtATime();
 
   return {
-    remoteUrl: pathToFileURL(remotePath).href,
-    mainCommit: () => refs.headOf('main'),
+    remoteUrl: pathToFileURL(remote).href,
+    parentCommit: () => refs.headOf(parentBranch),
     getPullRequest: async (number) => view(await records.read(number), refs),
-    openPullRequest: (request) => inTurn(() => openPull(records, refs, request)),
+    openPullRequest: (request) => inTurn(() => openPull(records, refs, parentBranch, request)),
     /** Nobody reviews here: this host stands in for GitHub on one machine. */
     reviews: async () => [],
     comment: (number, text) => inTurn(() => addComment(records, number, text)),
-    merge: (number, expected) => inTurn(() => mergePull(records, refs, number, expected)),
+    merge: (number, expectedCommit) =>
+      inTurn(() => mergePull(records, refs, { parentBranch, number, expectedCommit })),
   };
 }
 

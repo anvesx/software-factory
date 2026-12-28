@@ -5,7 +5,7 @@ import { patchId } from '#packages/git-room/patch.ts';
 import { GitRoom } from '#packages/git-room/room.ts';
 import { openRunRoom, startBuild } from '#packages/run-rooms/run-rooms.ts';
 import { makeRemote, tempDir } from '#packages/test-kit/repo.ts';
-import { BRANCH, testCodeHost } from './test-code-host.ts';
+import { BRANCH, PARENT_BRANCH, testCodeHost } from './test-code-host.ts';
 import { approvedRecords } from './test-evidence.ts';
 
 export const LINES = 'one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\n';
@@ -14,23 +14,23 @@ const visible: TestSet = { worker: 'glm', files: [{ path: 'a.test', content: 't'
 export async function world(omit?: EvidenceKind) {
   const change = await builtChange();
   const records = await approvedRecords(change, visible, omit);
-  const moveMain = moveMainAction(change.host, change.url);
+  const moveParent = moveParentAction(change.host, change.url);
   const deps = {
     codeHost: change.host,
     signer: records.signer,
     tickets: records.tickets,
     workDir: change.workDir,
   };
-  return { deps, ...records, room: change.room, patch: change.patch, url: change.url, moveMain };
+  return { deps, ...records, room: change.room, patch: change.patch, url: change.url, moveParent };
 }
 
 async function builtChange() {
   const { url } = await makeRemote({ 'a.txt': LINES });
-  const host = testCodeHost(url);
+  const host = testCodeHost(url, PARENT_BRANCH);
   const workDir = await tempDir();
   const at = { workDir, runId: 'run-1', name: 'build', remoteUrl: url } as const;
   const room = await openRunRoom(at);
-  const base = await host.mainCommit();
+  const base = await host.parentCommit();
   await startBuild(room, base, visible.files);
   await room.write([{ path: 'a.txt', content: LINES.replace('one', 'ONE') }]);
   const commit = await room.commit('Change');
@@ -42,14 +42,14 @@ async function builtChange() {
 
 export type Change = Awaited<ReturnType<typeof builtChange>>;
 
-/** Someone else lands a commit on main. */
-function moveMainAction(host: ReturnType<typeof testCodeHost>, url: string) {
-  return async function moveMain(content: string) {
+/** Someone else lands a commit on the parent branch. */
+function moveParentAction(host: ReturnType<typeof testCodeHost>, url: string) {
+  return async function moveParent(content: string) {
     const other = await GitRoom.open(await tempDir(), url);
-    await other.checkout(await host.mainCommit());
+    await other.checkout(await host.parentCommit());
     await other.write([{ path: 'a.txt', content }]);
     const next = await other.commit('Other work');
-    await other.git('push', '-q', url, `${next}:refs/heads/main`);
+    await other.git('push', '-q', url, `${next}:refs/heads/${PARENT_BRANCH}`);
     return next;
   };
 }

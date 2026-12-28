@@ -7,11 +7,12 @@ export type Pull = {
   title: string;
   body: string;
   head: { ref: string; sha: string };
+  base: { ref: string };
   merged_at: string | null;
   merge_commit_sha: string | null;
 };
 type Repo = { home: string; inRepo: InRepo; pulls: Pull[] };
-type Asked = { title: string; body: string; head: string };
+type Asked = { title: string; body: string; head: string; base: string };
 
 export async function openPull({ home, inRepo, pulls }: Repo, asked: Asked): Promise<Response> {
   const number = pulls.length + 1;
@@ -22,6 +23,7 @@ export async function openPull({ home, inRepo, pulls }: Repo, asked: Asked): Pro
     title: asked.title,
     body: asked.body,
     head: { ref: asked.head, sha: await commitOf(inRepo, asked.head) },
+    base: { ref: asked.base },
     merged_at: null,
     merge_commit_sha: null,
   };
@@ -36,7 +38,7 @@ async function commitOf(inRepo: InRepo, ref: string): Promise<string> {
 export async function mergePull(inRepo: InRepo, pull: Pull, expected: string): Promise<Response> {
   const head = await commitOf(inRepo, pull.head.ref);
   if (head !== expected) return Response.json({ message: 'Head moved' }, { status: 409 });
-  await inRepo('update-ref', 'refs/heads/main', head);
+  await inRepo('update-ref', `refs/heads/${pull.base.ref}`, head);
   const merged_at = new Date().toISOString();
   Object.assign(pull, { state: 'closed', merged_at, merge_commit_sha: head });
   return Response.json({ sha: head, merged: true });

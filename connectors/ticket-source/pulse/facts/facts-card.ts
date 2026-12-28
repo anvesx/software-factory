@@ -1,25 +1,28 @@
-/** Parses a card with a Facts section into a ticket (original behavior from HEAD). */
-import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
+/** Parses a card with a Facts section into a ticket. */
+import type { Target, Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { WORK_TYPES } from '#contracts/ports/work/ticket-source.ts';
 import type { People } from '../cards/card-parts.ts';
 import { BadCard, requesterOf, statusOf } from '../cards/card-parts.ts';
 import type { Card } from '../cards/cards.ts';
 import { pathsIn } from '../client/paths.ts';
+import { targetIn } from '../target/target.ts';
 import { blockersIn } from './blockers.ts';
 import type { FactName } from './facts.ts';
 import { factsIn } from './facts.ts';
 
 const CARD_ID = /^[A-Za-z0-9-]+$/;
 
-/** Parses a card with a Facts section. */
 export function parseFacts(card: Card, people: People): Ticket {
   const bad = (reason: string): never => {
     throw new BadCard(card.title, reason);
   };
   const text = (card.description ?? '').replaceAll('\r\n', '\n');
-  const [body = '', list, ...more] = text.split(/^## Facts$/m);
-  if (list === undefined || more.length > 0) bad('it needs exactly one Facts section');
-  const { values, stray } = factsIn(list ?? '');
+  const parts = text.split(/^## Facts$/m);
+  if (parts.length !== 2) bad('it needs exactly one Facts section');
+  const [body = '', list = ''] = parts;
+  // The whole card is read: a line above the facts must not be dropped without a word.
+  const target = targetIn(text, bad);
+  const { values, stray } = factsIn(list);
   if (stray.length > 0) bad(`its Facts section has an unknown line: ${stray[0]}`);
   const fact = (name: FactName): string => {
     const [found, again] = values[name];
@@ -27,7 +30,12 @@ export function parseFacts(card: Card, people: People): Ticket {
     return found || bad(`"${name}" is missing`);
   };
   const id = ticketIdFromTitle(card);
-  return buildTicket({ card, id, body, fact, bad, people });
+  return buildTicket({ card, id, body, fact, bad, people, target });
+}
+
+/** The ticket id from title for a Facts card. */
+function ticketIdFromTitle(card: Card): string {
+  return card.title.split(' ', 1)[0] ?? '';
 }
 
 type BuildTicketOptions = {
@@ -37,10 +45,11 @@ type BuildTicketOptions = {
   fact: (name: FactName) => string;
   bad: (reason: string) => never;
   people: People;
+  target: Target;
 };
 
 function buildTicket(options: BuildTicketOptions): Ticket {
-  const { card, id, body, fact, bad, people } = options;
+  const { card, id, body, fact, bad, people, target } = options;
   if (!CARD_ID.test(id)) bad('"Ticket id" may have only letters, digits and -');
   if (fact('Ticket id') !== `\`${id}\``) bad('"Ticket id" differs from the title');
   const kind = fact('Kind of work');
@@ -64,10 +73,6 @@ function buildTicket(options: BuildTicketOptions): Ticket {
     status: statusOf(card),
     blockedBy,
     allowedPaths,
+    target,
   };
-}
-
-/** The ticket id from title for a Facts card. */
-function ticketIdFromTitle(card: Card): string {
-  return card.title.split(' ', 1)[0] ?? '';
 }

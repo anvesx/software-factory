@@ -7,11 +7,13 @@ import type { TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { isFinal } from '#contracts/run-states/states.ts';
 import { moveRun } from '#packages/run-moves/move.ts';
 import { ASSIGNED, STARTED } from '../view/summary.ts';
+import type { StartWorld } from './place.ts';
+import { placeFor } from './place.ts';
 import { readyTicket } from './ready-ticket.ts';
 
 export type StartDeps = {
   store: RunStore;
-  worldFor: (userId: string) => Promise<{ tickets: TicketSource; repo: { name: string } }>;
+  worldFor: (userId: string) => Promise<StartWorld>;
   customerId: string;
   newId: () => string;
   factoryVersion: string;
@@ -35,12 +37,13 @@ function ticketIdIn(body: unknown): string {
 async function start(deps: StartDeps, { owner, ticketId, note }: Start): Promise<Started> {
   const world = await deps.worldFor(owner.id);
   const ticket = await readyTicket(world.tickets, ticketId);
+  const place = await placeFor(world, ticket.target);
   const run = await deps.store.create({
     id: deps.newId(),
     customerId: deps.customerId,
     ownerId: owner.id,
     ticketId: ticket.id,
-    repo: world.repo.name,
+    ...place,
     state: 'received',
     resumeState: null,
     waitingFor: null,

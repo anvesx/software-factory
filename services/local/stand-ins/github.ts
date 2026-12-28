@@ -7,10 +7,16 @@ import { pullRequests } from './pull-requests.ts';
 export const REPO = { id: 77, owner: 'acme', name: 'greetings' };
 export const INSTALLATION = 5;
 /** Who signs in, by the code their browser brings back. */
-export const ACCOUNTS: Record<string, { id: number; login: string }> = {
+const ACCOUNTS: Record<string, { id: number; login: string }> = {
   'signed-in': { id: 501, login: 'ana' },
   'second-person': { id: 502, login: 'ben' },
 };
+export function account(code: string) {
+  const known = ACCOUNTS[code];
+  if (!known) throw new Error(`Nobody signs in with the code ${code}`);
+  return known;
+}
+
 const HOME = `/repos/${REPO.owner}/${REPO.name}`;
 
 const repository = {
@@ -39,9 +45,7 @@ export function gitHubSite(remotePath: string) {
   const pulls = pullRequests(HOME, inRepo);
   const read = repoReads(HOME, inRepo);
   const answer = async (request: Request, url: URL): Promise<Response | undefined> =>
-    (await accountAnswer(request, url.pathname)) ??
-    (await read(url.pathname)) ??
-    pulls.answer(request, url);
+    (await accountAnswer(request, url.pathname)) ?? (await read(url)) ?? pulls.answer(request, url);
   return { answer, approve: pulls.approve, comments: pulls.comments };
 }
 

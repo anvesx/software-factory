@@ -10,6 +10,10 @@ export type Run = {
   ownerId: string | null;
   ticketId: string;
   repo: string;
+  /** GitHub's number for the repo: a repo can be renamed, this cannot. Null: runs from before it was kept. */
+  repositoryId: number | null;
+  /** The branch the work starts from and its pull request targets. Fixed when the run starts. */
+  parentBranch: string;
   state: AnyState;
   resumeState: RunState | null;
   waitingFor: WaitingFor;

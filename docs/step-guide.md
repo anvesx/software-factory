@@ -53,7 +53,7 @@ The new tests must fail against those copies. That proves they can fail at all.
 Repo commands run only through `runInRoom` or `runTests`: no network, writes only in the room.
 
 `packages/run-rooms` opens every room: `openRunRoom`, `freshRunRoom`, `setUpRoom`, `startBuild`.
-In the build room, `BASE_REF` names the main commit the change is built on.
+In the build room, `BASE_REF` names the parent commit the change is built on.
 
 ## Proof
 

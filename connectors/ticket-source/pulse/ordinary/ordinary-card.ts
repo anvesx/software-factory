@@ -3,17 +3,18 @@ import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import type { People } from '../cards/card-parts.ts';
 import { BadCard, idOf, requesterOf, statusOf } from '../cards/card-parts.ts';
 import type { Card } from '../cards/cards.ts';
+import { targetIn } from '../target/target.ts';
 
 const BUG_OR_FIX = /\b(bug|fix)\b/i;
 
 /** Parses a card without Facts into a ticket with generated id and type. */
 export function parseOrdinary(card: Card, people: People): Ticket {
-  const text = card.description;
-  if (text === null || text.trim() === '') {
-    throw new BadCard(
-      card.title,
-      'This card has no description, so there is nothing to build from.',
-    );
+  const bad: (reason: string) => never = (reason) => {
+    throw new BadCard(card.title, reason);
+  };
+  const text = card.description?.trim();
+  if (!text) {
+    bad('This card has no description, so there is nothing to build from.');
   }
   const id = idOf(card);
   const first = card.title.split(' ', 1)[0] ?? '';
@@ -24,12 +25,13 @@ export function parseOrdinary(card: Card, people: People): Ticket {
   return {
     id,
     title,
-    body: text.trim(),
+    body: text,
     type: typeOf(card),
     requester: requesterOf(card, people),
     status: statusOf(card),
     blockedBy: [],
     allowedPaths: ['**'],
+    target: targetIn(text, bad),
   };
 }
 

@@ -31,7 +31,13 @@ function makeOwnerWorlds(parts: {
   const { state, asked, prepared, remoteUrlFor } = parts;
   return ownerWorlds({
     connections: rigConnections(state),
-    gitHub: { repoToken: async ({ id }, { repo }) => `login-${id}-${repo}` },
+    gitHub: {
+      repoToken: async ({ id }, { repo }) => `login-${id}-${repo}`,
+      branchExists: async (_app, { repo }, branch) => {
+        asked.push(`branch ${repo} ${branch}`);
+        return branch === 'main';
+      },
+    },
     people: {
       list: async () => ['ana', 'ben'].map((id) => ({ id, email: `${id}@shop.example` })),
     },
@@ -44,4 +50,8 @@ function makeOwnerWorlds(parts: {
     fetch: rigFetch(asked),
     ...(remoteUrlFor ? { remoteUrlFor } : {}),
   });
+}
+
+export function runOf(ownerId: string) {
+  return { ownerId, repo: 'ana/shop', repositoryId: 2, parentBranch: 'main' };
 }

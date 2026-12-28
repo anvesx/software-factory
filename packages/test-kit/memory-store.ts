@@ -38,8 +38,10 @@ export class MemoryRunStore implements RunStore {
   }
 
   async save(run: Run, change: RunChange, actor: string, note: string): Promise<Run> {
-    if (this.#runs.get(run.id)?.version !== run.version) throw new StaleRun(run.id, run.version);
-    const saved = { ...run, ...change, version: run.version + 1 };
+    const kept = this.#runs.get(run.id);
+    if (kept?.version !== run.version) throw new StaleRun(run.id, run.version);
+    // Built on the kept run: as in Postgres, a save changes only what a change may hold.
+    const saved = { ...kept, ...change, version: run.version + 1 };
     this.#keep(saved, run.state, actor, note);
     return saved;
   }

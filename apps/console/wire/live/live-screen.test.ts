@@ -9,6 +9,7 @@ import { installLive, startable, ticketRows } from './live-screen.ts';
 const ticket = (id: string, over: Partial<Ticket>): Ticket => ({
   ...{ id, title: `Do <${id}>`, body: '', type: 'bug-fix', requester: 'a@b.c' },
   ...{ status: 'ready', blockedBy: [], allowedPaths: [], ...over },
+  target: { repository: null, branch: null },
 });
 
 test('only a ready ticket whose blockers are closed can be started', () => {

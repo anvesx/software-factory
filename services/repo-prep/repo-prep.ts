@@ -12,11 +12,13 @@ export { RepoNotReady } from './not-ready.ts';
 
 type RepoPrepOptions = { sandbox: Sandbox; cacheDir: string; selfRepo: RepoProfile };
 type ConnectedRepo = { name: string; remoteUrl: string; readFile: ReadFile };
+/** The files say nothing about the parent branch: whoever knows the run adds it. */
+type Prepared = Omit<RepoProfile, 'parentBranch'>;
 
 export function repoPrep({ sandbox, cacheDir, selfRepo }: RepoPrepOptions) {
   const running = new Map<string, Promise<string>>();
 
-  async function profileFor({ name, remoteUrl, readFile }: ConnectedRepo): Promise<RepoProfile> {
+  async function profileFor({ name, remoteUrl, readFile }: ConnectedRepo): Promise<Prepared> {
     const files = await readRepoFiles(readFile);
     if (isFactoryItself(files)) return { ...selfRepo, remoteUrl };
 

@@ -18,21 +18,10 @@ export async function createRun(
     return await transaction(pool, async (client) => {
       const { rows } = await client.query<RunRow>(
         `insert into runs (id, customer_id, ticket_id, repo, state, resume_state, waiting_for,
-           version, attempt, factory_version, updated_at, owner_id)
-         values ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, $10, $11) returning ${RUN_COLUMNS}`,
-        [
-          run.id,
-          run.customerId,
-          run.ticketId,
-          run.repo,
-          run.state,
-          run.resumeState,
-          run.waitingFor,
-          run.attempt,
-          run.factoryVersion,
-          at,
-          run.ownerId,
-        ],
+           version, attempt, factory_version, updated_at, owner_id, repository_id, parent_branch)
+         values ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, $10, $11, $12, $13)
+         returning ${RUN_COLUMNS}`,
+        newRow(run, at),
       );
       const saved = toRun(rows[0] as RunRow);
       await addEvent({ client, run: saved, from: null, actor: 'factory', note: 'Run opened' });
@@ -42,6 +31,14 @@ export async function createRun(
     if (isSecondLiveRun(error)) throw new RunExists(run.ticketId);
     throw error;
   }
+}
+
+/** In the order of the insert's columns, without the version, which always starts at 1. */
+function newRow(run: Omit<Run, 'version' | 'updatedAt'>, at: Date) {
+  const { id, customerId, ticketId, repo, state, resumeState, waitingFor } = run;
+  const { attempt, factoryVersion, ownerId, repositoryId, parentBranch } = run;
+  const first = [id, customerId, ticketId, repo, state, resumeState, waitingFor];
+  return [...first, attempt, factoryVersion, at, ownerId, repositoryId, parentBranch];
 }
 
 const isSecondLiveRun = (error: unknown) =>

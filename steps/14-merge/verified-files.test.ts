@@ -55,9 +55,9 @@ test('a crash retry still works after the merged branch was deleted', async () =
   assert.equal((await mergeStep(w.deps)(w.context)).kind, 'done');
 });
 
-test('a change replayed on a newer main merges once the branch holds it', async () => {
+test('a change replayed on a newer parent branch merges once the branch holds it', async () => {
   const w = await world();
-  await w.moveMain(LINES.replace('nine', 'NINE'));
+  await w.moveParent(LINES.replace('nine', 'NINE'));
   const step = mergeStep(w.deps);
   assert.partialDeepStrictEqual(await step(w.context), { sendBackTo: 'verifying' });
   const next = await w.evidence.latest('patch');

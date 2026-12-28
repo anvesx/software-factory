@@ -8,7 +8,9 @@ import { setup, text } from './temp-tickets.ts';
 
 test('a ticket file comes back with every field filled', async (t) => {
   const { source } = setup(t, { 'A-1.md': text('A-1'), 'A-2.md': text('A-2', { paths: '' }) });
-  assert.deepEqual(await source.get('A-1'), {
+  const { target, ...ticket } = await source.get('A-1');
+  assert.deepEqual(target, { repository: null, branch: null });
+  assert.deepEqual(ticket, {
     id: 'A-1',
     title: 'Fix the thing',
     body: '## Why\n\nBecause.',
