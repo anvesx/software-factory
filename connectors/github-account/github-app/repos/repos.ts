@@ -39,14 +39,6 @@ function installations(api: GitHubServer, token: string) {
   });
 }
 
-function repositories(api: GitHubServer, token: string, installationId: number) {
-  return allPages(async (page) => {
-    const path = `/user/installations/${installationId}/repositories?${page}`;
-    const answer = await call(api, { method: 'GET', path, token, answer: REPOSITORIES });
-    return { total: answer.total_count, items: answer.repositories };
-  });
-}
-
 async function allPages<Item>(
   read: (page: string) => Promise<{ total: number; items: Item[] }>,
 ): Promise<Item[]> {
@@ -57,6 +49,14 @@ async function allPages<Item>(
     // An empty page ends it too: `total` can count what this person may not see.
     if (items.length === 0 || all.length >= total) return all;
   }
+}
+
+function repositories(api: GitHubServer, token: string, installationId: number) {
+  return allPages(async (page) => {
+    const path = `/user/installations/${installationId}/repositories?${page}`;
+    const answer = await call(api, { method: 'GET', path, token, answer: REPOSITORIES });
+    return { total: answer.total_count, items: answer.repositories };
+  });
 }
 
 function offer(installationId: number, repo: Repository): OfferedRepo {

@@ -19,15 +19,23 @@ const repo = (id: number, owner: string, changes: object = {}) => ({
   ...changes,
 });
 
+type Asked = Parameters<typeof page>[2];
+
 /** Each installation id with its repos. */
-function boards(installations: Record<number, ReturnType<typeof repo>[]>) {
-  return (base: string) => (asked: Parameters<typeof page>[2]) => {
-    if (asked.login !== `Bearer ${grant.token}`) return { status: 401, json: { message: 'no' } };
-    const all = Object.keys(installations).map((id) => ({ id: Number(id), app_id: 4711 }));
-    if (asked.path === '/user/installations') return page(all, 'installations', asked, base);
-    const id = /^\/user\/installations\/(\d+)\/repositories$/.exec(asked.path)?.[1];
-    return id ? page(installations[Number(id)] ?? [], 'repositories', asked, base) : undefined;
-  };
+type Installations = Record<number, ReturnType<typeof repo>[]>;
+
+function boards(installations: Installations) {
+  return (base: string) => (asked: Asked) =>
+    asked.login === `Bearer ${grant.token}`
+      ? listed(installations, asked, base)
+      : { status: 401, json: { message: 'no' } };
+}
+
+function listed(installations: Installations, asked: Asked, base: string) {
+  const all = Object.keys(installations).map((id) => ({ id: Number(id), app_id: 4711 }));
+  if (asked.path === '/user/installations') return page(all, 'installations', asked, base);
+  const id = /^\/user\/installations\/(\d+)\/repositories$/.exec(asked.path)?.[1];
+  return id ? page(installations[Number(id)] ?? [], 'repositories', asked, base) : undefined;
 }
 
 test('each repo comes with its own installation, and nothing GitHub adds', async (t) => {
@@ -41,9 +49,8 @@ test('each repo comes with its own installation, and nothing GitHub adds', async
 test('every page of installations and of repos is read', async (t) => {
   const many = Array.from({ length: 230 }, (_, i) => repo(i + 1, 'ana'));
   const empty = Array.from({ length: 120 }, (_, i) => [i + 100, []]);
-  const last = { 999: [repo(5000, 'team')] };
-  const all = boards({ ...Object.fromEntries(empty), 7: many, ...last });
-  const { account } = await connected(t, all);
+  const all = { ...Object.fromEntries(empty), 7: many, 999: [repo(5000, 'team')] };
+  const { account } = await connected(t, boards(all));
   const found = await account.repos(grant);
   assert.equal(found.length, 231);
   assert.equal(new Set(found.map(({ repositoryId }) => repositoryId)).size, 231);
@@ -53,10 +60,8 @@ test('a repo the person may only read is left out', async (t) => {
   const readOnly = repo(1, 'ana', { permissions: { admin: false, push: false, pull: true } });
   const unknown = repo(2, 'ana', { permissions: undefined });
   const { account } = await connected(t, boards({ 7: [readOnly, unknown, repo(3, 'ana')] }));
-  assert.deepEqual(
-    (await account.repos(grant)).map(({ repo: name }) => name),
-    ['repo-3'],
-  );
+  const names = (await account.repos(grant)).map(({ repo: name }) => name);
+  assert.deepEqual(names, ['repo-3']);
 });
 
 test('a repo the factory cannot work on says why', async (t) => {

@@ -4,13 +4,16 @@ import type { PulseLink } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
 
-export async function savePulse(
-  pool: Pool,
-  vault: Vault,
-  userId: string,
-  link: PulseLink,
-  token: string,
-): Promise<void> {
+type SavePulseOptions = {
+  pool: Pool;
+  vault: Vault;
+  userId: string;
+  link: PulseLink;
+  token: string;
+};
+
+export async function savePulse(options: SavePulseOptions): Promise<void> {
+  const { pool, vault, userId, link, token } = options;
   const sealedToken = await vault.seal(token, `pulse-token:${userId}`);
   await pool.query(
     `insert into pulse_links (user_id, url, project_id, project_name, person_id, person_name, sealed_token)
