@@ -1,7 +1,6 @@
 /** What a test may put in place of the real thing. `pnpm factory up` passes none of these. */
-
-import type { GitHubLink } from '#contracts/ports/accounts/connections.ts';
 import type { Login } from '#contracts/ports/accounts/login.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import type { Agent } from '#contracts/ports/work/agent.ts';
 import type { Sandbox } from '#contracts/ports/work/sandbox.ts';
 import type { Worlds } from '#services/worlds/worlds.ts';

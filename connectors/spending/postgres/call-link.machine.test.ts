@@ -1,26 +1,12 @@
 /** Gemini spending links to a saved agent call and refuses an unknown foreign key. */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { after, before, test } from 'node:test';
-import { testDatabase } from '#packages/database/test-database.ts';
+import { before, test } from 'node:test';
+import { addRunOne, testPool } from '#packages/database/test-pool.ts';
 import { postgresSpending } from './postgres-spending.ts';
 
-let database: Awaited<ReturnType<typeof testDatabase>>;
-let pool: Awaited<ReturnType<typeof database.open>>;
-before(async () => {
-  database = await testDatabase();
-  pool = await database.open();
-  await pool.query(
-    `insert into runs
-     (id, customer_id, ticket_id, repo, state, version, attempt, factory_version, updated_at)
-     values ('run-1', 'devx', 'V1-900', 'demo', 'building', 1, 1, 'abc', $1)`,
-    [database.now()],
-  );
-});
-after(async () => {
-  await pool?.end();
-  await database?.drop();
-});
+const { database, pool } = await testPool();
+before(() => addRunOne(pool, database.now()));
 
 test('the saved call receives money and tokens', async () => {
   const callId = randomUUID();

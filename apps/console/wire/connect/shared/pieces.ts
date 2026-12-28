@@ -19,8 +19,14 @@ export const words = (text: string): string => `<p class="txt">${htmlEscape(text
 export const section = (title: string, body: string): string =>
   `<div class="sec"><div class="lab"><span>${htmlEscape(title)}</span></div>${body}</div>`;
 
-export const button = (action: string, text: string, look: 'btn' | 'btn pri' = 'btn'): string =>
-  `<button type="button" class="${look}" data-do="${htmlEscape(action)}">${htmlEscape(text)}</button>`;
+export const button = (
+  action: string,
+  text: string,
+  look: 'btn' | 'btn pri' = 'btn',
+  label = text,
+): string =>
+  `<button type="button" class="${look}" data-do="${htmlEscape(action)}" ` +
+  `aria-label="${htmlEscape(label)}">${htmlEscape(text)}</button>`;
 
 export const link = (href: string, text: string): string =>
   `<a class="btn" href="${htmlEscape(href)}">${htmlEscape(text)}</a>`;

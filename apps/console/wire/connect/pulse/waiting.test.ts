@@ -46,7 +46,7 @@ test('a second click does not send twice', async () => {
 
 /** The repo picker is open, and a second reading is still on its way. */
 async function readingAgain() {
-  const page = connectPage(connections({ pickRepo: true }));
+  const page = connectPage(connections({ canAddRepos: true }));
   page.press('connections');
   await settled();
   page.asked.length = 0;

@@ -22,17 +22,26 @@ export async function readUnlessPressed(page: Connecting): Promise<void> {
 }
 
 /** Reads the connections, and the repos of someone who just signed in at GitHub. */
-export async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
+async function readConnections(page: Connecting, isOld = () => false): Promise<void> {
   const { wire, state, redraw } = page;
   const view = await wire.api.get<ConnectionsView>('/api/connections');
-  // Connecting a repo uses up the sign-in, so an old answer must not ask for repos.
+  // An old answer must not replace work started after this read.
   if (isOld()) return;
-  const repos = view.pickRepo
+  const repos = view.canAddRepos
     ? await wire.api.get<ReposView>('/api/connections/github/repos')
     : null;
   if (isOld()) return;
   Object.assign(state, { view, repos });
   redraw();
+}
+
+/**
+ * Reads the whole page again after a change, this panel last. Clicks are ignored while the page is
+ * busy, so a panel drawn before the rest would look ready and lose the person's next click.
+ */
+export async function readAfterChange(page: Connecting): Promise<void> {
+  await page.wire.refresh();
+  await readConnections(page);
 }
 
 /** Runs the work of one button. A second click waits, and a refusal is shown. */

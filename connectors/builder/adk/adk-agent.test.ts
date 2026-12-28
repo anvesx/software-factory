@@ -3,19 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { AgentFailed } from '#contracts/ports/work/agent.ts';
-import type { SandboxResult } from '#contracts/ports/work/sandbox.ts';
+import { testAnswerAndAddress, testWorkerFailures } from '#packages/test-kit/model-worker-rig.ts';
 import { agentWith, good, task } from './fake-sandbox.ts';
 
-test('the last line is the answer, whatever came before it', async () => {
-  const { agent, jobs } = agentWith(good);
-  assert.deepEqual(await agent.ask(task), { text: 'hi', worker: 'gemini-flash', tookMs: 0 });
-  await agent.ask({ ...task, callId: '3c6b0c2f-502a-4d5d-905d-57a78341ef50' });
-  assert.equal(jobs[0]?.baseUrl, 'http://127.0.0.1:1/gemini');
-  assert.equal(
-    jobs[1]?.baseUrl,
-    'http://127.0.0.1:1/gemini/calls/3c6b0c2f-502a-4d5d-905d-57a78341ef50',
-  );
-});
+testAnswerAndAddress({ good, task, agentWith });
+
 test('each task gets its own state folder, never the task folder, and it is deleted', async () => {
   const { agent, commands } = agentWith(good);
   await Promise.all([agent.ask(task), agent.ask(task)]);
@@ -31,23 +23,8 @@ test('each task gets its own state folder, never the task folder, and it is dele
   }
   assert.deepEqual(folders.filter(existsSync), []);
 });
-const failures: [string, SandboxResult, RegExp][] = [
-  ['times out', { ...good, timedOut: true, exitCode: null }, /timed out/],
-  ['exits 1', { exitCode: 1, output: 'boom', timedOut: false }, /exit 1.*boom/],
-  ['prints nonsense', { ...good, output: 'not json' }, /not json/],
-  ['prints nothing', { ...good, output: '' }, /no answer/],
-  ['answers with nothing', { ...good, output: '{"text":""}' }, /no answer/],
-  ['names its own error', { ...good, exitCode: 1, output: '{"error":"model said no"}' }, /said no/],
-];
-for (const [what, result, reason] of failures) {
-  test(`a worker that ${what} fails with the reason, and its folder is deleted`, async () => {
-    const { agent, commands } = agentWith(result);
-    await assert.rejects(agent.ask(task), (error) => {
-      return error instanceof AgentFailed && reason.test(error.message);
-    });
-    assert.deepEqual(commands[0]?.writable.filter(existsSync), []);
-  });
-}
+
+testWorkerFailures({ good, task, agentWith, ownFoldersFrom: 0 });
 
 test('it refuses to edit, and refuses a worker that is not one of its models', async () => {
   const { agent, commands } = agentWith(good);

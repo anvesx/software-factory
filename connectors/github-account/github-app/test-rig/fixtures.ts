@@ -1,7 +1,8 @@
 /** One GitHub App with a real key pair, and a clock the test can move. */
 import { generateKeyPairSync } from 'node:crypto';
 import type { TestContext } from 'node:test';
-import type { GitHubApp, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubApp } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import { gitHubAccount } from '../github-app.ts';
 import type { Handler } from './fake-github.ts';
 import { fakeGitHub } from './fake-github.ts';
@@ -26,6 +27,7 @@ export const link = (repo: string, repositoryId: number): GitHubLink => ({
   repositoryId,
   owner: 'ana',
   repo,
+  parentBranch: 'main',
 });
 
 export async function connected(t: TestContext, handler: (base: string) => Handler) {

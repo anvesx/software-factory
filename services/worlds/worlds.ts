@@ -1,5 +1,5 @@
 /** Each person's runs use that person's own Pulse board and GitHub repo. */
-import type { ConnectionStore, FullConnection } from '#contracts/ports/accounts/connections.ts';
+import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import type { Board, PeopleList } from './boards.ts';
 import { boards } from './boards.ts';
@@ -32,11 +32,14 @@ export function ownerWorlds(options: Options): Worlds {
     return boardOf(userId, pulse);
   }
 
-  async function linksOf(userId: string): Promise<FullConnection> {
-    const { pulse, github } = await connections.of(userId);
+  async function linksOf(userId: string) {
+    const {
+      pulse,
+      repos: [github],
+    } = await connections.of(userId);
     if (!pulse) throw new NotConnected('Pulse');
     if (!github) throw new NotConnected('GitHub');
-    return { userId, pulse, github };
+    return { pulse, github };
   }
 
   async function board(userId: string) {

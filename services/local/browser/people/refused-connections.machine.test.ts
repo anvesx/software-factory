@@ -52,7 +52,7 @@ async function authorize(page: Page) {
   await toGitHub(page);
   await page.getByRole('link', { name: 'Authorize' }).click();
   await openPanel(page, 'Connectors', 'code');
-  await page.getByRole('button', { name: 'Connect repository' }).first().waitFor();
+  await page.getByRole('button', { name: 'Add repository' }).first().waitFor();
 }
 
 async function retryWrongToken(page: Page) {

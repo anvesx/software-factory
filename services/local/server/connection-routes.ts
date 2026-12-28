@@ -8,9 +8,7 @@ import type { Parts } from '../worlds/parts.ts';
 import { newSecret } from './stores.ts';
 
 export function personConnectionRoutes(parts: Parts, origin: string) {
-  const { stores, store, accounts, choices, customerId, now } = parts;
-  const hasLiveRuns = async (userId: string) =>
-    (await store.list(customerId)).some((r) => r.ownerId === userId && !isFinal(r.state));
+  const { stores, accounts, choices, now } = parts;
   return connectionRoutes({
     store: stores.connections,
     vault: stores.vault,
@@ -21,7 +19,7 @@ export function personConnectionRoutes(parts: Parts, origin: string) {
     origin,
     organization: accounts.gitHubOrg ?? null,
     firstLook: firstLookAtBoard(parts),
-    hasLiveRuns,
+    hasLiveRuns: liveRunsOf(parts),
     now,
     newSecret,
   });
@@ -38,4 +36,12 @@ function firstLookAtBoard({ stores, worlds }: Parts) {
     sync: stores.assignments.sync,
     log: console.error,
   });
+}
+
+function liveRunsOf({ store, customerId }: Parts) {
+  return async (userId: string, repo?: string): Promise<boolean> => {
+    const runs = await store.list(customerId);
+    const uses = (used: string) => repo === undefined || used === repo;
+    return runs.some((run) => run.ownerId === userId && !isFinal(run.state) && uses(run.repo));
+  };
 }

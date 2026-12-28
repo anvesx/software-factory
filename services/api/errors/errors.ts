@@ -7,6 +7,7 @@ import { GitHubRefused } from '#contracts/ports/accounts/github-account.ts';
 import { LoginRefused } from '#contracts/ports/accounts/login.ts';
 import { LastAdmin, NoSuchPerson, PersonExists } from '#contracts/ports/accounts/people.ts';
 import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
+import { RepoNotConnected } from '#contracts/ports/accounts/repos.ts';
 import { RunExists, StaleRun } from '#contracts/ports/work/run-store.ts';
 import { IllegalMove } from '#packages/run-moves/move.ts';
 import { errorPage } from './error-page.ts';
@@ -33,6 +34,7 @@ const STATUSES = [
   [LastAdmin, 409],
   [NoSuchPerson, 404],
   [NotConnected, 409],
+  [RepoNotConnected, 404],
   [ConnectionBusy, 409],
   [BadCard, 422],
   [PulseFailed, 502],

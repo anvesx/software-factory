@@ -41,7 +41,7 @@ function connection(userId: string): FullConnection {
       personId: `pulse-${userId}`,
       personName: userId,
     },
-    github: { installationId: 1, repositoryId: 1, owner: 'o', repo: 'r' },
+    repos: [{ installationId: 1, repositoryId: 1, owner: 'o', repo: 'r', parentBranch: 'main' }],
   };
 }
 

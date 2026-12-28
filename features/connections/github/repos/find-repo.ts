@@ -1,7 +1,7 @@
 /** Find a matching repo from the GitHub repos list. */
 import { BadRequest } from '#contracts/api/http.ts';
-import type { GitHubLink } from '#contracts/ports/accounts/connections.ts';
 import type { OfferedRepo } from '#contracts/ports/accounts/github-account.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 
 export function findRepo(
   repos: OfferedRepo[],
@@ -17,5 +17,6 @@ export function findRepo(
     repositoryId: match.repositoryId,
     owner: match.owner,
     repo: match.repo,
+    parentBranch: match.parentBranch,
   };
 }

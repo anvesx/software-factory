@@ -1,17 +1,8 @@
 /** Proves ordinary cards without Facts become tickets with generated ids and types. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANA } from '../fake-card.ts';
 import { connect } from '../fake-pulse.ts';
-
-const ordinary = (title: string, changes = {}) => ({
-  id: `card-${title}`,
-  title,
-  description: 'Just a task',
-  status: 'NOT_STARTED',
-  creator: { id: ANA, name: 'Ana' },
-  ...changes,
-});
+import { ordinary } from './ordinary-rig.ts';
 
 test('ordinary card id is P- plus first 8 chars of Pulse card id', async (t) => {
   const { source } = await connect(t, [ordinary('Buy milk', { id: 'abc12345xyz' })]);

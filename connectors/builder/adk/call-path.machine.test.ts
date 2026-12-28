@@ -39,8 +39,8 @@ async function fakeGemini(t: TestContext) {
       candidates: [{ content: { role: 'model', parts: [{ text: 'answer' }] } }],
       usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1 },
     });
-    response.writeHead(200, { 'content-type': 'text/event-stream' });
-    response.end(`data: ${body}\r\n\r\n`);
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(body);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

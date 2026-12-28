@@ -13,8 +13,8 @@ const at = (ms: number) => new Date(NOW.getTime() + ms).toISOString();
 
 test('a GitHub link comes back with its ids as numbers', async () => {
   const userId = await t.addUser('linker');
-  await t.store.saveGitHub(userId, GITHUB);
-  assert.deepEqual((await t.store.of(userId)).github, GITHUB);
+  await t.store.saveRepo(userId, GITHUB);
+  assert.deepEqual((await t.store.of(userId)).repos, [GITHUB]);
 });
 
 test('a grant comes back until the moment it expires', async () => {
@@ -28,21 +28,21 @@ test('a grant comes back until the moment it expires', async () => {
   assert.equal(await t.store.grant(userId), null);
 });
 
-test('dropGrant keeps the link, and dropGitHub removes the link and the grant', async () => {
+test('dropGrant keeps the repos, and dropGitHub removes them and the grant', async () => {
   const userId = await t.addUser('leaver');
   const stays = await t.addUser('stays');
   const grant = { token: 'token', expiresAt: at(60_000) };
   for (const id of [userId, stays]) {
-    await t.store.saveGitHub(id, GITHUB);
+    await t.store.saveRepo(id, GITHUB);
     await t.store.saveGrant(id, grant);
   }
   await t.store.dropGrant(userId);
   assert.equal(await t.store.grant(userId), null);
-  assert.deepEqual((await t.store.of(userId)).github, GITHUB);
+  assert.deepEqual((await t.store.of(userId)).repos, [GITHUB]);
   await t.store.saveGrant(userId, grant);
   await t.store.dropGitHub(userId);
   assert.equal(await t.store.grant(userId), null);
-  assert.equal((await t.store.of(userId)).github, null);
+  assert.equal((await t.store.of(userId)).repos.length, 0);
   assert.deepEqual(await t.store.grant(stays), grant);
 });
 

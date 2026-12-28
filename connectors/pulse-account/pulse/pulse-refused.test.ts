@@ -1,11 +1,10 @@
 /** Proves 401 and 403 become PulseRefused, and the token is never in the error. */
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { test } from 'node:test';
 import { PulseRefused } from '#contracts/ports/accounts/pulse-account.ts';
 import { pulseAccount } from './pulse-account.ts';
+import { serve } from './pulse-account-rig.ts';
 
 for (const status of [401, 403]) {
   test(`${status} becomes PulseRefused without the token`, async (t) => {
@@ -53,12 +52,9 @@ async function refusal(t: TestContext, status: number, body: string): Promise<Er
   return error;
 }
 
-async function mockPulse(t: TestContext, status: number, body: string): Promise<{ url: string }> {
-  const server = createServer((_, res) => {
+function mockPulse(t: TestContext, status: number, body: string): Promise<{ url: string }> {
+  return serve(t, (_, res) => {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(body);
   });
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  t.after(() => server.close());
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }

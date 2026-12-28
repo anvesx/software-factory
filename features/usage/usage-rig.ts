@@ -6,28 +6,6 @@ import { usageRoutes } from './routes.ts';
 
 export const NOON = new Date('2026-03-01T12:00:00Z');
 
-/** A test names only the fields it is about. */
-export function runUsage(changes: Partial<RunUsage> = {}): RunUsage {
-  return {
-    runId: 'run-1',
-    ticketId: 'V1-1',
-    repo: 'acme/shop',
-    state: 'closed',
-    startedAt: NOON,
-    endedAt: NOON,
-    filesExpected: 3,
-    filesChanged: 5,
-    attempts: 1,
-    models: ['flash'],
-    micros: 100,
-    estimatedMicros: 10,
-    inputTokens: 40,
-    outputTokens: 4,
-    callsWithoutTokens: 1,
-    ...changes,
-  };
-}
-
 /** Asks both routes. `asked` holds what the last question to the store was. */
 export function usageRig() {
   const asked: { customerId?: string; period?: Period } = {};
@@ -57,5 +35,27 @@ function twoRuns(asked: object): Usage {
     byModel: async () => [{ ...cost, model: 'flash', micros: 900 }],
     byStage: async () => [{ ...cost, stage: null }],
     calls: async (customerId, id) => (customerId === 'devx' && id === 'run-1' ? [call] : null),
+  };
+}
+
+/** A test names only the fields it is about. */
+export function runUsage(changes: Partial<RunUsage> = {}): RunUsage {
+  return {
+    runId: 'run-1',
+    ticketId: 'V1-1',
+    repo: 'acme/shop',
+    state: 'closed',
+    startedAt: NOON,
+    endedAt: NOON,
+    filesExpected: 3,
+    filesChanged: 5,
+    attempts: 1,
+    models: ['flash'],
+    micros: 100,
+    estimatedMicros: 10,
+    inputTokens: 40,
+    outputTokens: 4,
+    callsWithoutTokens: 1,
+    ...changes,
   };
 }

@@ -31,8 +31,10 @@ When a review does not count, the factory says why in one comment on the pull re
 Each person does this once, on the **Connectors** screen.
 
 1. An admin presses **Create the GitHub App**. GitHub asks to confirm it.
-2. Press **Sign in at GitHub**, install the App on a repository, pick that repository and press **Connect repository**.
+2. Press **Sign in at GitHub**, install the App on a repository, pick that repository and press **Connect repository**. Add more repositories the same way, from any organisation where the App is installed.
 3. Press **Connect Pulse**. Give the address and an access token, then pick the project and your own name in it.
+
+Each repository has a parent branch: work starts from it, and pull requests go to it. It is GitHub's default branch until you change it on the same screen. A repository that a run is using cannot be changed or removed until the run ends.
 
 Tokens are stored encrypted. The key is in `.factory/secrets.key`. Without that file, everyone connects again.
 

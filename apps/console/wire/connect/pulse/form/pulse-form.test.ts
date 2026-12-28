@@ -1,20 +1,9 @@
 /** Closing the Pulse form, and choosing between addresses. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { settled } from '../../fake-wire.ts';
-import { connections, connectPage, URL_ONE } from '../shared/fixtures.ts';
-
-const TOKEN = 'secret-token';
-
-async function withToken(page = connectPage()) {
-  page.press('connections');
-  await settled();
-  page.press('cform');
-  page.boxes['pulse-token'] = { value: ` ${TOKEN} ` };
-  page.press('cprojects');
-  await settled();
-  return page;
-}
+import { settled } from '../../../fake-wire.ts';
+import { connections, connectPage, URL_ONE } from '../../shared/fixtures.ts';
+import { TOKEN, withToken } from './pulse-form-rig.ts';
 
 test('closing the form throws the token away, also when an answer is still on its way', async () => {
   const page = await withToken();

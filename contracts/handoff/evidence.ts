@@ -14,7 +14,7 @@ export type CheckResult = { name: string; passed: boolean; detail: string };
 
 /** `planHash` covers the plan and both test sets, so editing any of them cancels the approval. */
 export type PlanApproval = { runId: string; approver: string; planHash: string };
-export type VerifyResult = { runId: string; base: string; tree: string; passed: boolean };
+type VerifyResult = { runId: string; base: string; tree: string; passed: boolean };
 /** `patchId` names the change itself. It survives a clean move onto a newer main. */
 export type MergeApproval = { runId: string; approver: string; patchId: string };
 
@@ -55,6 +55,8 @@ export type EvidenceMap = {
     patchId: string;
   };
   review: { worker: string; patchId: string; blocks: boolean; findings: string[] };
+  /** The change's `nth` review, counted from 1, is on the pull request. */
+  'review-posted': { patchId: string; nth: number };
   'merge-approval': SignedRecord<MergeApproval>;
   /** An approval on GitHub that did not count. The reason is told once. */
   'approval-refused': { reviewerId: number; commit: string; why: string };

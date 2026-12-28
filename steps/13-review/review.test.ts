@@ -52,6 +52,17 @@ test('a second run asks no agent and adds no comment', async () => {
   assert.equal(s.comments.length, 1);
 });
 
+test('a comment that failed is posted by the next run, without asking the reviewer again', async () => {
+  const s = await scene([CLEAN]);
+  const works = s.codeHost.comment;
+  s.codeHost.comment = () => Promise.reject(new Error('GitHub is down'));
+  await assert.rejects(s.run(), /GitHub is down/);
+  s.codeHost.comment = works;
+  assert.equal((await s.run()).kind, 'wait');
+  assert.equal(s.agent.tasks.length, 1);
+  assert.equal(s.comments.length, 1);
+});
+
 test('a review without the work it needs says which part is missing', async () => {
   const s = await scene([CLEAN]);
   for (const missing of ['patch', 'plan', 'pull-request'] as const) {

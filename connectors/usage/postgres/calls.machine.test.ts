@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
-import type { Pool } from 'pg';
-import { testDatabase } from '#packages/database/test-database.ts';
+import { test } from 'node:test';
+import { testPool } from '#packages/database/test-pool.ts';
 import { postgresUsage } from './postgres-usage.ts';
 import { addCall, addQuestion, addRun, CUSTOMER, DAY, NOON } from './usage-rig.ts';
 
-const database = await testDatabase();
-let pool: Pool;
-before(async () => {
-  pool = await database.open();
-});
-after(async () => {
-  await pool.end();
-  await database.drop();
-});
+const { pool } = await testPool();
 
 test('totals hold every call of the period, also one without a run', async () => {
   await addRun(pool, 'run');

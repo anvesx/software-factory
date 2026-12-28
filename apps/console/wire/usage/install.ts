@@ -6,7 +6,7 @@ import { usageRoute } from './route.ts';
 
 const ADDRESS = '#/usage';
 
-export type AppWithIcons = App & { ic(name: string, size?: number): string };
+type AppWithIcons = App & { ic(name: string, size?: number): string };
 
 export function installUsage(wire: Wire, browser: Browser = pageBrowser(wire.app)): void {
   if (wire.me?.role === 'admin') open(wire, browser);

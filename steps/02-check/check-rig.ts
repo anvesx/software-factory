@@ -2,6 +2,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import type { Worker } from '#contracts/ports/work/agent.ts';
 import { FakeAgent } from '#packages/test-kit/fakes.ts';
 import { sampleContext, sampleTicket } from '#packages/test-kit/samples.ts';
 import { checkStep } from './check.ts';
@@ -16,7 +17,11 @@ export function reply(over: object) {
   return JSON.stringify({ verdict: 'clear', goal: 'Show 0.30', outOfScope: ['tax'], ...over });
 }
 
-export function setUp(answers: string[], act?: ConstructorParameters<typeof FakeAgent>[1]) {
+export function setUp(
+  answers: string[],
+  act?: ConstructorParameters<typeof FakeAgent>[1],
+  worker: Worker = 'sonnet',
+) {
   const agent = new FakeAgent(answers, act);
   const other = sampleTicket({ id: 'V1-901', title: 'Add a login page' });
   const others = [sampleTicket(), other, sampleTicket({ id: 'V1-902', status: 'closed' })];
@@ -24,7 +29,7 @@ export function setUp(answers: string[], act?: ConstructorParameters<typeof Fake
     agent,
     workDir,
     otherTickets: async () => others,
-    worker: 'sonnet' as const,
+    worker,
   });
   return { agent, step, context: sampleContext() };
 }

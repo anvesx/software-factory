@@ -2,8 +2,9 @@
 import { gitHub } from '#connectors/code-host/github/github.ts';
 import { repoFileReader } from '#connectors/code-host/github/read-file/read-file.ts';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
-import type { GitHubApp, GitHubLink } from '#contracts/ports/accounts/connections.ts';
+import type { GitHubApp } from '#contracts/ports/accounts/connections.ts';
 import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
+import type { GitHubLink } from '#contracts/ports/accounts/repos.ts';
 import type { CodeHost } from '#contracts/ports/work/code-host.ts';
 import type { ReadFile } from '../repo-prep/files/repo-files.ts';
 import { remember } from './remember.ts';

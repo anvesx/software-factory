@@ -1,4 +1,5 @@
-/** What each person has connected: their Pulse project and their GitHub repo. */
+/** What each person has connected: their Pulse project and their GitHub repos. */
+import type { GitHubLink, RepoStore } from './repos.ts';
 
 export type PulseLink = {
   url: string;
@@ -9,15 +10,9 @@ export type PulseLink = {
   personName: string;
 };
 
-export type GitHubLink = {
-  installationId: number;
-  repositoryId: number;
-  owner: string;
-  repo: string;
-};
-
-export type Connection = { userId: string; pulse: PulseLink | null; github: GitHubLink | null };
-export type FullConnection = { userId: string; pulse: PulseLink; github: GitHubLink };
+export type Connection = { userId: string; pulse: PulseLink | null; repos: GitHubLink[] };
+/** `repos` holds at least one repo. */
+export type FullConnection = { userId: string; pulse: PulseLink; repos: GitHubLink[] };
 
 /** The one GitHub App this factory acts as. */
 export type GitHubApp = {
@@ -34,22 +29,21 @@ export type GitHubGrant = { token: string; expiresAt: string };
 export type GitHubPerson = { id: number; login: string };
 
 /** Every token and key is sealed by the vault before it is stored. */
-export interface ConnectionStore {
+export interface ConnectionStore extends RepoStore {
   of(userId: string): Promise<Connection>;
-  /** The connections of active people with a role who have connected both. */
+  /** The connections of active people with a role who have Pulse and at least one repo. */
   complete(): Promise<FullConnection[]>;
   savePulse(userId: string, link: PulseLink, token: string): Promise<void>;
   /** Throws `NotConnected`. */
   pulseToken(userId: string): Promise<string>;
   dropPulse(userId: string): Promise<void>;
-  saveGitHub(userId: string, link: GitHubLink): Promise<void>;
-  /** Forgets the repo and the account. */
+  /** Forgets every repo, the sign-in and the account. */
   dropGitHub(userId: string): Promise<void>;
   /** Replaces this person's earlier account. Throws `GitHubAccountTaken`. */
   saveGitHubAccount(userId: string, person: GitHubPerson): Promise<void>;
   /** Null when nobody here has signed in with this GitHub account. */
   userOfGitHub(githubId: number): Promise<string | null>;
-  /** The person's own short-lived GitHub sign-in, kept only until they have picked a repo. */
+  /** The person's own short-lived GitHub sign-in, used to list the repos they may add. */
   saveGrant(userId: string, grant: GitHubGrant): Promise<void>;
   /** Null when there is none, or it has expired. */
   grant(userId: string): Promise<GitHubGrant | null>;

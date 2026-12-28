@@ -1,12 +1,12 @@
-/** Offers the repos a person's sign-in can reach, and saves or drops the one they pick. */
+/** Offers the repos a person's sign-in can reach, and adds the one they pick, or forgets GitHub. */
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { ConnectionBusy } from '#contracts/api/http.ts';
 import type { ConnectionStore } from '#contracts/ports/accounts/connections.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import type { GitHubAccount } from '#contracts/ports/accounts/github-account.ts';
 import type { Vault } from '#contracts/ports/accounts/vault.ts';
-import { readInt } from '../read-body.ts';
-import { sealState } from '../state.ts';
+import { readInt } from '../../read-body.ts';
+import { sealState } from '../../state.ts';
 import { findRepo } from './find-repo.ts';
 
 type Deps = {
@@ -55,12 +55,7 @@ function saveRoute(d: Deps): ApiRoute {
         readInt(body, 'installationId'),
         readInt(body, 'repositoryId'),
       );
-      const prev = (await d.store.of(me.id)).github;
-      const same =
-        prev?.installationId === link.installationId && prev?.repositoryId === link.repositoryId;
-      if (!same && (await d.hasLiveRuns(me.id))) throw new ConnectionBusy();
-      await d.store.saveGitHub(me.id, link);
-      await d.store.dropGrant(me.id);
+      await d.store.saveRepo(me.id, link);
     },
   };
 }

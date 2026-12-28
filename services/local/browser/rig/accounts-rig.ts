@@ -19,6 +19,12 @@ export async function seen(looks: () => number) {
   assert.ok(looks() > 0, 'the watcher never read the board');
 }
 
+/** The factory puts the plan on the card on its next look, so approving at once could beat it. */
+export async function planOnCard(files: string[], says: RegExp) {
+  for (let i = 0; i < 60 && files.length === 0; i++) await sleep(500);
+  assert.match(files[0] ?? '', says, 'the plan is on the card');
+}
+
 /** The card itself must say so on the board, not only the page. */
 export async function finished(card: Record<string, unknown>) {
   for (let i = 0; i < 60 && card.status !== 'COMPLETED'; i++) await sleep(500);

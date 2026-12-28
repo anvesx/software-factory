@@ -21,7 +21,7 @@ export interface PageResult {
 }
 
 const NOTHING: ConnectionsView = {
-  ...{ pulse: null, github: null, gitHubApp: 'ready', pickRepo: false },
+  ...{ pulse: null, repos: [], gitHubApp: 'ready', canAddRepos: false },
   ...{ pulseUrls: ['https://pulse.test'], assignments: [] },
 };
 export const PULSE = {
