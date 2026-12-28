@@ -7,6 +7,7 @@ useDefault = true
 description = "Made-up tokens in tests, and fingerprints of files that may not change"
 paths = [
   '''connectors/ticket-source/pulse/.*fake-pulse\.ts''',
+  '''connectors/ticket-source/pulse/fake-card\.ts''',
   '''services/local/.*pulse-settings\.test\.ts''',
   '''tools/gates/exact-files\.ts''',
 ]
