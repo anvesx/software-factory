@@ -1,7 +1,8 @@
 /** Proves the guards around one request: no redirect, a time limit, no half token, fresh reads. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card, connect, TOKEN } from '../fake-pulse.ts';
+import { card, TOKEN } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 test('a redirected write is refused, not followed into a success', async (t) => {
   const { source, state } = await connect(t, [card('A-1')]);

@@ -1,5 +1,5 @@
 /** Stands in for Pulse: one project, one person, and cards that the test can assign. */
-import { ANA, card, TOKEN } from '#connectors/ticket-source/pulse/fake-pulse.ts';
+import { ANA, card, TOKEN } from '#connectors/ticket-source/pulse/fake-card.ts';
 
 export const PROJECT = { id: 'project-1', name: 'Greetings' };
 

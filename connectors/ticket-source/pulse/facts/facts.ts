@@ -23,21 +23,31 @@ export function factsIn(list: string): Facts {
   const stray: string[] = [];
   let open: string[] | undefined;
   for (const raw of list.split('\n')) {
-    // One space at most, so no pattern here or later can slow down on a long gap.
-    const line = raw.replace(/\s+/g, ' ').trim();
-    if (!line) continue;
-    const [, label, rest = ''] = line.match(FACT) ?? [];
-    if (label) {
-      const name = FACTS.find((each) => each.toLowerCase() === label.toLowerCase());
-      open = name && values[name];
-      open?.push(rest.trim());
-    } else if (open) {
-      open.push(joined(open.pop() ?? '', line));
-    } else {
-      stray.push(line);
-    }
+    open = readLine(raw, values, stray, open);
   }
   return { values, stray };
+}
+
+/** Adds one line to the facts, and returns the fact that the next line may still belong to. */
+function readLine(
+  raw: string,
+  values: Facts['values'],
+  stray: string[],
+  open: string[] | undefined,
+): string[] | undefined {
+  // One space at most, so no pattern here or later can slow down on a long gap.
+  const line = raw.replace(/\s+/g, ' ').trim();
+  if (!line) return open;
+  const [, label, rest = ''] = line.match(FACT) ?? [];
+  if (label) {
+    const name = FACTS.find((each) => each.toLowerCase() === label.toLowerCase());
+    const next = name && values[name];
+    next?.push(rest.trim());
+    return next;
+  }
+  if (open) open.push(joined(open.pop() ?? '', line));
+  else stray.push(line);
+  return open;
 }
 
 function joined(value: string, line: string): string {

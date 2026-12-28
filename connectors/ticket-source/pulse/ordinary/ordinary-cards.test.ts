@@ -1,7 +1,8 @@
 /** Proves ordinary cards without Facts become tickets with generated ids and types. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANA, connect } from '../fake-pulse.ts';
+import { ANA } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 const ordinary = (title: string, changes = {}) => ({
   id: `card-${title}`,

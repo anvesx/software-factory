@@ -1,7 +1,8 @@
 /** Proves duplicate ids and empty descriptions make cards unreadable. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card, connect } from '../fake-pulse.ts';
+import { card } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 const ordinary = (id: string, title: string, description = 'Task') => ({
   id,

@@ -3,10 +3,11 @@ import { access, appendFile, mkdir, readdir, readFile, writeFile } from 'node:fs
 import path from 'node:path';
 import type { NoteFile, Ticket, TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { TicketNotFound } from '#contracts/ports/work/ticket-source.ts';
+import { BadTicket } from './bad-ticket.ts';
 import { writeNoteFile } from './note-file.ts';
-import { BadTicket, parseTicket } from './parse-ticket.ts';
+import { parseTicket } from './parse-ticket.ts';
 
-export { BadTicket } from './parse-ticket.ts';
+export { BadTicket } from './bad-ticket.ts';
 
 type Options = { ticketsDir: string; notesDir: string; now: () => Date };
 

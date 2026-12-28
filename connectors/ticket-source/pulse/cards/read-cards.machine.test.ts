@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TicketNotFound } from '#contracts/ports/work/ticket-source.ts';
-import { card, connect, TOKEN } from '../fake-pulse.ts';
+import { card, TOKEN } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 import { BadCard } from './parse-card.ts';
 
 test('a card comes back with every field filled', async (t) => {

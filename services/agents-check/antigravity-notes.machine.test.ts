@@ -1,7 +1,7 @@
 // Sends notes to the real Antigravity SDK in the real sandbox. Only the model is made up.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createFile } from '#connectors/builder/antigravity/fake-gemini.ts';
+import { createFile } from '#connectors/builder/antigravity/tool-calls.ts';
 import type { LiveNotes, Note } from '#contracts/ports/work/agent.ts';
 import { skip, start } from './antigravity-rig.ts';
 

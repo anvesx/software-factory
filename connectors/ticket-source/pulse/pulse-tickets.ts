@@ -32,19 +32,6 @@ export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
     told.add(line);
   }
 
-  /** One card nobody can read must not hide the others, or stop every run. */
-  function readable(id: string, cards: Card[]): Ticket[] {
-    try {
-      return [parseCard(findCard(id, cards), people)];
-    } catch (error) {
-      if (error instanceof BadCard) {
-        tell(error.message);
-        return [];
-      }
-      throw error;
-    }
-  }
-
   /** Finds the card, writes to it, and drops the kept cards because they are now old. */
   async function write(id: string, send: (cardPath: string) => Promise<unknown>): Promise<void> {
     const card = findCard(id, await kept.recent());
@@ -52,24 +39,41 @@ export function pulseTickets(options: Deps): TicketSource & AssignmentFeed {
     kept.forget();
   }
 
+  async function list() {
+    const cards = await kept.recent();
+    const ids = [...new Set(cards.map(idOf))].sort();
+    const tickets = ids.flatMap((id) => readable(id, cards, people, tell));
+    if (tickets.length === 0) {
+      tell(`Pulse project ${projectId} has no readable card. Check PULSE_PROJECT.`);
+    }
+    return tickets;
+  }
+
   return {
-    async list() {
-      const cards = await kept.recent();
-      const ids = [...new Set(cards.map(idOf))].sort();
-      const tickets = ids.flatMap((id) => readable(id, cards));
-      if (tickets.length === 0) {
-        tell(`Pulse project ${projectId} has no readable card. Check PULSE_PROJECT.`);
-      }
-      return tickets;
-    },
+    list,
     // A run starts and moves on this answer, so it is never a kept one.
     get: async (id) => parseCard(findCard(id, await kept.fresh()), people),
     comment: (id, author, text, file) =>
-      write(id, (card) => sendComment(api, options.fetch, card, `${author}: ${text}`, file)),
+      write(id, (card) =>
+        sendComment({ api, fetch: options.fetch, card, body: `${author}: ${text}`, file }),
+      ),
     close: (id) => write(id, (card) => api('PATCH', card, { status: 'COMPLETED' })),
-    async assignedTo(personId) {
-      const cards = await kept.fresh();
-      return assignedTo(cards, personId, people, tell);
-    },
+    assignedTo: async (personId) => assignedTo(await kept.fresh(), personId, people, tell),
   };
+}
+
+/** One card nobody can read must not hide the others, or stop every run. */
+function readable(
+  id: string,
+  cards: Card[],
+  people: People,
+  tell: (line: string) => void,
+): Ticket[] {
+  try {
+    return [parseCard(findCard(id, cards), people)];
+  } catch (error) {
+    if (!(error instanceof BadCard)) throw error;
+    tell(error.message);
+    return [];
+  }
 }

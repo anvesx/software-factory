@@ -27,6 +27,20 @@ export function parseFacts(card: Card, people: People): Ticket {
     return found || bad(`"${name}" is missing`);
   };
   const id = ticketIdFromTitle(card);
+  return buildTicket({ card, id, body, fact, bad, people });
+}
+
+type BuildTicketOptions = {
+  card: Card;
+  id: string;
+  body: string;
+  fact: (name: FactName) => string;
+  bad: (reason: string) => never;
+  people: People;
+};
+
+function buildTicket(options: BuildTicketOptions): Ticket {
+  const { card, id, body, fact, bad, people } = options;
   if (!CARD_ID.test(id)) bad('"Ticket id" may have only letters, digits and -');
   if (fact('Ticket id') !== `\`${id}\``) bad('"Ticket id" differs from the title');
   const kind = fact('Kind of work');

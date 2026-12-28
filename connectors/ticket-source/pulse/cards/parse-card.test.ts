@@ -1,7 +1,7 @@
 /** Proves each fact is checked, and that the error names the card and the fact. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card } from '../fake-pulse.ts';
+import { card } from '../fake-card.ts';
 import { BadCard, parseCard } from './parse-card.ts';
 
 const parse = (made: ReturnType<typeof card>) => parseCard(made as never, {});

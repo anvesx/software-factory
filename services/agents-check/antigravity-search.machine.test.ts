@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { findByName, listFolder, search } from '#connectors/builder/antigravity/fake-gemini.ts';
+import { findByName, listFolder, search } from '#connectors/builder/antigravity/tool-calls.ts';
 import { skip, start } from './antigravity-rig.ts';
 
 test('it can search the task folder', { skip }, async (t) => {

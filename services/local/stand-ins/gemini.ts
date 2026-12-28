@@ -1,6 +1,7 @@
 /** Stands in for Gemini on Vertex AI. It answers by what the prompt asks, and edits when it can. */
 import type { Part } from '#connectors/builder/antigravity/fake-gemini.ts';
-import { createFile, offeredTools } from '#connectors/builder/antigravity/fake-gemini.ts';
+import { offeredTools } from '#connectors/builder/antigravity/fake-gemini.ts';
+import { createFile } from '#connectors/builder/antigravity/tool-calls.ts';
 import { answerTo, CHANGED } from '../workers/fake-agent.ts';
 
 export const GEMINI_TOKEN = 'gemini-token';

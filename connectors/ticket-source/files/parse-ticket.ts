@@ -1,36 +1,21 @@
 /** Parses the strict markdown ticket format into the shared ticket shape. */
 import type { Ticket } from '#contracts/ports/work/ticket-source.ts';
 import { WORK_TYPES } from '#contracts/ports/work/ticket-source.ts';
+import { bad } from './bad-ticket.ts';
 
 const keys = ['type', 'requester', 'status', 'blockedBy', 'paths'] as const;
 type Key = (typeof keys)[number];
 
-export class BadTicket extends Error {
-  file: string;
-  reason: string;
-  constructor(file: string, reason: string) {
-    super(`Bad ticket ${file}: ${reason}`);
-    this.name = 'BadTicket';
-    this.file = file;
-    this.reason = reason;
-  }
-}
-
 export function parseTicket(file: string, text: string): Ticket {
   const lines = text.replaceAll('\r\n', '\n').split('\n');
-  const header = lines[0]?.match(/^# ([A-Za-z0-9-]+) (.*)$/) ?? bad(file, 'bad title');
-  const id = header[1] ?? bad(file, 'bad id');
-  const title = header[2]?.trim() ?? bad(file, 'bad title');
-  if (!title) bad(file, 'bad title');
+  const { id, title } = readHeader(file, lines);
   const start = lines[1] === '' ? 2 : 1;
   const divider = lines.indexOf('', start);
   if (divider < 0) bad(file, 'missing body');
   const fields = readFields(file, lines.slice(start, divider));
   const field = (key: Key): string => fields[key] ?? bad(file, `missing ${key}`);
   const type = WORK_TYPES.find((workType) => workType === field('type')) ?? bad(file, 'bad type');
-  const status =
-    (['todo', 'ready', 'closed'] as const).find((value) => value === field('status')) ??
-    bad(file, 'bad status');
+  const status = readStatus(file, field);
   const requester = field('requester').trim();
   if (!requester) bad(file, 'bad requester');
   const blockedBy = readList(file, field('blockedBy'));
@@ -50,8 +35,17 @@ export function parseTicket(file: string, text: string): Ticket {
   };
 }
 
-function bad(file: string, reason: string): never {
-  throw new BadTicket(file, reason);
+function readHeader(file: string, lines: string[]): { id: string; title: string } {
+  const header = lines[0]?.match(/^# ([A-Za-z0-9-]+) (.*)$/) ?? bad(file, 'bad title');
+  const id = header[1] ?? bad(file, 'bad id');
+  const title = header[2]?.trim() ?? bad(file, 'bad title');
+  if (!title) bad(file, 'bad title');
+  return { id, title };
+}
+
+function readStatus(file: string, field: (key: Key) => string): 'todo' | 'ready' | 'closed' {
+  const value = field('status');
+  return (['todo', 'ready', 'closed'] as const).find((s) => s === value) ?? bad(file, 'bad status');
 }
 
 function readFields(file: string, lines: string[]): Partial<Record<Key, string>> {

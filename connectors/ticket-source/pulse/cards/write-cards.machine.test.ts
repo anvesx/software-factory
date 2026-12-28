@@ -1,7 +1,8 @@
 /** Proves the connector writes only a comment and the done status, and sees its own writes. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { card, connect } from '../fake-pulse.ts';
+import { card } from '../fake-card.ts';
+import { connect } from '../fake-pulse.ts';
 
 test('two comments are both sent, in order, with their authors', async (t) => {
   const { source, writes } = await connect(t, [card('A-1')]);

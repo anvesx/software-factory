@@ -56,13 +56,3 @@ export function offeredTools(body = '{}'): string[] {
     .map(({ name }) => name)
     .sort();
 }
-
-// Re-export tool calls for backward compatibility
-export {
-  createFile,
-  editLineOne,
-  findByName,
-  listFolder,
-  search,
-  viewFile,
-} from './tool-calls.ts';
