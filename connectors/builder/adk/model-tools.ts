@@ -1,7 +1,8 @@
 /** The three reading tools as the model sees them. A failure is told to the model, never thrown. */
 import { FunctionTool } from '@google/adk';
 import { z } from 'zod';
-import { listFiles, readText, searchText } from './tools.ts';
+import { searchText } from './search-text.ts';
+import { listFiles, readText } from './tools.ts';
 
 /** `root` is the real path of the only folder the model may read. */
 export function modelTools(root: string) {
