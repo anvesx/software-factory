@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { gitHub } from './github.ts';
 
-export type Asked = { route: string; headers: IncomingHttpHeaders; body: unknown };
+type Asked = { route: string; headers: IncomingHttpHeaders; body: unknown };
 /** Keyed by method and path with query, such as `GET /repos/acme/shop/pulls/7`. */
 export type Answers = Record<string, [status: number, body: unknown]>;
 

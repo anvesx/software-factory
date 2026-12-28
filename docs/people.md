@@ -50,4 +50,4 @@ Before each call, the factory sets aside the most that the call could cost. Afte
 - The last part of the limit can stay unused, because the next call might cost more than what is left.
 - When a call breaks off, its real cost is unknown. The full amount stays counted for that day.
 
-The limit uses [a list of prices](../services/model-door/prices.ts). A model that is not on the list is refused. Your Google bill is the final word: the limit does not count fees for Google Search or for files that a call only points to.
+The limit uses [a list of prices](../services/model-door/usage/prices.ts). A model that is not on the list is refused. Your Google bill is the final word: the limit does not count fees for Google Search or for files that a call only points to.
