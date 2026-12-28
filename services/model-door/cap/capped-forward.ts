@@ -7,6 +7,7 @@ import { forward } from '../vertex/vertex-forward.ts';
 import { reply } from '../vertex/vertex-helpers.ts';
 import { countOnTheWay } from './counted-answer.ts';
 import { safeSettle } from './settle.ts';
+
 export async function cappedForward(
   request: ModelRequest,
   google: GoogleDoor,

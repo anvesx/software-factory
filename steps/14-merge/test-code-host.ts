@@ -4,25 +4,23 @@ import { HeadMoved } from '#contracts/ports/work/code-host.ts';
 import { git } from '#packages/git-room/git.ts';
 
 export const BRANCH = 'factory/run-1';
+export const PARENT_BRANCH = 'main';
 
-export function testCodeHost(url: string) {
-  const inRemote = async (...args: string[]) => (await git(['--git-dir', url, ...args])).trim();
-  const mainCommit = () => inRemote('rev-parse', 'refs/heads/main');
+type InRemote = (...args: string[]) => Promise<string>;
+
+export function testCodeHost(url: string, parentBranch: string = PARENT_BRANCH): CodeHost {
+  const inRemote: InRemote = async (...args) => (await git(['--git-dir', url, ...args])).trim();
   let merged: { head: string; commit: string } | null = null;
 
   const getPullRequest = async (number: number): Promise<PullRequest> => ({
-    number,
-    url: 'local/1',
-    branch: BRANCH,
-    title: 'Change',
-    body: '',
+    ...{ number, url: 'local/1', branch: BRANCH, base: parentBranch, title: 'Change', body: '' },
     headCommit: merged?.head ?? (await inRemote('rev-parse', `refs/heads/${BRANCH}`)),
     state: merged ? 'merged' : 'open',
   });
 
-  const host: CodeHost = {
+  return {
     remoteUrl: url,
-    mainCommit,
+    parentCommit: () => inRemote('rev-parse', `refs/heads/${parentBranch}`),
     getPullRequest,
     openPullRequest: () => getPullRequest(1),
     reviews: async () => [],
@@ -32,16 +30,22 @@ export function testCodeHost(url: string) {
     async merge(number, expected) {
       const { headCommit: head } = await getPullRequest(number);
       if (head !== expected) throw new HeadMoved(number);
-      if (merged) return merged.commit;
-      const main = await mainCommit();
-      await inRemote('merge-base', '--is-ancestor', main, head).catch(() => {
-        throw new HeadMoved(number);
-      });
-      const commit = await inRemote('commit-tree', `${head}^{tree}`, '-p', main, '-m', 'Squash');
-      await inRemote('update-ref', 'refs/heads/main', commit, main);
-      merged = { head, commit };
-      return commit;
+      merged ??= { head, commit: await squash(inRemote, { number, head, parentBranch }) };
+      return merged.commit;
     },
   };
-  return host;
+}
+
+async function squash(
+  inRemote: InRemote,
+  { number, head, parentBranch }: { number: number; head: string; parentBranch: string },
+): Promise<string> {
+  const ref = `refs/heads/${parentBranch}`;
+  const parent = await inRemote('rev-parse', ref);
+  await inRemote('merge-base', '--is-ancestor', parent, head).catch(() => {
+    throw new HeadMoved(number);
+  });
+  const commit = await inRemote('commit-tree', `${head}^{tree}`, '-p', parent, '-m', 'Squash');
+  await inRemote('update-ref', ref, commit, parent);
+  return commit;
 }

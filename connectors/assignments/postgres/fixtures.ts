@@ -28,8 +28,8 @@ export async function database(t: TestContext) {
   async function run(id: string, ownerId: string): Promise<string> {
     await pool.query(
       `insert into runs (id, customer_id, ticket_id, repo, state, version, attempt,
-         factory_version, updated_at, owner_id)
-       values ($1, 'local', $1, 'repo', 'closed', 1, 1, 'test', now(), $2)`,
+         factory_version, updated_at, owner_id, parent_branch)
+       values ($1, 'local', $1, 'repo', 'closed', 1, 1, 'test', now(), $2, 'main')`,
       [id, ownerId],
     );
     return id;

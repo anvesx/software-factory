@@ -11,7 +11,10 @@ export async function approvedRecords(change: Change, visible: TestSet, omit?: E
   const tickets = { close: async (ticket: string) => void closed.push(ticket) } as TicketSource;
   const signer = new FakeSigner();
   const evidence = new MemoryEvidence();
-  const context = sampleContext({ repo: sampleRepo({ remoteUrl: change.url }), evidence });
+  const context = sampleContext({
+    repo: sampleRepo({ remoteUrl: change.url }),
+    evidence,
+  });
   await evidence.add('plan', { summary: 's', steps: ['s'], paths: ['a.txt'] });
   await evidence.add('visible-tests', visible);
   await evidence.add('hidden-tests', visible);

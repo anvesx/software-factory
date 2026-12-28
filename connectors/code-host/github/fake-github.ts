@@ -32,7 +32,13 @@ export const PULLS = '/repos/acme/shop/pulls';
 /** A connector to `acme/shop` that talks to a fresh fake. */
 export async function connect(t: TestContext, answers: Answers, token = TOKEN) {
   const fake = await fakeGitHub(t, answers);
-  const options = { owner: 'acme', repo: 'shop', apiUrl: fake.apiUrl, token: async () => token };
+  const options = {
+    owner: 'acme',
+    repo: 'shop',
+    parentBranch: 'main',
+    apiUrl: fake.apiUrl,
+    token: async () => token,
+  };
   return { host: await gitHub(options), asked: fake.asked };
 }
 

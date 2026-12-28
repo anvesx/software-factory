@@ -23,8 +23,8 @@ export function diagnoseStep(deps: Deps): Step {
     if (await evidence.latest('diagnosis')) return { kind: 'done', note: 'Already diagnosed' };
     const place = { workDir: deps.workDir, runId: run.id, name: 'read' as const };
     const room = await openRunRoom({ ...place, remoteUrl: repo.remoteUrl });
-    // The factory reads the remote's `main` branch: a repo profile names no other.
-    const base = await room.commitOf('origin/main');
+    // The factory reads the run's parent branch: a repo profile names no other.
+    const base = await room.commitOf(`origin/${repo.parentBranch}`);
     await room.checkout(base);
     try {
       await setUpRoom(deps.sandbox, repo, room);

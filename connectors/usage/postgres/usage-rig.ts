@@ -12,8 +12,9 @@ export async function addRun(
   { customer = CUSTOMER, state = 'closed', at = NOON } = {},
 ) {
   await pool.query(
-    `insert into runs (id, customer_id, ticket_id, repo, state, version, attempt, factory_version, updated_at)
-     values ($1, $2, $3, 'acme/shop', $4, 2, 1, 'v1', $5)`,
+    `insert into runs (id, customer_id, ticket_id, repo, state, version, attempt,
+       factory_version, updated_at, parent_branch)
+     values ($1, $2, $3, 'acme/shop', $4, 2, 1, 'v1', $5, 'main')`,
     [id, customer, `T-${id}`, state, at],
   );
   const later = new Date(at.getTime() + 60_000);

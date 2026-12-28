@@ -21,6 +21,7 @@ test('a card comes back with every field filled', async (t) => {
     status: 'ready',
     blockedBy: ['V1-001', 'V1-002'],
     allowedPaths: ['a/b', 'docs/c.md'],
+    target: { repository: null, branch: null },
   });
   const expected = { route: 'GET /api/tasks?projectId=project-1', body: null };
   assert.deepEqual(asked, [{ ...expected, token: `Bearer ${TOKEN}` }]);

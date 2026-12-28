@@ -1,5 +1,4 @@
 /** Joins the plan page to this machine: who may act on a plan, and the agent that answers. */
-import type { Run } from '#contracts/handoff/run.ts';
 import { can } from '#features/access/access.ts';
 import { sendBack } from '#features/needs-you/decisions.ts';
 import { planTalkRoutes } from '#features/plan-talk/routes.ts';
@@ -19,7 +18,7 @@ export function planRoutes(parts: Parts) {
     can,
     newId: newSecret,
     titleOf: async (run) => {
-      const { tickets } = await worldOf(parts, run);
+      const { tickets } = await parts.worlds.full(run);
       return (await tickets.get(run.ticketId)).title;
     },
     sendBack: (run, email, planHash, text) =>
@@ -30,19 +29,13 @@ export function planRoutes(parts: Parts) {
   });
 }
 
-/** What the person who owns the run is connected to. */
-export async function worldOf(parts: Parts, run: Pick<Run, 'ownerId'>) {
-  if (!run.ownerId) throw new Error('This run has no owner');
-  return parts.worlds.full(run.ownerId);
-}
-
 /** The agent reads the same code the plan was made from, in a folder of its own. */
 export function startAnswerer(parts: Parts) {
   const { store, customerId, workDir, settings } = parts;
   return planAnswerer({
     ...{ store, customerId, timeoutMs: FIVE_MINUTES },
     helper: async (run) => {
-      const { tickets, repo } = await worldOf(parts, run);
+      const { tickets, repo } = await parts.worlds.full(run);
       const base = (await store.evidence(run).latest('diagnosis'))?.base;
       if (!base) throw new Error('This run has no diagnosis yet');
       const place = { workDir, runId: run.id, name: 'talk' as const };

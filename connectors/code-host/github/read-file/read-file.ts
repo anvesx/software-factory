@@ -1,4 +1,4 @@
-/** Reads one file of a repo's main branch through GitHub's REST API. */
+/** Reads one file of a repo's branch through GitHub's REST API. */
 import { z } from 'zod';
 import type { ApiOptions } from '../api.ts';
 import { GitHubFailed, restApi } from '../api.ts';
@@ -7,10 +7,15 @@ const Entry = z.object({ type: z.string() });
 const File = z.object({ encoding: z.string(), content: z.string(), sha: z.string() });
 const Blob = z.object({ encoding: z.literal('base64'), content: z.string() });
 
-type Options = { owner: string; repo: string; token: ApiOptions['token'] } & Partial<ApiOptions>;
+type Options = {
+  owner: string;
+  repo: string;
+  branch: string;
+  token: ApiOptions['token'];
+} & Partial<ApiOptions>;
 
 export function repoFileReader(options: Options): (path: string) => Promise<string | null> {
-  const { owner, repo, token, fetch = globalThis.fetch } = options;
+  const { owner, repo, branch, token, fetch = globalThis.fetch } = options;
   const { apiUrl = 'https://api.github.com' } = options;
   const call = restApi({ apiUrl, fetch, token });
   const root = `/repos/${owner}/${repo}`;
@@ -22,7 +27,8 @@ export function repoFileReader(options: Options): (path: string) => Promise<stri
 
   /** The file's text, or null when there is no file at that path. */
   return async (path) => {
-    const address = `${root}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    const ref = encodeURIComponent(branch);
+    const address = `${root}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${ref}`;
     const found = await orMissing(call<unknown>('GET', address));
     // GitHub lists a folder as an array.
     if (found === null || Array.isArray(found)) return null;

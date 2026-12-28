@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
 import { connected } from './sample-connections.ts';
-import { rig } from './worlds-rig.ts';
+import { rig, runOf } from './worlds-rig.ts';
 
 const says = (service: string) => (error: unknown) =>
   error instanceof NotConnected && error.message.startsWith(`${service} is not connected`);
@@ -11,7 +11,7 @@ const says = (service: string) => (error: unknown) =>
 test('nothing connected: the person is told to connect Pulse', async () => {
   const { worlds, asked } = rig([]);
   await assert.rejects(worlds.board('ana'), says('Pulse'));
-  await assert.rejects(worlds.full('ana'), says('Pulse'));
+  await assert.rejects(worlds.full(runOf('ana')), says('Pulse'));
   await assert.rejects(worlds.tickets('ana'), says('Pulse'));
   assert.deepEqual(asked, []);
 });
@@ -19,7 +19,7 @@ test('nothing connected: the person is told to connect Pulse', async () => {
 test('only Pulse connected: the person is told to connect GitHub', async () => {
   const { worlds } = rig([{ ...connected('ana'), repos: [] }]);
   await assert.rejects(worlds.board('ana'), says('GitHub'));
-  await assert.rejects(worlds.full('ana'), says('GitHub'));
+  await assert.rejects(worlds.full(runOf('ana')), says('GitHub'));
 });
 
 test('only Pulse connected: the cards can already be read', async () => {
@@ -30,13 +30,13 @@ test('only Pulse connected: the cards can already be read', async () => {
 test('no GitHub App yet: a run cannot use GitHub', async () => {
   const { worlds, state } = rig([connected('ana')]);
   state.app = null;
-  await assert.rejects(worlds.full('ana'), says('GitHub'));
+  await assert.rejects(worlds.full(runOf('ana')), says('GitHub'));
 });
 
 test('the board has the cards and the name of the repo, and does not touch GitHub', async () => {
   const { worlds, asked } = rig([connected('ana')]);
-  const { tickets, repo } = await worlds.board('ana');
-  assert.deepEqual(repo, { name: 'ana/shop' });
+  const { tickets, repos } = await worlds.board('ana');
+  assert.deepEqual(repos, [{ repo: 'ana/shop', repositoryId: 2, parentBranch: 'main' }]);
   assert.equal((await tickets.list()).length, 2);
   assert.deepEqual(asked, ['https://pulse.example/api/tasks?projectId=p1 Bearer pulse-1']);
 });

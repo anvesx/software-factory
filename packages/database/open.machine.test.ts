@@ -35,6 +35,7 @@ test('a database from version 1 keeps its runs and gains the new tables', async 
       '004-spending.sql',
       '005-github-accounts.sql',
       '006-several-repos.sql',
+      '007-run-place.sql',
       '008-agent-calls.sql',
     ],
   );

@@ -1,9 +1,9 @@
 /** The routes where a person connects their own Pulse board and GitHub repository. */
 import { pulseAccount } from '#connectors/pulse-account/pulse/pulse-account.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
-import { isFinal } from '#contracts/run-states/states.ts';
 import { connectionRoutes } from '#features/connections/routes.ts';
 import { firstLook } from '../watching/first-look.ts';
+import { liveRunsOf } from '../watching/live-runs/live-runs.ts';
 import type { Parts } from '../worlds/parts.ts';
 import { newSecret } from './stores.ts';
 
@@ -36,12 +36,4 @@ function firstLookAtBoard({ stores, worlds }: Parts) {
     sync: stores.assignments.sync,
     log: console.error,
   });
-}
-
-function liveRunsOf({ store, customerId }: Parts) {
-  return async (userId: string, repo?: string): Promise<boolean> => {
-    const runs = await store.list(customerId);
-    const uses = (used: string) => repo === undefined || used === repo;
-    return runs.some((run) => run.ownerId === userId && !isFinal(run.state) && uses(run.repo));
-  };
 }

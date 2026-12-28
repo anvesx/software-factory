@@ -5,7 +5,7 @@
 import { githubApprovals } from '#services/github-approvals/github-approvals.ts';
 import { planPoster } from '#services/plan-post/plan-post.ts';
 import { stepRunner } from '#services/step-runner/step-runner.ts';
-import { startAnswerer, worldOf } from './workers/plan-talk.ts';
+import { startAnswerer } from './workers/plan-talk.ts';
 import { runAgent } from './workers/recording.ts';
 import type { Parts } from './worlds/parts.ts';
 import { steps } from './worlds/steps.ts';
@@ -43,7 +43,7 @@ function ticketRunner(parts: Parts) {
     customerId,
     maxAttempts: settings.maxAttempts,
     world: async (run) => {
-      const full = await worldOf(parts, run);
+      const full = await parts.worlds.full(run);
       const agent = runAgent(parts, run);
       return { tickets: full.tickets, repo: full.repo, steps: steps({ ...parts, ...full, agent }) };
     },
@@ -55,7 +55,10 @@ function planPagePoster(parts: Parts, origin: string) {
   return planPoster({
     store,
     customerId,
-    tickets: async (run) => (await worldOf(parts, run)).tickets,
+    tickets: async ({ ownerId }) => {
+      if (!ownerId) throw new Error('This run has no owner');
+      return parts.worlds.tickets(ownerId);
+    },
     pageOf: (run) => `${origin}/plan.html?run=${run.id}`,
     now: Date.now,
     log: (line) => console.error(line),
@@ -70,7 +73,7 @@ function approvalReader(parts: Parts) {
     signer: parts.signer,
     people: parts.people,
     userOfGitHub: (id) => parts.stores.connections.userOfGitHub(id),
-    hostFor: async (run) => (await worldOf(parts, run)).codeHost,
+    hostFor: async (run) => (await parts.worlds.full(run)).codeHost,
     now: Date.now,
     log: (line) => console.error(line),
   });

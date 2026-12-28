@@ -13,7 +13,7 @@ export class TestHost implements Pick<CodeHost, 'remoteUrl' | 'openPullRequest'>
     const found = this.opened.find((each) => each.branch === request.branch);
     if (found) return Object.assign(found, { title: request.title, body: request.body });
     const url = `test://pr/${this.opened.length + 1}`;
-    const made = { ...request, number: this.opened.length + 1, url, headCommit: '' };
+    const made = { ...request, number: this.opened.length + 1, url, headCommit: '', base: 'main' };
     this.opened.push({ ...made, state: 'open' });
     return this.opened.at(-1) as PullRequest;
   }

@@ -5,8 +5,9 @@ import type { ApiRoute } from '#contracts/api/http.ts';
 import type { Ticket, TicketSource } from '#contracts/ports/work/ticket-source.ts';
 import { TicketNotFound } from '#contracts/ports/work/ticket-source.ts';
 import { MemoryRunStore } from '#packages/test-kit/memory-store.ts';
-import { sampleRepo, sampleTicket } from '#packages/test-kit/samples.ts';
+import { sampleTicket } from '#packages/test-kit/samples.ts';
 import { runRoutes } from '../routes.ts';
+import type { Place, StartWorld } from './place.ts';
 import type { StartDeps } from './start.ts';
 
 export const person = (role: Role, email = `${role}@example.com`): Me => ({
@@ -18,10 +19,7 @@ export const person = (role: Role, email = `${role}@example.com`): Me => ({
 
 export function setup(
   tickets: Ticket[] = [sampleTicket()],
-  worldFor: StartDeps['worldFor'] = async () => ({
-    tickets: sourceOf(tickets),
-    repo: sampleRepo(),
-  }),
+  worldFor: StartDeps['worldFor'] = async () => worldOf(sourceOf(tickets)),
 ) {
   const store = new MemoryRunStore();
   let count = 0;
@@ -39,6 +37,12 @@ export function setup(
     return found.handle({ me, params, query: {}, body }) as Promise<T>;
   };
   return { store, deps, routes, call };
+}
+
+const DEMO: Place = { repo: 'demo', repositoryId: null, parentBranch: 'main' };
+
+export function worldOf(tickets: TicketSource, repos: Place[] = [DEMO]): StartWorld {
+  return { tickets, repos, branchExists: async () => true };
 }
 
 export function sourceOf(tickets: Ticket[]): TicketSource {

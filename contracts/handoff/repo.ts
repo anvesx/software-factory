@@ -4,6 +4,8 @@ import type { TestSet } from './evidence.ts';
 export type RepoProfile = {
   name: string;
   remoteUrl: string;
+  /** The branch this run starts from and sends its pull request to. */
+  parentBranch: string;
   /** Prepares a fresh copy without network, such as an offline install. */
   setup: string[];
   /** Formats files in place, so an agent's layout never fails the full check. */

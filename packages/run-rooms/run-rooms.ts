@@ -9,7 +9,7 @@ import { runInRoom } from '#packages/test-run/run-tests.ts';
 
 type RoomName = 'read' | 'build' | 'verify' | 'push' | 'watch' | 'talk';
 
-/** In the build room: the main commit that the change is built on. */
+/** In the build room: the parent commit that the change is built on. */
 export const BASE_REF = 'refs/factory/base';
 
 type Place = { workDir: string; runId: string; name: RoomName; remoteUrl: string };

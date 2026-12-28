@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RunDetail, RunSummary } from '#contracts/api/console.ts';
 import { NotConnected } from '#contracts/ports/accounts/connections.ts';
-import { sampleRepo, sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
-import { person, setup, sourceOf } from './setup.ts';
+import { sampleRun, sampleTicket } from '#packages/test-kit/samples.ts';
+import { person, setup, sourceOf, worldOf } from './setup.ts';
 
 /** Ana and Bo are connected to their own cards. Nobody else is connected. */
 async function team() {
@@ -15,7 +15,7 @@ async function team() {
     const cards = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'].map((id) =>
       sampleTicket({ id, title: `${id} of ${userId}` }),
     );
-    return { tickets: sourceOf(cards), repo: sampleRepo() };
+    return worldOf(sourceOf(cards));
   });
   const owners = { T1: 'ana', T2: 'ana', T3: 'bo', T4: 'gone', T5: null };
   for (const [id, ownerId] of Object.entries(owners)) {

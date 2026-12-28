@@ -15,7 +15,7 @@ export type CheckResult = { name: string; passed: boolean; detail: string };
 /** `planHash` covers the plan and both test sets, so editing any of them cancels the approval. */
 export type PlanApproval = { runId: string; approver: string; planHash: string };
 type VerifyResult = { runId: string; base: string; tree: string; passed: boolean };
-/** `patchId` names the change itself. It survives a clean move onto a newer main. */
+/** `patchId` names the change itself. It survives a clean move onto a newer parent branch. */
 export type MergeApproval = { runId: string; approver: string; patchId: string };
 
 export type EvidenceMap = {
@@ -24,7 +24,7 @@ export type EvidenceMap = {
   answer: { author: string; text: string };
   intent: { goal: string; outOfScope: string[] };
   size: { filesExpected: number; maxAttempts: number };
-  /** `base` is the main commit the whole run is built on. */
+  /** `base` is the parent branch's commit the whole run is built on. */
   diagnosis: { base: string; cause: string; files: string[] };
   plan: Plan;
   'visible-tests': SavedTests;
@@ -46,7 +46,7 @@ export type EvidenceMap = {
   patch: Patch;
   'verify-result': SignedRecord<VerifyResult>;
   checks: CheckResult[];
-  /** `base` is the main commit the pushed change sits on. */
+  /** `base` is the parent branch's commit the pushed change sits on. */
   'pull-request': {
     number: number;
     url: string;
