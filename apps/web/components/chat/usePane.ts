@@ -17,5 +17,5 @@ export function usePane() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   const toggle = (next: Pane) => setPane((now) => (now === next ? null : next));
-  return { pane, toggle, close: () => setPane(null) };
+  return { pane, toggle, open: setPane, close: () => setPane(null) };
 }

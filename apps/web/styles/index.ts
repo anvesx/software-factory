@@ -35,5 +35,6 @@ import './os/3/04.css';
 import './os/3/05.css';
 import './os/3/06.css';
 import './os/3/07.css';
-import './os/3/08.css';
 import './google';
+import './side';
+import './plan-file.css';

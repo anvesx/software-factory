@@ -2,28 +2,6 @@
 [data-theme^="google"] .nav .count {
   border-radius: var(--r-pill);
 }
-[data-theme^="google"] .folders {
-  padding: 16px 12px 12px;
-}
-[data-theme^="google"] .folders h4 {
-  padding: 0 4px 4px 16px;
-  line-height: 28px;
-}
-[data-theme^="google"] :is(.folder-name, .thread) {
-  height: 36px;
-  border-radius: var(--r-pill);
-}
-[data-theme^="google"] .folder-name {
-  padding: 0 8px;
-  gap: 8px;
-}
-[data-theme^="google"] .folder-name em {
-  padding-inline-end: 4px;
-}
-[data-theme^="google"] .thread {
-  padding: 0 16px 0 40px;
-  gap: 12px;
-}
 [data-theme^="google"] .foot {
   padding: 8px 12px 12px;
 }

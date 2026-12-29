@@ -1,0 +1,52 @@
+/* Sidebar type and alignment: text and icons start on one edge, 20px in. */
+
+.side {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.012em;
+}
+.side .icon {
+  stroke-width: 2.2;
+}
+.side .brand {
+  padding-inline-start: 20px;
+}
+.side .search {
+  margin-inline: 8px;
+  padding-inline: 11px;
+  gap: 12px;
+}
+.side .nav {
+  padding: 0 8px;
+}
+.side .nav button {
+  height: 38px;
+  padding: 0 12px;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.side .nav .icon,
+.side .search .icon {
+  width: 18px;
+  height: 18px;
+}
+.side .folders {
+  padding: 12px 8px;
+}
+.side .folders h4 {
+  padding: 0 12px 6px;
+}
+.side .folders .empty {
+  padding: 6px 12px;
+}
+.side .folder > .btn {
+  padding-inline: 12px;
+}
+.side .foot {
+  padding-inline: 8px;
+}
+.side .me-row {
+  padding-inline: 12px;
+}

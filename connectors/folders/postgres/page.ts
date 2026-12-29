@@ -1,14 +1,14 @@
 /** Keyset pagination for a private person's active thread list. */
 import type { Pool } from 'pg';
 import type { ThreadPage } from '#contracts/api/workspace/threads.ts';
-import type { OwnerScope } from '#contracts/ports/work/folders.ts';
+import type { OwnerScope, PageOptions } from '#contracts/ports/work/folders.ts';
 import type { ThreadRow } from './rows.ts';
-import { THREAD, thread } from './rows.ts';
+import { STATUS, THREAD, thread } from './rows.ts';
 
 export async function page(
   pool: Pool,
   scope: OwnerScope,
-  options: { folderId?: string; q?: string; cursor?: string; limit: number },
+  options: PageOptions,
 ): Promise<ThreadPage> {
   const after = options.cursor ? decode(options.cursor) : null;
   const values: unknown[] = [scope.customerId, scope.ownerId];
@@ -22,12 +22,18 @@ export async function page(
 function optional(
   filters: string[],
   values: unknown[],
-  options: { folderId?: string; q?: string },
+  options: PageOptions,
   after: [string, string] | null,
 ): void {
   if (options.folderId) add(filters, values, 't.folder_id', options.folderId);
   if (options.q) addSearch(filters, values, options.q);
+  if (options.shown) addStates(filters, values, options.shown);
   if (after) addCursor(filters, values, after);
+}
+
+function addStates(filters: string[], values: unknown[], shown: readonly string[]): void {
+  values.push(shown);
+  filters.push(`coalesce(${STATUS},'chat')=any($${values.length})`);
 }
 
 function add(filters: string[], values: unknown[], field: string, value: string): void {

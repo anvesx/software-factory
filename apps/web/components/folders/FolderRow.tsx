@@ -2,6 +2,7 @@
 'use client';
 import type { FoldersView, ThreadSummary } from '#contracts/api/workspace/threads.ts';
 import { FolderHead } from './FolderHead';
+import { useStatusFilter } from './filter/useStatusFilter';
 import { ThreadRows } from './ThreadRows';
 import { useFolderThreads } from './useFolderThreads';
 import { useNewThread } from './useNewThread';
@@ -19,7 +20,9 @@ export type FolderRowProps = {
 
 export function FolderRow(props: FolderRowProps) {
   const { folder, open, found, close } = props;
-  const list = useFolderThreads(folder.id, open && !found);
+  const { chosen, choose } = useStatusFilter(folder.id);
+  const list = useFolderThreads(folder.id, open && !found, chosen);
+  const filter = { showing: list.showing, changed: chosen !== undefined, choose };
   const threads = useNewThread(folder.id, async () => {
     props.onOpen(folder.id);
     close();
@@ -27,10 +30,11 @@ export function FolderRow(props: FolderRowProps) {
   });
   return (
     <div className="folder">
-      <FolderHead {...props} add={threads.add} busy={threads.busy} />
+      <FolderHead {...props} add={threads.add} busy={threads.busy} filter={filter} />
       {threads.failure && <Failure text={threads.failure} />}
       {list.error && !found && <Failure text="Unable to load these threads." />}
       {open && <ThreadRows close={close} threads={found ?? list.threads} />}
+      {open && !found && list.empty && <p className="empty">No threads match the filter.</p>}
       {open && !found && list.more && <ShowMore onClick={list.more} />}
     </div>
   );

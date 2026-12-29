@@ -1,10 +1,14 @@
-/** A folder's name, its thread count, and the button that starts a thread in it. */
+/** A folder's name, its status filter, and the button that starts a thread in it. */
 'use client';
 import { Icon } from '@/components/ui/Icon';
 import { useCanStart } from '@/lib/session';
 import type { FolderRowProps } from './FolderRow';
+import type { Filter } from './filter/StatusFilter';
+import { StatusFilter } from './filter/StatusFilter';
 
-export function FolderHead(props: FolderRowProps & { add: () => Promise<void>; busy: boolean }) {
+type Props = FolderRowProps & { add: () => Promise<void>; busy: boolean; filter: Filter };
+
+export function FolderHead(props: Props) {
   const { folder, open, onToggle } = props;
   const canStart = useCanStart();
   return (
@@ -15,11 +19,16 @@ export function FolderHead(props: FolderRowProps & { add: () => Promise<void>; b
         aria-expanded={open}
         onClick={() => onToggle(folder.id)}
       >
-        <Icon name={open ? 'down' : 'right'} size="sm" />
-        <Icon name="folder" size="sm" />
         <span>{folder.name}</span>
-        <em>{folder.threadCount}</em>
+        <Icon name={open ? 'down' : 'right'} size="sm" />
       </button>
+      {!props.found && (
+        <StatusFilter
+          name={folder.name}
+          filter={props.filter}
+          onOpen={() => props.onOpen(folder.id)}
+        />
+      )}
       {canStart && (
         <button
           type="button"

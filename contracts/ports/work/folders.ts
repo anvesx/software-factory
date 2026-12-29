@@ -3,6 +3,7 @@ import type {
   Folder,
   ThreadChange,
   ThreadPage,
+  ThreadState,
   ThreadSummary,
 } from '#contracts/api/workspace/threads.ts';
 
@@ -19,6 +20,15 @@ export class FolderNameTaken extends Error {
   override readonly name = 'FolderNameTaken';
 }
 
+export type PageOptions = {
+  folderId?: string;
+  q?: string;
+  cursor?: string;
+  limit: number;
+  /** Only threads in one of these states; every thread when absent. */
+  shown?: readonly ThreadState[];
+};
+
 export interface Folders {
   list(scope: OwnerScope): Promise<Folder[]>;
   get(scope: OwnerScope, id: string): Promise<Folder | null>;
@@ -34,8 +44,5 @@ export interface Folders {
   /** Returns the thread already there when the person has one for the run: its id is not the draft's. */
   add(scope: OwnerScope, draft: ThreadDraft): Promise<ThreadSummary>;
   change(scope: OwnerScope, id: string, change: ThreadChange): Promise<ThreadSummary | null>;
-  page(
-    scope: OwnerScope,
-    options: { folderId?: string; q?: string; cursor?: string; limit: number },
-  ): Promise<ThreadPage>;
+  page(scope: OwnerScope, options: PageOptions): Promise<ThreadPage>;
 }

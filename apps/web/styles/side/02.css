@@ -1,0 +1,73 @@
+/* Folder header and thread rows. */
+
+.side .folder-head,
+.side .row {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 10px;
+}
+.side .folder-head {
+  padding-inline-end: 4px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink-2);
+}
+.side .row {
+  position: relative;
+}
+.side .row:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.side .row.on {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.side .folder-name,
+.side .thread {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: start;
+}
+.side .thread {
+  color: color-mix(in srgb, var(--ink) 90%, transparent);
+}
+.side .folder-name span,
+.side .thread .title {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.side .thread .title {
+  flex: 1;
+  min-width: 0;
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.side .folder-head .icon-btn.on {
+  color: var(--accent);
+}
+.side .row .icon-btn {
+  position: absolute;
+  inset-inline-end: 4px;
+  opacity: 0;
+}
+.side .row:is(:hover, :focus-within, .on) .icon-btn,
+.side .row .icon-btn[aria-expanded="true"] {
+  opacity: 1;
+}
+.side .row:is(:hover, :focus-within, .on):has(.icon-btn) .thread {
+  padding-inline-end: 36px;
+}
+@media (hover: none) {
+  .side .row .icon-btn {
+    opacity: 1;
+  }
+  .side .row:has(.icon-btn) .thread {
+    padding-inline-end: 36px;
+  }
+}

@@ -1,0 +1,23 @@
+/* The marks at a row's end, and the filter menu's ticks. */
+
+.side .pulls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: 13px;
+  color: #a371f7;
+}
+.side .dot {
+  width: 8px;
+  height: 8px;
+}
+.side .dot.s-waiting {
+  animation: blink 1.4s ease-in-out infinite;
+}
+.side .dot.s-failed {
+  background: var(--danger);
+}
+.menu-list .tick {
+  width: 16px;
+}

@@ -2,7 +2,7 @@
 import type { ApiRoute } from '#contracts/api/http.ts';
 import { NotFound } from '#contracts/api/http.ts';
 import { runStatus } from '#packages/run-status/index.ts';
-import { pageQuery } from './page-query.ts';
+import { pageQuery, shownIn } from './page-query.ts';
 import { required, scope } from './routes-shared.ts';
 import type { ThreadsDeps } from './routes-types.ts';
 
@@ -24,7 +24,10 @@ export function folderThreads(deps: ThreadsDeps): ApiRoute {
       const id = required(params.id, 'Folder id');
       if (!(await deps.folders.get(scope(deps, me.id), id)))
         throw new NotFound('There is no such folder.');
-      return deps.folders.page(scope(deps, me.id), { folderId: id, ...pageQuery(query) });
+      const shown = shownIn(query.status);
+      const asked = { folderId: id, shown, ...pageQuery(query) };
+      const found = await deps.folders.page(scope(deps, me.id), asked);
+      return { ...found, showing: shown };
     },
   };
 }

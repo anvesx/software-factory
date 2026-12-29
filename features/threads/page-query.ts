@@ -1,5 +1,7 @@
 /** Checks the page, the search and the cursor a thread list is asked for. */
 import { BadRequest } from '#contracts/api/http.ts';
+import type { ThreadState } from '#contracts/api/workspace/threads.ts';
+import { THREAD_STATES } from '#contracts/api/workspace/threads.ts';
 
 export function pageQuery(query: Record<string, string>) {
   const limit = limitIn(query.limit);
@@ -40,4 +42,16 @@ function isSentDate(value: unknown): boolean {
   if (typeof value !== 'string' || !/^[1-9]\d{3}-/.test(value)) return false;
   const time = Date.parse(value);
   return !Number.isNaN(time) && new Date(time).toISOString() === value;
+}
+
+/** A folder hides completed threads unless the person asks for them. */
+export function shownIn(value: string | undefined): ThreadState[] {
+  if (value === undefined) return THREAD_STATES.filter((state) => state !== 'done');
+  const asked = value === '' ? [] : value.split(',');
+  if (!asked.every(isState)) throw new BadRequest('Status is invalid.');
+  return THREAD_STATES.filter((state) => asked.includes(state));
+}
+
+function isState(value: string): value is ThreadState {
+  return (THREAD_STATES as readonly string[]).includes(value);
 }

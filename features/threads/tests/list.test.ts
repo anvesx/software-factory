@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BadRequest } from '#contracts/api/http.ts';
-import { pageQuery } from '../page-query.ts';
+import { pageQuery, shownIn } from '../page-query.ts';
 
 const cursor = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
@@ -23,4 +23,14 @@ test('a cursor holds a date and an id, and anything else is refused', () => {
     () => pageQuery({ cursor: cursor(['2026-01-01T00:00:00.000Z', '\0']) }),
     BadRequest,
   );
+});
+
+test('completed threads are hidden until they are asked for', () => {
+  assert.ok(!shownIn(undefined).includes('done'));
+  assert.ok(shownIn(undefined).includes('chat'));
+  assert.deepEqual(shownIn('done,waiting'), ['waiting', 'done']);
+  assert.deepEqual(shownIn(''), []);
+  for (const bad of ['closed', 'done,', 'done waiting']) {
+    assert.throws(() => shownIn(bad), BadRequest);
+  }
 });

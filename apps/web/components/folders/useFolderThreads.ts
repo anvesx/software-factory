@@ -9,11 +9,11 @@ import { LISTS_CHANGED } from './menu/useChangeThread';
 
 const STEP = 10;
 
-export function useFolderThreads(folderId: string, open: boolean) {
+export function useFolderThreads(folderId: string, open: boolean, status?: string) {
   const list = useSWRInfinite(
-    (page, previous: ThreadPage | null) => keyOf(open, folderId, page, previous),
-    ([, , , cursor]) => folderThreads(folderId, pathOf(folderId, cursor)),
-    { refreshInterval: 15000 },
+    (page, previous: ThreadPage | null) => keyOf({ open, folderId, status }, page, previous),
+    ([, , , cursor, asked]) => folderThreads(folderId, pathOf(folderId, cursor, asked)),
+    { refreshInterval: 15000, keepPreviousData: true },
   );
   useReloadOnChange(list.mutate);
   const [shown, setShown] = useState(STEP);
@@ -26,6 +26,8 @@ export function useFolderThreads(folderId: string, open: boolean) {
   return {
     threads: loaded.slice(0, shown),
     error: list.error,
+    showing: list.data?.[0]?.showing,
+    empty: list.data !== undefined && loaded.length === 0 && !next,
     mutate: list.mutate,
     more: next || loaded.length > shown ? showMore : null,
   };
@@ -39,12 +41,16 @@ function useReloadOnChange(reload: () => unknown) {
   }, [times, reload]);
 }
 
-function keyOf(open: boolean, folderId: string, page: number, previous: ThreadPage | null) {
+type Asked = { open: boolean; folderId: string; status: string | undefined };
+
+function keyOf({ open, folderId, status }: Asked, page: number, previous: ThreadPage | null) {
   if (!open || (previous && !previous.next)) return null;
-  return ['/api/folders', folderId, page, previous?.next ?? null] as const;
+  return ['/api/folders', folderId, page, previous?.next ?? null, status] as const;
 }
 
-function pathOf(folderId: string, cursor: string | null) {
-  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-  return `/api/folders/${folderId}/threads${query}`;
+function pathOf(folderId: string, cursor: string | null, status: string | undefined) {
+  const query = new URLSearchParams();
+  if (cursor) query.set('cursor', cursor);
+  if (status !== undefined) query.set('status', status);
+  return `/api/folders/${folderId}/threads${query.size ? `?${query}` : ''}`;
 }

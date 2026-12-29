@@ -2,6 +2,7 @@
 'use client';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { TraceStage, TraceView } from '#contracts/api/trace.ts';
+import { PlanFile } from '@/components/plan/PlanFile';
 import { cx } from '@/components/ui/cx';
 import { isLive, STATE_WORD, stateOf } from '../headline';
 import { progress } from '../progress';
@@ -37,6 +38,7 @@ export function StageItem({ view, stage, elapsed, stopped, shown }: Props) {
         word={stopped && state === 'working' ? 'Not running' : STATE_WORD[state]}
       />
       {bar && <StageBar bar={bar} name={STAGES[stage.id].name} />}
+      <PlanFile runId={view.runId} stage={stage.id} />
       {open && <StageBody stage={stage} view={view} />}
     </li>
   );

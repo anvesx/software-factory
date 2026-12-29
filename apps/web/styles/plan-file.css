@@ -1,0 +1,22 @@
+/* The plan attachment on a stage card, the same in every theme. */
+.plan-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 58px);
+  min-height: 32px;
+  margin: 2px 16px 10px 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--elev);
+  font-size: var(--fs-sm);
+}
+.plan-file:hover {
+  background: var(--surface-2);
+}
+.plan-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -3,6 +3,7 @@
 import type { ThreadSummary } from '#contracts/api/workspace/threads.ts';
 import { DetailsPane } from '@/components/details/DetailsPane';
 import { useReloadThreads } from '@/components/folders/menu/useChangeThread';
+import { OpenPlan } from '@/components/plan/PlanFile';
 import { PlanPane } from '@/components/plan/PlanPane';
 import { useDrafts } from '@/components/plan/usePlan';
 import { useSession } from '@/lib/session';
@@ -25,7 +26,7 @@ export function Thread(props: Props) {
 
 function Screen({ thread, threadId }: Props) {
   const { runId } = thread;
-  const { pane, toggle, close } = usePane();
+  const { pane, toggle, open, close } = usePane();
   const messages = useMessages(threadId);
   const { view } = useSession();
   const drafts = useDrafts(view?.me?.email, runId);
@@ -43,7 +44,9 @@ function Screen({ thread, threadId }: Props) {
     <div className="chat-layout">
       <div className="chat">
         <ChatBar {...{ thread, run: run.data, allowed, action, pane, toggle }} />
-        <Stream messages={messages} me={view?.me?.email} runId={runId} />
+        <OpenPlan value={() => open('plan')}>
+          <Stream messages={messages} me={view?.me?.email} runId={runId} />
+        </OpenPlan>
         <div className="d-bottom">
           <div className="d-center">
             <RunNotices {...{ run, allowed, action }} />
